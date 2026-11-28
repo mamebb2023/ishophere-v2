@@ -20,9 +20,9 @@ import { absoluteUrl, useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
 import { isNativeApp } from "@/lib/platform";
 
-const APP_VERSION = "1.2.1";
-const APK_SIZE = "8.6 MB";
-const APK_URL = "/app/TofikStore-1.2.1.apk";
+const APP_VERSION = "1.2.2";
+const APK_SIZE = "9.1 MB";
+const APK_URL = "/app/TofikStore-1.2.2.apk";
 
 const installSteps = [
   "Tap Download APK and wait for the download to finish.",
