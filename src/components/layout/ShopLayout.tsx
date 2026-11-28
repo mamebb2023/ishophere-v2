@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import { AppDownloadPromo } from '@/components/layout/AppDownloadPromo'
 import { DeviceNotificationPrompt } from '@/components/layout/DeviceNotificationPrompt'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
@@ -10,6 +11,7 @@ export function ShopLayout() {
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <Header />
+      <AppDownloadPromo />
       <main
         id="main"
         tabIndex={-1}
