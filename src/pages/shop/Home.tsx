@@ -212,7 +212,7 @@ export function Home() {
                   <Link
                     key={category.id}
                     to={`/items?category=${encodeURIComponent(category.slug)}`}
-                    className="group relative flex aspect-4/5 w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-5 lg:w-56"
+                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-4 shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-5 lg:w-56"
                     style={{
                       backgroundColor: `${color}14`,
                       borderColor: `${color}33`,
