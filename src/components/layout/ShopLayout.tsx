@@ -10,8 +10,8 @@ export function ShopLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <Header />
       <AppDownloadPromo />
+      <Header />
       <main
         id="main"
         tabIndex={-1}
