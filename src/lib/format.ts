@@ -31,3 +31,13 @@ export function formatRelativeTime(value: string): string {
     new Date(value),
   )
 }
+
+export function formatCount(value: number): string {
+  return value > 99 ? '99+' : String(value)
+}
+
+export function stockLevel(stock: number): 'in-stock' | 'low-stock' | 'out-of-stock' {
+  if (stock <= 0) return 'out-of-stock'
+  if (stock < 5) return 'low-stock'
+  return 'in-stock'
+}

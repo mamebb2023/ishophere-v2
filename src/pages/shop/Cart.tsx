@@ -11,6 +11,8 @@ import {
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/EmptyState'
 import { QuantityStepper } from '@/components/shop/QuantityStepper'
+import { ItemImage } from '@/components/shop/ItemImage'
+import { OrderSummary } from '@/components/shop/OrderSummary'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -173,19 +175,13 @@ export function Cart() {
                 <CardContent className="flex gap-3 p-3 sm:gap-4 sm:p-4">
                   <Link
                     to={`/item/${item.id}`}
-                    className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:h-24 sm:w-24"
+                    className="block"
                   >
-                    {item.image_url ? (
-                      <img
-                        src={item.image_url}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center text-muted-foreground">
-                        <ShoppingBag className="h-6 w-6" />
-                      </span>
-                    )}
+                    <ItemImage
+                      src={item.image_url}
+                      alt={item.name}
+                      size="h-20 w-20 sm:h-24 sm:w-24"
+                    />
                   </Link>
 
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -241,26 +237,15 @@ export function Cart() {
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <Card className="sticky bottom-[calc(4rem+1.5rem+env(safe-area-inset-bottom,0px))] z-10 border-primary/20 shadow-md lg:static lg:shadow-sm">
-            <CardContent className="space-y-4 p-5 sm:p-6">
-              <h2 className="text-lg font-bold">Order summary</h2>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-semibold">{formatMoney(subtotalCents)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Payment</span>
-                  <span className="font-semibold">Pay on confirmation</span>
-                </div>
-              </div>
-              <div className="border-t pt-3">
-                <div className="flex items-center justify-between text-base font-bold">
-                  <span>Total</span>
-                  <span>{formatMoney(subtotalCents)}</span>
-                </div>
-              </div>
-              {hasOverstock ? (
+          <OrderSummary
+            lines={[]}
+            subtotalCents={subtotalCents}
+            extraRows={[
+              { label: 'Subtotal', value: formatMoney(subtotalCents) },
+              { label: 'Payment', value: 'Pay on confirmation' },
+            ]}
+            cta={
+              hasOverstock ? (
                 <Button size="lg" className="w-full" disabled>
                   Reduce quantities to continue
                 </Button>
@@ -271,12 +256,10 @@ export function Cart() {
                     <ArrowRight />
                   </Link>
                 </Button>
-              )}
-              <p className="text-center text-xs text-muted-foreground">
-                The shop will contact you to confirm fulfillment.
-              </p>
-            </CardContent>
-          </Card>
+              )
+            }
+            className="sticky bottom-[calc(4rem+1.5rem+env(safe-area-inset-bottom,0px))] z-10 border-primary/20 shadow-md lg:static lg:shadow-sm"
+          />
         </div>
       </div>
     </div>

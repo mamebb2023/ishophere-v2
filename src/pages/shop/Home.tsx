@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Flame,
-  FolderTree,
   MapPin,
   ShieldCheck,
   Truck,
@@ -18,11 +17,8 @@ import { useDragScroll } from "@/hooks/useDragScroll";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { ICONS } from "@/components/admin/IconPicker";
+import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
 import type { Category, Item } from "@/lib/types";
-
-const DEFAULT_ICON = "FolderTree";
-const DEFAULT_COLOR = "#1e5b3a";
 
 const PERKS = [
   {
@@ -52,10 +48,6 @@ export function Home() {
     {},
   );
   const [loading, setLoading] = useState(isSupabaseConfigured);
-
-  const iconMap = Object.fromEntries(
-    ICONS.map(({ name, Component }) => [name, Component]),
-  );
 
   useSeo({
     title: `${settings.shop_name} — Online Shopping`,
@@ -214,9 +206,8 @@ export function Home() {
             >
               {categories.map((category) => {
                 const count = categoryCounts[category.id] ?? 0;
-                const color = category.color || DEFAULT_COLOR;
-                const IconComponent =
-                  iconMap[category.icon || DEFAULT_ICON] ?? FolderTree;
+                const color = categoryColor(category.color);
+                const IconComponent = categoryIcon(category.icon);
                 return (
                   <Link
                     key={category.id}
@@ -232,7 +223,7 @@ export function Home() {
                         className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm sm:h-14 sm:w-14"
                         style={{ backgroundColor: color }}
                       >
-                        <IconComponent size={24} color="#ffffff" />
+                        <IconComponent size={24} color={categoryForeground(category.color)} />
                       </span>
                       <span
                         className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

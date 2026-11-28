@@ -4,12 +4,11 @@ import {
   Eye,
   Mail,
   Phone,
-  RefreshCw,
-  Search,
   Users,
 } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { EmptyState } from '@/components/EmptyState'
+import { AdminToolbar } from '@/components/admin/AdminToolbar'
+import { AdminListState } from '@/components/admin/AdminListState'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +21,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, getErrorMessage } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
@@ -164,6 +162,111 @@ function UserOrders({ userId }: { userId: string }) {
   )
 }
 
+function UserRow({
+  user,
+  variant,
+  onView,
+}: {
+  user: AdminUser
+  variant: 'table' | 'card'
+  onView: (user: AdminUser) => void
+}) {
+  const nameBlock = (
+    <>
+      <div className="flex items-center gap-2">
+        <p className="truncate font-semibold">{displayName(user)}</p>
+        {user.is_admin ? <Badge variant="secondary">Owner</Badge> : null}
+      </div>
+      <p className="text-xs text-muted-foreground">{accountType(user)}</p>
+    </>
+  )
+
+  const viewButton =
+    variant === 'table' ? (
+      <div className="flex justify-end">
+        <Button variant="ghost" size="sm" onClick={() => void onView(user)}>
+          <Eye />
+          View
+        </Button>
+      </div>
+    ) : (
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={() => void onView(user)}
+      >
+        <Eye />
+        View
+      </Button>
+    )
+
+  if (variant === 'table') {
+    return (
+      <tr key={user.id} className="hover:bg-muted/30">
+        <td className="px-4 py-3">
+          <div className="flex items-center gap-3">
+            <UserAvatar user={user} />
+            <div className="min-w-0">{nameBlock}</div>
+          </div>
+        </td>
+        <td className="px-4 py-3">
+          <p className="max-w-56 truncate">{user.email ?? 'No email'}</p>
+          <p className="text-xs text-muted-foreground">
+            {user.phone ? formatPhoneNumber(user.phone) : 'No phone'}
+          </p>
+        </td>
+        <td className="px-4 py-3 text-right font-semibold">
+          {user.order_count}
+        </td>
+        <td className="px-4 py-3 text-right font-semibold">
+          {formatMoney(user.total_spent_cents)}
+        </td>
+        <td className="px-4 py-3 text-xs text-muted-foreground">
+          {formatDate(user.created_at)}
+        </td>
+        <td className="px-4 py-3">{viewButton}</td>
+      </tr>
+    )
+  }
+
+  return (
+    <Card key={user.id}>
+      <CardContent className="flex flex-col gap-3 p-4">
+        <div className="flex items-start gap-3">
+          <UserAvatar user={user} />
+          <div className="min-w-0 flex-1">
+            {nameBlock}
+            {viewButton}
+          </div>
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="flex items-center gap-2 text-muted-foreground">
+            <Mail className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{user.email ?? 'No email'}</span>
+          </p>
+          <p className="flex items-center gap-2 text-muted-foreground">
+            <Phone className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              {user.phone ? formatPhoneNumber(user.phone) : 'No phone'}
+            </span>
+          </p>
+        </div>
+        <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+          <span>
+            {user.order_count} order
+            {user.order_count === 1 ? '' : 's'}
+          </span>
+          <span className="font-semibold text-foreground">
+            {formatMoney(user.total_spent_cents)}
+          </span>
+          <span>Joined {formatDate(user.created_at)}</span>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export function AdminUsers() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(isSupabaseConfigured)
@@ -214,52 +317,34 @@ export function AdminUsers() {
         icon={Users}
         title="Users"
         description="Customer accounts, contact details, and order history."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void load()}>
-            <RefreshCw />
-            Refresh
-          </Button>
-        }
       />
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, email, or phone…"
-            className="pl-9"
-          />
-        </div>
-        <span className="text-sm text-muted-foreground sm:ml-auto">
-          {filtered.length} user{filtered.length === 1 ? '' : 's'}
-        </span>
+        <AdminToolbar
+          query={query}
+          onQueryChange={(value) => setQuery(value)}
+          onRefresh={() => void load()}
+          count={filtered.length}
+          label="user"
+          placeholder="Search name, email, or phone…"
+        />
       </div>
 
-      {error ? (
-        <Alert variant="error" title="Could not load users" className="mb-4">
-          <p>{error}</p>
-        </Alert>
-      ) : null}
-
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className="h-16 w-full" />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={users.length === 0 ? 'No users yet' : 'No matching users'}
-          description={
-            users.length === 0
-              ? 'Customer accounts will appear here after sign-up.'
-              : 'Try a different name, email, or phone number.'
-          }
-        />
-      ) : (
+      <AdminListState
+        loading={loading}
+        error={error}
+        empty={filtered.length === 0}
+        emptyTitle={users.length === 0 ? 'No users yet' : 'No matching users'}
+        emptyDescription={
+          users.length === 0
+            ? 'Customer accounts will appear here after sign-up.'
+            : 'Try a different name, email, or phone number.'
+        }
+        icon={Users}
+        skeletonCount={5}
+        skeletonHeight="h-16"
+      />
+      {!loading && !error && filtered.length > 0 ? (
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
@@ -276,57 +361,12 @@ export function AdminUsers() {
                 </thead>
                 <tbody className="divide-y">
                   {filtered.map((user) => (
-                    <tr key={user.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <UserAvatar user={user} />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="truncate font-semibold">
-                                {displayName(user)}
-                              </p>
-                              {user.is_admin ? (
-                                <Badge variant="secondary">Owner</Badge>
-                              ) : null}
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              {accountType(user)}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="max-w-56 truncate">
-                          {user.email ?? 'No email'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {user.phone
-                            ? formatPhoneNumber(user.phone)
-                            : 'No phone'}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 text-right font-semibold">
-                        {user.order_count}
-                      </td>
-                      <td className="px-4 py-3 text-right font-semibold">
-                        {formatMoney(user.total_spent_cents)}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {formatDate(user.created_at)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setSelected(user)}
-                          >
-                            <Eye />
-                            View
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
+                    <UserRow
+                      key={user.id}
+                      user={user}
+                      variant="table"
+                      onView={(u) => void setSelected(u)}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -335,66 +375,16 @@ export function AdminUsers() {
 
           <div className="grid gap-3 md:hidden">
             {filtered.map((user) => (
-              <Card key={user.id}>
-                <CardContent className="flex flex-col gap-3 p-4">
-                  <div className="flex items-start gap-3">
-                    <UserAvatar user={user} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold">
-                          {displayName(user)}
-                        </p>
-                        {user.is_admin ? (
-                          <Badge variant="secondary">Owner</Badge>
-                        ) : null}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {accountType(user)}
-                      </p>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelected(user)}
-                    >
-                      <Eye />
-                      View
-                    </Button>
-                  </div>
-
-                  <div className="space-y-1 text-sm">
-                    <p className="flex items-center gap-2 text-muted-foreground">
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">
-                        {user.email ?? 'No email'}
-                      </span>
-                    </p>
-                    <p className="flex items-center gap-2 text-muted-foreground">
-                      <Phone className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {user.phone
-                          ? formatPhoneNumber(user.phone)
-                          : 'No phone'}
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
-                    <span>
-                      {user.order_count} order
-                      {user.order_count === 1 ? '' : 's'}
-                    </span>
-                    <span className="font-semibold text-foreground">
-                      {formatMoney(user.total_spent_cents)}
-                    </span>
-                    <span>Joined {formatDate(user.created_at)}</span>
-                  </div>
-                </CardContent>
-              </Card>
+              <UserRow
+                key={user.id}
+                user={user}
+                variant="card"
+                onView={(u) => void setSelected(u)}
+              />
             ))}
           </div>
         </>
-      )}
+      ) : null}
 
       <Dialog
         open={Boolean(selected)}

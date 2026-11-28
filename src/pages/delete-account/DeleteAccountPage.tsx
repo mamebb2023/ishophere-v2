@@ -3,12 +3,11 @@ import { ArrowLeft, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { RequireAuth } from '@/components/layout/RequireAuth'
 import { useAuth } from '@/hooks/useAuth'
 import { useSeo } from '@/hooks/useSeo'
 import { getErrorMessage } from '@/lib/format'
+import { DeleteAccountForm } from '@/components/account/DeleteAccountForm'
 import { useState } from 'react'
 
 export function DeleteAccountPage() {
@@ -67,27 +66,18 @@ export function DeleteAccountPage() {
               undone.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="delete-account-password">Current password</Label>
-                <Input
-                  id="delete-account-password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Confirm it's you"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent>
+              <p className="text-xs text-muted-foreground mb-4">
                 Deleting your account also signs you out everywhere.
               </p>
-              <Button type="submit" disabled={deleting} className="w-full">
-                {deleting ? 'Deleting...' : 'Delete account'}
-              </Button>
-            </form>
-          </CardContent>
+              <DeleteAccountForm
+                value={password}
+                onChange={(value) => setPassword(value)}
+                deleting={deleting}
+                onSubmit={handleSubmit}
+                submitLabel="Delete account"
+              />
+            </CardContent>
         </Card>
       </div>
     </RequireAuth>

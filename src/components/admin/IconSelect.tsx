@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import { ICONS } from './IconPicker'
+import { ICONS } from '@/lib/category-icons'
 
 interface IconSelectProps {
   value: string

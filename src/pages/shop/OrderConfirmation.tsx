@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { StatusBadge } from '@/components/StatusBadge'
+import { ItemImage } from '@/components/shop/ItemImage'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -147,19 +148,13 @@ export function OrderConfirmation() {
           <div className="divide-y">
             {items.map((line) => (
               <div key={line.id} className="flex items-center gap-3 py-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
-                  {line.item?.image_url ? (
-                    <img
-                      src={line.item.image_url}
-                      alt={line.item.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-muted-foreground">
-                      <ShoppingBag className="h-5 w-5" />
-                    </span>
-                  )}
-                </div>
+                <ItemImage
+                  src={line.item?.image_url ?? null}
+                  alt={line.item?.name ?? 'Item'}
+                  size="h-14 w-14"
+                  icon={ShoppingBag}
+                  className="shrink-0"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-sm font-semibold">
                     {line.item?.name ?? 'Item'}

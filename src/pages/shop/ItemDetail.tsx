@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Check,
-  FolderTree,
   MinusCircle,
   RefreshCw,
   Share2,
@@ -13,13 +12,14 @@ import {
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/EmptyState'
 import { QuantityStepper } from '@/components/shop/QuantityStepper'
+import { ItemImage } from '@/components/shop/ItemImage'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useAuth } from '@/hooks/useAuth'
-import { useCart } from '@/hooks/useCart'
+import { useAddToCart } from '@/hooks/useAddToCart'
 import {
   absoluteUrl,
   metaDescription,
@@ -28,60 +28,38 @@ import {
 } from '@/hooks/useSeo'
 import { getErrorMessage } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
-import { shareLink, successFeedback, tapFeedback } from '@/lib/native'
-import { setPendingCartAction } from '@/lib/pendingCart'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { shareLink, tapFeedback } from '@/lib/native'
+import { fetchItem } from '@/lib/catalog'
+import { categoryColor, categoryForeground, categoryIcon } from '@/lib/category-icons'
 import type { Item } from '@/lib/types'
-import { ICONS } from '@/components/admin/IconPicker'
-
-const DEFAULT_ICON = "FolderTree";
-const DEFAULT_COLOR = "#1e5b3a";
-
-function getContrastColor(hex: string): "dark" | "light" {
-  const c = hex.replace("#", "");
-  const r = parseInt(c.substring(0, 2), 16);
-  const g = parseInt(c.substring(2, 4), 16);
-  const b = parseInt(c.substring(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5 ? "dark" : "light";
-}
-
-const ICON_MAP = Object.fromEntries(
-  ICONS.map(({ name, Component }) => [name, Component]),
-);
 
 export function ItemDetail() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { user } = useAuth()
-  const { add } = useCart()
+  const addToCart = useAddToCart()
   const [item, setItem] = useState<Item | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
   const [adding, setAdding] = useState(false)
-  const [imageFailed, setImageFailed] = useState(false)
 
   const load = useCallback(async () => {
-    if (!id || !isSupabaseConfigured) {
+    if (!id) {
       setLoading(false)
       return
     }
 
     setLoading(true)
     setError(null)
-    const { data, error: fetchError } = await supabase
-      .from('items')
-      .select('*, category:categories(id, name, slug, icon, color)')
-      .eq('id', id)
-      .maybeSingle()
 
-    if (fetchError) {
+    try {
+      const itemData = await fetchItem(id)
+      setItem(itemData)
+    } catch (fetchError) {
       setError(getErrorMessage(fetchError))
-    } else {
-      setItem(data as unknown as Item | null)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }, [id])
 
   useEffect(() => {
@@ -89,7 +67,6 @@ export function ItemDetail() {
   }, [load])
 
   useEffect(() => {
-    setImageFailed(false)
     setQuantity(1)
   }, [id])
 
@@ -161,21 +138,10 @@ export function ItemDetail() {
   async function handleAddToCart() {
     if (!item) return
 
-    if (!user) {
-      setPendingCartAction(item.id, quantity)
-      toast.info('Sign in to add items to your cart')
-      navigate(`/auth?next=${encodeURIComponent(`/item/${item.id}`)}`)
-      return
-    }
-
     setAdding(true)
     try {
-      await add(item.id, quantity)
-      void successFeedback()
-      toast.success(`Added ${quantity} × ${item.name} to cart`)
+      await addToCart(item.id, item.name, quantity)
       setQuantity(1)
-    } catch (addError) {
-      toast.error(getErrorMessage(addError))
     } finally {
       setAdding(false)
     }
@@ -238,12 +204,9 @@ export function ItemDetail() {
     )
   }
 
-  const showImage = Boolean(item.image_url) && !imageFailed
   const soldOut = item.stock <= 0
   const maxQuantity = Math.max(1, Math.min(item.stock, 99))
-  const categoryColor = item.category?.color || DEFAULT_COLOR
-  const CategoryIcon =
-    ICON_MAP[item.category?.icon || DEFAULT_ICON] ?? FolderTree
+  const CategoryIcon = categoryIcon(item.category?.icon)
 
   return (
     <div className="flex flex-col gap-6">
@@ -262,65 +225,30 @@ export function ItemDetail() {
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-        <div className="overflow-hidden rounded-3xl border bg-muted shadow-sm">
-          <div className="relative aspect-square">
-            {showImage ? (
-              <>
-                {/* Blurred fill so portrait images do not look squeezed. */}
-                <img
-                  src={item.image_url ?? ''}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-90 blur-md"
-                />
-                <img
-                  src={item.image_url ?? ''}
-                  alt={item.name}
-                  fetchPriority="high"
-                  decoding="async"
-                  onError={() => setImageFailed(true)}
-                  className="relative h-full w-full object-contain"
-                />
-              </>
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-muted-foreground">
-                <ShoppingBag className="h-12 w-12" />
-                <span className="text-sm">No image available</span>
-              </div>
-            )}
-            {soldOut ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/70">
-                <Badge variant="muted" className="text-sm">
-                  Sold out
-                </Badge>
-              </div>
-            ) : null}
+          <div className="overflow-hidden rounded-3xl border bg-muted shadow-sm">
+            <ItemImage
+              src={item.image_url}
+              alt={item.name}
+              size="card"
+              fill
+              label="No image available"
+            />
           </div>
-        </div>
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
             {item.category ? (
               <span
                 className="inline-flex w-fit max-w-full items-center gap-1 rounded-full py-0.5 pl-1.5 pr-2 text-[10px] font-medium sm:text-[11px]"
-                style={{
-                  backgroundColor: categoryColor,
-                  color:
-                    getContrastColor(categoryColor) === "dark"
-                      ? "#111827"
-                      : "#ffffff",
-                }}
-              >
-                <CategoryIcon
-                  size={12}
-                  color={
-                    getContrastColor(categoryColor) === "dark"
-                      ? "#111827"
-                      : "#ffffff"
-                  }
-                />
+              style={{
+                backgroundColor: categoryColor(item.category?.color),
+                color: categoryForeground(item.category?.color),
+              }}
+            >
+              <CategoryIcon
+                size={12}
+                color={categoryForeground(item.category?.color)}
+              />
                 <span className="truncate">{item.category.name}</span>
               </span>
             ) : null}

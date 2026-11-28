@@ -11,20 +11,11 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useSettings } from '@/hooks/useSettings'
-import { readableForeground } from '@/lib/color'
+import { normalizeHex } from '@/lib/color'
+import { applyTheme } from '@/lib/theme'
 import { getErrorMessage } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { DEFAULT_SETTINGS } from '@/lib/types'
-
-const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/
-
-function applyColors(primary: string, secondary: string, accent: string) {
-  const root = document.documentElement
-  root.style.setProperty('--brand', primary)
-  root.style.setProperty('--brand-2', secondary)
-  root.style.setProperty('--brand-accent', accent)
-  root.style.setProperty('--primary-foreground', readableForeground(primary))
-}
 
 export function AdminSettings() {
   const { settings, loading, saveSettings } = useSettings()
@@ -45,19 +36,23 @@ export function AdminSettings() {
   }, [settings])
 
   useEffect(() => {
-    if (HEX_PATTERN.test(primary) && HEX_PATTERN.test(secondary) && HEX_PATTERN.test(accent)) {
-      applyColors(primary, secondary, accent)
+    const primaryHex = normalizeHex(primary)
+    const secondaryHex = normalizeHex(secondary)
+    const accentHex = normalizeHex(accent)
+    if (primaryHex && secondaryHex && accentHex) {
+      applyTheme({
+        ...settings,
+        primary_color: primaryHex,
+        secondary_color: secondaryHex,
+        accent_color: accentHex,
+      })
     }
-  }, [primary, secondary, accent])
+  }, [primary, secondary, accent, settings])
 
   useEffect(() => {
     return () => {
       const saved = savedRef.current
-      applyColors(
-        saved.primary_color,
-        saved.secondary_color,
-        saved.accent_color,
-      )
+      applyTheme(saved)
     }
   }, [])
 
@@ -70,9 +65,9 @@ export function AdminSettings() {
       return
     }
     if (
-      !HEX_PATTERN.test(primary) ||
-      !HEX_PATTERN.test(secondary) ||
-      !HEX_PATTERN.test(accent)
+      !normalizeHex(primary) ||
+      !normalizeHex(secondary) ||
+      !normalizeHex(accent)
     ) {
       setError('Colors must be 6-digit hex values, e.g. #ea580c.')
       return

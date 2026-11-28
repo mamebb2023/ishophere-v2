@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  Eye,
-  Phone,
-  ReceiptText,
-  RefreshCw,
-  Search,
-  ShoppingBag,
-} from 'lucide-react'
+import { Eye, Phone, ReceiptText, ShoppingBag } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { EmptyState } from '@/components/EmptyState'
+import { AdminToolbar } from '@/components/admin/AdminToolbar'
+import { AdminListState } from '@/components/admin/AdminListState'
 import {
   ORDER_STATUS_OPTIONS,
   OrderStatusSelect,
 } from '@/components/OrderStatusSelect'
-import { Alert } from '@/components/ui/alert'
+import { ItemImage } from '@/components/shop/ItemImage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -24,14 +18,108 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { notifyOrdersChanged } from '@/lib/events'
 import { formatDate, getErrorMessage } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { Order, OrderStatus } from '@/lib/types'
+
+function OrderRow({
+  order,
+  variant,
+  busyId,
+  onStatusChange,
+  onView,
+}: {
+  order: Order
+  variant: 'table' | 'card'
+  busyId: string | null
+  onStatusChange: (order: Order, status: OrderStatus) => void
+  onView: (order: Order) => void
+}) {
+  const statusSelect = (
+    <OrderStatusSelect
+      value={order.status}
+      disabled={busyId === order.id}
+      onChange={(status) => void onStatusChange(order, status)}
+      ariaLabel={`Status for order ${order.id.slice(0, 8)}`}
+      className={variant === 'table' ? 'w-36' : 'w-32 shrink-0'}
+    />
+  )
+
+  const viewButton =
+    variant === 'table' ? (
+      <div className="flex justify-end">
+        <Button variant="ghost" size="sm" onClick={() => void onView(order)}>
+          <Eye />
+          View
+        </Button>
+      </div>
+    ) : (
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={() => void onView(order)}
+      >
+        <Eye />
+        View
+      </Button>
+    )
+
+  const idLine = (
+    <>
+      <p className="font-mono text-xs font-semibold">
+        #{order.id.slice(0, 8).toUpperCase()}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {formatDate(order.created_at)}
+      </p>
+    </>
+  )
+
+  const contactLine = (
+    <>
+      <p className="font-semibold">{order.customer_name}</p>
+      <p className="text-xs text-muted-foreground">
+        {order.customer_phone}
+      </p>
+    </>
+  )
+
+  if (variant === 'table') {
+    return (
+      <tr key={order.id} className="hover:bg-muted/30">
+        <td className="px-4 py-3">{idLine}</td>
+        <td className="px-4 py-3">{contactLine}</td>
+        <td className="px-4 py-3 font-semibold">
+          {formatMoney(order.total_cents)}
+        </td>
+        <td className="px-4 py-3">{statusSelect}</td>
+        <td className="px-4 py-3">{viewButton}</td>
+      </tr>
+    )
+  }
+
+  return (
+    <Card key={order.id}>
+      <CardContent className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>{idLine}</div>
+          {statusSelect}
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div>{contactLine}</div>
+          <span className="text-sm font-bold">
+            {formatMoney(order.total_cents)}
+          </span>
+        </div>
+        {viewButton}
+      </CardContent>
+    </Card>
+  )
+}
 
 export function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([])
@@ -110,24 +198,17 @@ export function AdminOrders() {
         icon={ReceiptText}
         title="Orders"
         description="Review customer details and move orders through fulfillment."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void load()}>
-            <RefreshCw />
-            Refresh
-          </Button>
-        }
       />
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, phone, or order…"
-            className="pl-9"
-          />
-        </div>
+        <AdminToolbar
+          query={query}
+          onQueryChange={(value) => setQuery(value)}
+          onRefresh={() => void load()}
+          count={filtered.length}
+          label="order"
+          placeholder="Search name, phone, or order…"
+        />
         <Select
           value={filter}
           onChange={(event) => setFilter(event.target.value as 'all' | OrderStatus)}
@@ -141,34 +222,23 @@ export function AdminOrders() {
             </option>
           ))}
         </Select>
-        <span className="text-sm text-muted-foreground sm:ml-auto">
-          {filtered.length} order{filtered.length === 1 ? '' : 's'}
-        </span>
       </div>
 
-      {error ? (
-        <Alert variant="error" title="Could not load orders" className="mb-4">
-          <p>{error}</p>
-        </Alert>
-      ) : null}
-
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className="h-16 w-full" />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={ReceiptText}
-          title={orders.length === 0 ? 'No orders yet' : 'No matching orders'}
-          description={
-            orders.length === 0
-              ? 'Customer orders will appear here after checkout.'
-              : 'Try a different search or status filter.'
-          }
-        />
-      ) : (
+      <AdminListState
+        loading={loading}
+        error={error}
+        empty={filtered.length === 0}
+        emptyTitle={orders.length === 0 ? 'No orders yet' : 'No matching orders'}
+        emptyDescription={
+          orders.length === 0
+            ? 'Customer orders will appear here after checkout.'
+            : 'Try a different search or status filter.'
+        }
+        icon={ReceiptText}
+        skeletonCount={5}
+        skeletonHeight="h-16"
+      />
+      {!loading && !error && filtered.length > 0 ? (
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
@@ -184,46 +254,14 @@ export function AdminOrders() {
                 </thead>
                 <tbody className="divide-y">
                   {filtered.map((order) => (
-                    <tr key={order.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3">
-                        <p className="font-mono text-xs font-semibold">
-                          #{order.id.slice(0, 8).toUpperCase()}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDate(order.created_at)}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold">{order.customer_name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {order.customer_phone}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 font-semibold">
-                        {formatMoney(order.total_cents)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <OrderStatusSelect
-                          value={order.status}
-                          disabled={busyId === order.id}
-                          onChange={(status) => void updateStatus(order, status)}
-                          ariaLabel={`Status for order ${order.id.slice(0, 8)}`}
-                          className="w-36"
-                        />
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setSelected(order)}
-                          >
-                            <Eye />
-                            View
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
+                    <OrderRow
+                      key={order.id}
+                      order={order}
+                      variant="table"
+                      busyId={busyId}
+                      onStatusChange={updateStatus}
+                      onView={(o) => void setSelected(o)}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -232,51 +270,18 @@ export function AdminOrders() {
 
           <div className="grid gap-3 md:hidden">
             {filtered.map((order) => (
-              <Card key={order.id}>
-                <CardContent className="flex flex-col gap-3 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-mono text-xs font-semibold">
-                        #{order.id.slice(0, 8).toUpperCase()}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(order.created_at)}
-                      </p>
-                    </div>
-                    <OrderStatusSelect
-                      value={order.status}
-                      disabled={busyId === order.id}
-                      onChange={(status) => void updateStatus(order, status)}
-                      ariaLabel={`Status for order ${order.id.slice(0, 8)}`}
-                      className="w-32 shrink-0"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">{order.customer_name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {order.customer_phone}
-                      </p>
-                    </div>
-                    <span className="text-sm font-bold">
-                      {formatMoney(order.total_cents)}
-                    </span>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => setSelected(order)}
-                  >
-                    <Eye />
-                    View
-                  </Button>
-                </CardContent>
-              </Card>
+              <OrderRow
+                key={order.id}
+                order={order}
+                variant="card"
+                busyId={busyId}
+                onStatusChange={updateStatus}
+                onView={(o) => void setSelected(o)}
+              />
             ))}
           </div>
         </>
-      )}
+      ) : null}
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent>
@@ -317,19 +322,13 @@ export function AdminOrders() {
               <div className="divide-y">
                 {(selected.order_items ?? []).map((line) => (
                   <div key={line.id} className="flex items-center gap-3 py-2.5">
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {line.item?.image_url ? (
-                        <img
-                          src={line.item.image_url}
-                          alt={line.item.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center text-muted-foreground">
-                          <ShoppingBag className="h-4 w-4" />
-                        </span>
-                      )}
-                    </div>
+                    <ItemImage
+                      src={line.item?.image_url ?? null}
+                      alt={line.item?.name ?? 'Item'}
+                      size="h-11 w-11"
+                      icon={ShoppingBag}
+                      className="shrink-0"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-medium">
                         {line.item?.name ?? 'Item'}

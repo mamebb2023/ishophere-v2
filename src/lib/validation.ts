@@ -53,7 +53,3 @@ export type SignInValues = z.infer<typeof signInSchema>
 export type SignUpValues = z.infer<typeof signUpSchema>
 export type PhoneSignInValues = z.infer<typeof phoneSignInSchema>
 export type PhoneSignUpValues = z.infer<typeof phoneSignUpSchema>
-
-// Backwards-compatible exports for the admin email auth flow
-export const emailPasswordSchema = signInSchema
-export type EmailPasswordValues = SignInValues

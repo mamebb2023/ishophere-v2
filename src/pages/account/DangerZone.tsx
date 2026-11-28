@@ -1,8 +1,6 @@
 import { Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Dialog,
@@ -14,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { PanelHeader } from "./PanelHeader";
+import { DeleteAccountForm } from "@/components/account/DeleteAccountForm";
 
 interface DangerZoneProps {
   deleteOpen: boolean;
@@ -66,43 +65,26 @@ export function DangerZone({
                 details removed. This cannot be undone.
               </DialogDescription>
             </DialogHeader>
-            <form
-              className="mt-4 flex flex-col gap-3"
+            <DeleteAccountForm
+              value={deletePassword}
+              onChange={setDeletePassword}
+              deleting={deletingAccount}
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleDeleteAccount();
               }}
-            >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="account-delete-password">
-                  Current password
-                </Label>
-                <Input
-                  id="account-delete-password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Confirm it's you"
-                  value={deletePassword}
-                  onChange={(event) =>
-                    setDeletePassword(event.target.value)
-                  }
-                />
-              </div>
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setDeleteOpen(false)}
-                  disabled={deletingAccount}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={deletingAccount}>
-                  {deletingAccount ? <Spinner /> : null}
-                  Delete
-                </Button>
-              </DialogFooter>
-            </form>
+              submitLabel="Delete"
+            />
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDeleteOpen(false)}
+                disabled={deletingAccount}
+              >
+                Cancel
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </CardContent>

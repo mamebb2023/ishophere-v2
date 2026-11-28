@@ -25,29 +25,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { ICONS } from "@/components/admin/IconPicker";
 import { IconSelect } from "@/components/admin/IconSelect";
 import { ColorPicker } from "@/components/admin/ColorPicker";
 import { getErrorMessage } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
 import type { Category } from "@/lib/types";
-
-const DEFAULT_ICON = "FolderTree";
-const DEFAULT_COLOR = "#1e5b3a";
-
-const ICON_MAP: Record<
-  string,
-  React.ComponentType<{ size?: number; color?: string }>
-> = Object.fromEntries(ICONS.map(({ name, Component }) => [name, Component]));
 
 export function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [icon, setIcon] = useState(DEFAULT_ICON);
-  const [color, setColor] = useState(DEFAULT_COLOR);
+  const [icon, setIcon] = useState("FolderTree");
+  const [color, setColor] = useState("#1e5b3a");
   const [sortOrder, setSortOrder] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -84,8 +76,8 @@ export function AdminCategories() {
 
   function resetForm() {
     setName("");
-    setIcon(DEFAULT_ICON);
-    setColor(DEFAULT_COLOR);
+    setIcon("FolderTree");
+    setColor("#1e5b3a");
     setSortOrder(0);
     setEditingId(null);
   }
@@ -98,8 +90,8 @@ export function AdminCategories() {
   function startEdit(category: Category) {
     setEditingId(category.id);
     setName(category.name);
-    setIcon(category.icon || DEFAULT_ICON);
-    setColor(category.color || DEFAULT_COLOR);
+    setIcon(category.icon || "FolderTree");
+    setColor(category.color || "#1e5b3a");
     setSortOrder(category.sort_order);
     setDialogOpen(true);
   }
@@ -226,9 +218,7 @@ export function AdminCategories() {
           <Card className="overflow-hidden">
             <div className="divide-y">
               {categories.map((category) => {
-                const categoryIcon = category.icon || DEFAULT_ICON;
-                const categoryColor = category.color || DEFAULT_COLOR;
-                const IconComponent = ICON_MAP[categoryIcon] ?? FolderTree;
+                const IconComponent = categoryIcon(category.icon);
                 return (
                   <div
                     key={category.id}
@@ -236,9 +226,12 @@ export function AdminCategories() {
                   >
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: categoryColor }}
+                      style={{ backgroundColor: categoryColor(category.color) }}
                     >
-                      <IconComponent size={18} color="#ffffff" />
+                      <IconComponent
+                        size={18}
+                        color={categoryForeground(category.color)}
+                      />
                     </span>
 
                     <div className="min-w-0 flex-1">

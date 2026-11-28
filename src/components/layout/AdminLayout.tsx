@@ -16,6 +16,7 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { useNewOrderCount } from "@/hooks/useNewOrderCount";
 import { useSeo } from "@/hooks/useSeo";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -67,7 +68,7 @@ export function AdminLayout() {
             <span>{item.label}</span>
             {item.to === "/admin/orders" && newOrderCount > 0 ? (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-                {newOrderCount > 99 ? "99+" : newOrderCount}
+                {formatCount(newOrderCount)}
               </span>
             ) : null}
           </NavLink>

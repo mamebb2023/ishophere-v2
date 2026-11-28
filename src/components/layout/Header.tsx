@@ -20,6 +20,7 @@ import { useCart } from '@/hooks/useCart'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useSettings } from '@/hooks/useSettings'
 import { getUserDisplayName, getUserIdentifier } from '@/lib/user'
+import { formatCount } from '@/lib/format'
 
 export function Header() {
   const { user, profile, isAdmin } = useAuth()
@@ -57,7 +58,7 @@ export function Header() {
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
-                    {unreadCount > 99 ? '99+' : unreadCount}
+                    {formatCount(unreadCount)}
                   </span>
                 ) : null}
               </Link>
@@ -67,7 +68,7 @@ export function Header() {
                 <ShoppingCart className="h-5 w-5" />
                 {count > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-                    {count > 99 ? '99+' : count}
+                    {formatCount(count)}
                   </span>
                 ) : null}
               </Link>
@@ -118,7 +119,7 @@ export function Header() {
                     Notifications
                     {unreadCount > 0 ? (
                       <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-                        {unreadCount > 99 ? '99+' : unreadCount}
+                        {formatCount(unreadCount)}
                       </span>
                     ) : null}
                   </Link>

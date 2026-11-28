@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { Bell, House, ShoppingCart, UserRound } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useNotifications } from "@/hooks/useNotifications";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
@@ -66,7 +67,7 @@ export function MobileNav() {
                           : "bg-primary text-primary-foreground",
                     )}
                   >
-                    {item.badge > 99 ? "99+" : item.badge}
+                    {formatCount(item.badge)}
                   </span>
                 ) : null}
               </>
