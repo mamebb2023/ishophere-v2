@@ -48,7 +48,7 @@ export function AppDownloadPromo() {
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
         <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
-          Get the app
+          Get the app {" "}
           <span className="hidden sm:inline md:hidden text-white font-medium">
             — faster browsing, quick checkout
           </span>
@@ -75,7 +75,7 @@ export function AppDownloadPromo() {
 
         <Link
           to="/download"
-          className="shrink-0 text-xs font-semibold underline underline-offset-2 text-brand-2 hover:text-brand-accent sm:text-sm"
+          className="shrink-0 text-xs font-semibold underline underline-offset-2 text-brand-accent hover:opacity-90 sm:text-sm"
         >
           Download APK
         </Link>
@@ -84,7 +84,7 @@ export function AppDownloadPromo() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss app download promo"
-          className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="self-end flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-3.5" />
         </button>
