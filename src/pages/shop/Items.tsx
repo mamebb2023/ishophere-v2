@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Package, PackageSearch, RefreshCw } from 'lucide-react'
+import { Package, PackageSearch, RefreshCw, Sliders } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { CategoryFilter } from '@/components/shop/CategoryFilter'
 import { ItemCard } from '@/components/shop/ItemCard'
 import { SearchBar } from '@/components/shop/SearchBar'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuCheckboxItem,
+} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSeo } from '@/hooks/useSeo'
 import { useSettings } from '@/hooks/useSettings'
@@ -169,26 +175,48 @@ export function Items() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="w-full sm:w-64">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 w-full sm:w-64">
             <SearchBar
               value={query}
               onChange={(next) => updateParams({ q: next })}
             />
           </div>
-          <Select
-            value={sortParam}
-            onChange={(event) =>
-              updateParams({ sort: event.target.value as SortOption })
-            }
-            aria-label="Sort items"
-            className="sm:w-44"
-          >
-            <option value="featured">Sort: Featured</option>
-            <option value="newest">Sort: Newest</option>
-            <option value="price-asc">Price: Low to high</option>
-            <option value="price-desc">Price: High to low</option>
-          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" aria-label="Filter">
+                <Sliders className="h-4 w-4" />
+                <span className="hidden sm:inline ml-2">Filter</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-48">
+              <DropdownMenuLabel className="text-[11px]">Sort</DropdownMenuLabel>
+              <DropdownMenuCheckboxItem
+                checked={sortParam === 'featured'}
+                onClick={() => updateParams({ sort: 'featured' })}
+              >
+                Featured
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={sortParam === 'newest'}
+                onClick={() => updateParams({ sort: 'newest' })}
+              >
+                Newest
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={sortParam === 'price-asc'}
+                onClick={() => updateParams({ sort: 'price-asc' })}
+              >
+                Price: Low to high
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={sortParam === 'price-desc'}
+                onClick={() => updateParams({ sort: 'price-desc' })}
+              >
+                Price: High to low
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
