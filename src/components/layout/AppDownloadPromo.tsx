@@ -52,6 +52,12 @@ export function AppDownloadPromo() {
       className="relative bg-brand text-primary-foreground"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-safe py-1.5 sm:justify-center sm:gap-3 sm:py-2">
+        <img
+          src="/logo.png"
+          alt=""
+          className="size-5 shrink-0 rounded-sm object-cover shadow-sm sm:size-6"
+          aria-hidden
+        />
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
         <p className="min-w-0 truncate text-xs font-medium sm:text-sm">
           Get the app
