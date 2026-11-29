@@ -22,6 +22,7 @@ import { useSettings } from '@/hooks/useSettings'
 import { getUserDisplayName, getUserIdentifier } from '@/lib/user'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { SearchBar } from '@/components/ui/search-bar'
 
 export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
   const { user, profile, isAdmin } = useAuth()
@@ -38,7 +39,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
         withSafeArea && 'pt-[env(safe-area-inset-top)]',
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-safe">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-safe">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <img
             src="/logo.png"
@@ -50,7 +51,12 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
           </span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-1">
+        {/* Desktop search bar */}
+        <div className="hidden md:flex flex-1 max-w-xl">
+          <SearchBar className="w-full" />
+        </div>
+
+        <div className="flex items-center gap-1">
           <div className="hidden md:flex items-center gap-1">
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link

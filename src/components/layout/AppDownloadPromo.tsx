@@ -8,18 +8,11 @@ const DISMISSED_KEY = 'app-download-promo-dismissed'
 const HIDDEN_PATHS = ['/download']
 const DISMISS_DAYS = 7
 
-/**
- * Read the dismissal during render rather than in an effect. Reading it in an
- * effect painted the bar first and hid it a frame later, which looked like the
- * bar flashing and vanishing on every visit.
- */
 function readDismissed(): boolean {
   try {
     const stored = window.localStorage.getItem(DISMISSED_KEY)
     if (!stored) return false
     const at = Number(stored)
-    // Older builds stored `'1'`, which has no timestamp; let those expire so a
-    // dismissal cannot hide the promo forever.
     if (!Number.isFinite(at)) return false
     return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000
   } catch {
@@ -51,31 +44,42 @@ export function AppDownloadPromo() {
       data-app-promo
       className="relative bg-brand text-primary-foreground"
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-safe py-1.5 sm:justify-center sm:gap-3 sm:py-2">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-safe py-1.5 sm:gap-3 sm:py-2">
+        <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
+
+        <span className="min-w-0 truncate text-xs font-medium sm:text-sm">
+          Get the app
+          <span className="hidden sm:inline md:hidden text-muted-foreground font-medium">
+            — faster browsing, quick checkout
+          </span>
+          <span className="hidden md:inline text-muted-foreground font-medium">
+            — faster browsing, live stock, quick checkout
+          </span>
+        </span>
+
+        {/* Middle dot separates the text from the logo + store name (desktop/tablet) */}
+        <span className="mx-1 text-muted-foreground/50 hidden sm:inline-block">
+          ·
+        </span>
+
         <img
           src="/logo.png"
           alt=""
-          className="size-5 shrink-0 rounded-sm object-cover shadow-sm sm:size-6"
+          className="size-4 shrink-0 rounded-sm object-cover shadow-sm sm:size-5"
           aria-hidden
         />
-        <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
-        <p className="min-w-0 truncate text-xs font-medium sm:text-sm">
-          Get the app
-          <span className="font-semibold sm:hidden">
-            {' '}
-            &middot; {settings.shop_name}
-          </span>
-          <span className="hidden sm:inline">
-            {' '}
-            &mdash; faster browsing, live stock, quick checkout
-          </span>
-        </p>
+
+        <span className="min-w-0 truncate text-xs font-medium sm:text-sm">
+          {settings.shop_name}
+        </span>
+
         <Link
           to="/download"
           className="shrink-0 text-xs font-semibold underline underline-offset-2 hover:text-brand-accent sm:text-sm"
         >
           Download APK
         </Link>
+
         <button
           type="button"
           onClick={dismiss}

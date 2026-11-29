@@ -13,6 +13,7 @@ import { ItemCard } from "@/components/shop/ItemCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SearchBar } from "@/components/ui/search-bar";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
@@ -103,7 +104,7 @@ export function Home() {
   const featuredItems = items.slice(0, 8);
 
   return (
-    <div className="flex flex-col gap-14 sm:gap-20">
+    <div className="flex flex-col gap-10 sm:gap-14">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] px-6 py-8 text-white shadow-lg sm:px-12 sm:py-12">
         {/* dot grid */}
@@ -184,7 +185,7 @@ export function Home() {
 
       {/* Categories */}
       {loading || categories.length > 0 ? (
-        <section id="categories" className="-my-4 scroll-mt-24 sm:-my-6">
+        <section id="categories" className="-my-2 scroll-mt-24 sm:-my-3">
           <h2 className="sr-only">Shop by category</h2>
 
           {loading ? (
@@ -202,7 +203,7 @@ export function Home() {
               onPointerDown={drag.onPointerDown}
               onClickCapture={drag.onClickCapture}
               onDragStart={(event) => event.preventDefault()}
-              className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-2 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
+              className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
             >
               {categories.map((category) => {
                 const count = categoryCounts[category.id] ?? 0;
@@ -212,7 +213,7 @@ export function Home() {
                   <Link
                     key={category.id}
                     to={`/items?category=${encodeURIComponent(category.slug)}`}
-                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-4 shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-5 lg:w-56"
+                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-4 lg:w-56"
                     style={{
                       backgroundColor: `${color}14`,
                       borderColor: `${color}33`,
@@ -266,7 +267,24 @@ export function Home() {
                 </p>
               </div>
             </div>
-            <Button asChild variant="outline" size="sm">
+
+            {/* Desktop: Browse all items button stays in the heading row */}
+            <Button asChild variant="outline" size="sm" className="md:hidden">
+              <Link to="/items">
+                Browse all items
+                <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+
+          {/* Mobile search bar */}
+          <div className="flex md:hidden w-full">
+            <SearchBar className="w-full" />
+          </div>
+
+          {/* Mobile: Browse all items button below the search bar */}
+          <div className="flex md:hidden w-full">
+            <Button asChild variant="outline" size="sm" className="w-full">
               <Link to="/items">
                 Browse all items
                 <ArrowRight />
