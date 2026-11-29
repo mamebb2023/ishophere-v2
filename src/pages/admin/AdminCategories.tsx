@@ -290,32 +290,31 @@ export function AdminCategories() {
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
-              <Label htmlFor="category-icon" className="h-5">
-                Icon
-              </Label>
-              <div className="flex h-5 items-center gap-2">
-                <Label htmlFor="category-name">Name</Label>
-                <p className="text-xs text-muted-foreground">
-                  Slug: <span className="font-mono">{slugPreview}</span>
-                </p>
-              </div>
-
-              <IconSelect value={icon} onChange={setIcon} />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="category-name">Name</Label>
               <Input
                 id="category-name"
-                className="h-10"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. Bakery"
                 maxLength={80}
                 autoFocus
               />
+              <p className="text-xs text-muted-foreground">
+                Slug: <span className="font-mono">{slugPreview}</span>
+              </p>
             </div>
 
-            <div className="flex flex-col gap-1.5 rounded-xl bg-card">
-              <Label htmlFor="category-color">Color</Label>
-              <ColorPicker value={color} onChange={setColor} />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="category-icon">Icon</Label>
+                <IconSelect id="category-icon" value={icon} onChange={setIcon} />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label>Color</Label>
+                <ColorPicker value={color} onChange={setColor} />
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
