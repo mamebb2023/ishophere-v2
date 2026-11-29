@@ -84,7 +84,7 @@ export function AppDownloadPromo() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss app download promo"
-          className="self-end flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-1/2 -translate-y-1/2 flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-3.5" />
         </button>
