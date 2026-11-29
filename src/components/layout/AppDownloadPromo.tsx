@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Download, X } from 'lucide-react'
 import { useSettings } from '@/hooks/useSettings'
@@ -6,23 +6,37 @@ import { isNativeApp } from '@/lib/platform'
 
 const DISMISSED_KEY = 'app-download-promo-dismissed'
 const HIDDEN_PATHS = ['/download']
+const DISMISS_DAYS = 7
+
+/**
+ * Read the dismissal during render rather than in an effect. Reading it in an
+ * effect painted the bar first and hid it a frame later, which looked like the
+ * bar flashing and vanishing on every visit.
+ */
+function readDismissed(): boolean {
+  try {
+    const stored = window.localStorage.getItem(DISMISSED_KEY)
+    if (!stored) return false
+    const at = Number(stored)
+    // Older builds stored `'1'`, which has no timestamp; let those expire so a
+    // dismissal cannot hide the promo forever.
+    if (!Number.isFinite(at)) return false
+    return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000
+  } catch {
+    return false
+  }
+}
 
 export function AppDownloadPromo() {
   const { pathname } = useLocation()
   const { settings } = useSettings()
-  const [dismissed, setDismissed] = useState(false)
+  const [dismissed, setDismissed] = useState(readDismissed)
   const native = isNativeApp()
-
-  useEffect(() => {
-    try {
-      setDismissed(window.localStorage.getItem(DISMISSED_KEY) === '1')
-    } catch {}
-  }, [])
 
   const dismiss = useCallback(() => {
     setDismissed(true)
     try {
-      window.localStorage.setItem(DISMISSED_KEY, '1')
+      window.localStorage.setItem(DISMISSED_KEY, String(Date.now()))
     } catch {}
   }, [])
 
