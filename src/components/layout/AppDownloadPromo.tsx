@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Download, X } from 'lucide-react'
+import { useSettings } from '@/hooks/useSettings'
 import { isNativeApp } from '@/lib/platform'
 
 const DISMISSED_KEY = 'app-download-promo-dismissed'
@@ -8,6 +9,7 @@ const HIDDEN_PATHS = ['/download']
 
 export function AppDownloadPromo() {
   const { pathname } = useLocation()
+  const { settings } = useSettings()
   const [dismissed, setDismissed] = useState(false)
   const native = isNativeApp()
 
@@ -39,6 +41,10 @@ export function AppDownloadPromo() {
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
         <p className="min-w-0 truncate text-xs font-medium sm:text-sm">
           Get the app
+          <span className="font-semibold sm:hidden">
+            {' '}
+            &middot; {settings.shop_name}
+          </span>
           <span className="hidden sm:inline">
             {' '}
             &mdash; faster browsing, live stock, quick checkout
