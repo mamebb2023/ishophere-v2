@@ -42,23 +42,23 @@ export function AppDownloadPromo() {
       role="banner"
       aria-label="Download the mobile app"
       data-app-promo
-      className="relative bg-brand text-primary-foreground"
+      className="relative bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] text-white"
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-safe py-1.5 sm:gap-3 sm:py-2">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-safe py-1.5 sm:gap-3 sm:py-2">
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
-        <span className="min-w-0 truncate text-xs font-medium sm:text-sm">
+        <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
           Get the app
-          <span className="hidden sm:inline md:hidden text-muted-foreground font-medium">
+          <span className="hidden sm:inline md:hidden text-white font-medium">
             — faster browsing, quick checkout
           </span>
-          <span className="hidden md:inline text-muted-foreground font-medium">
+          <span className="hidden md:inline text-white font-medium">
             — faster browsing, live stock, quick checkout
           </span>
         </span>
 
         {/* Middle dot separates the text from the logo + store name (desktop/tablet) */}
-        <span className="mx-1 text-muted-foreground/50 hidden sm:inline-block">
+        <span className="mx-1 text-white hidden sm:inline-block">
           ·
         </span>
 
@@ -69,13 +69,13 @@ export function AppDownloadPromo() {
           aria-hidden
         />
 
-        <span className="min-w-0 truncate text-xs font-medium sm:text-sm">
+        <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
           {settings.shop_name}
         </span>
 
         <Link
           to="/download"
-          className="shrink-0 text-xs font-semibold underline underline-offset-2 hover:text-brand-accent sm:text-sm"
+          className="shrink-0 text-xs font-semibold underline underline-offset-2 text-brand-2 hover:text-brand-accent sm:text-sm"
         >
           Download APK
         </Link>
@@ -84,7 +84,7 @@ export function AppDownloadPromo() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss app download promo"
-          className="ml-auto -mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2"
+          className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-3.5" />
         </button>
