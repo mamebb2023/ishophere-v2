@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Download, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { isNativeApp } from '@/lib/platform'
 
 const DISMISSED_KEY = 'app-download-promo-dismissed'
@@ -33,31 +32,32 @@ export function AppDownloadPromo() {
     <div
       role="banner"
       aria-label="Download the mobile app"
-      className="bg-brand text-primary-foreground sm:hidden"
+      data-app-promo
+      className="relative bg-brand text-primary-foreground"
     >
-      <div className="mx-auto max-w-7xl px-safe">
-        <div className="flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2">
-          <Download className="h-3.5 w-3.5 flex-shrink-0" />
-          <span className="text-xs font-medium">
-            Get the app &mdash; faster browsing, live stock, quick checkout
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-safe py-1.5 sm:justify-center sm:gap-3 sm:py-2">
+        <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
+        <p className="min-w-0 truncate text-xs font-medium sm:text-sm">
+          Get the app
+          <span className="hidden sm:inline">
+            {' '}
+            &mdash; faster browsing, live stock, quick checkout
           </span>
-          <Link
-            to="/download"
-            className="underline underline-offset-2 hover:text-brand-accent text-xs font-semibold"
-          >
-            Download APK
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="-mr-1 text-white/80 hover:text-white"
-            onClick={dismiss}
-            aria-label="Dismiss app download promo"
-          >
-            <X className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        </p>
+        <Link
+          to="/download"
+          className="shrink-0 text-xs font-semibold underline underline-offset-2 hover:text-brand-accent sm:text-sm"
+        >
+          Download APK
+        </Link>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Dismiss app download promo"
+          className="ml-auto -mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-primary-foreground/70 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2"
+        >
+          <X className="size-3.5" />
+        </button>
       </div>
     </div>
   )

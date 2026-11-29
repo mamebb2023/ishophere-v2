@@ -21,8 +21,9 @@ import { useNotifications } from '@/hooks/useNotifications'
 import { useSettings } from '@/hooks/useSettings'
 import { getUserDisplayName, getUserIdentifier } from '@/lib/user'
 import { formatCount } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
-export function Header() {
+export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
   const { user, profile, isAdmin } = useAuth()
   const { count } = useCart()
   const { unreadCount } = useNotifications()
@@ -31,7 +32,12 @@ export function Header() {
   const identifier = getUserIdentifier(user, profile)
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background pt-[env(safe-area-inset-top)]">
+    <header
+      className={cn(
+        'sticky top-0 z-40 border-b bg-background',
+        withSafeArea && 'pt-[env(safe-area-inset-top)]',
+      )}
+    >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-safe">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <img

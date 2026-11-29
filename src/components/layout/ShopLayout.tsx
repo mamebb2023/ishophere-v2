@@ -10,8 +10,10 @@ export function ShopLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <AppDownloadPromo />
-      <Header />
+      <div className="sticky top-0 z-40 bg-background pt-[env(safe-area-inset-top)] has-[[data-app-promo]]:bg-brand">
+        <AppDownloadPromo />
+        <Header withSafeArea={false} />
+      </div>
       <main
         id="main"
         tabIndex={-1}
