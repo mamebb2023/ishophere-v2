@@ -287,8 +287,14 @@ export function Items() {
 
       {!loading && filteredItems.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredItems.map((item) => (
-            <ItemCard key={item.id} item={item} />
+          {filteredItems.map((item, index) => (
+            <div
+              key={item.id}
+              className="flex animate-fade-up flex-col *:flex-1"
+              style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
+            >
+              <ItemCard item={item} />
+            </div>
           ))}
         </div>
       ) : null}

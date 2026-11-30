@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useRef } from "react";
 import {
   FolderTree,
@@ -29,6 +29,7 @@ const navItems = [
 ];
 
 export function AdminLayout() {
+  const { pathname } = useLocation();
   const newOrderCount = useNewOrderCount();
   const adminScrollRef = useRef<HTMLDivElement>(null);
   const drag = useDragScroll(adminScrollRef);
@@ -80,7 +81,9 @@ export function AdminLayout() {
         tabIndex={-1}
         className="mx-2 md:mx-auto md:w-full max-w-6xl px-safe pb-mobile-nav pt-6 border rounded-xl bg-card"
       >
-        <Outlet />
+        <div key={pathname} className="animate-fade-up">
+          <Outlet />
+        </div>
       </main>
 
       {/* Pushes footer to the bottom on short pages */}

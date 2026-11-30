@@ -58,8 +58,9 @@ export function MobileNav() {
                 <span>{item.label}</span>
                 {item.badge && item.badge > 0 ? (
                   <span
+                    key={item.badge}
                     className={cn(
-                      "absolute right-[calc(50%-22px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+                      "absolute right-[calc(50%-22px)] top-1.5 flex animate-scale-in h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
                       item.tone === "destructive"
                         ? "bg-destructive text-destructive-foreground"
                         : isActive

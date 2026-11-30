@@ -40,11 +40,11 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-safe">
-        <Link to="/" className="flex min-w-0 items-center gap-2">
+        <Link to="/" className="group flex min-w-0 items-center gap-2 transition-transform duration-150 active:scale-95 motion-reduce:active:scale-100">
           <img
             src="/logo.png"
             alt=""
-            className="h-9 w-9 shrink-0 rounded-sm object-cover shadow-sm"
+            className="h-9 w-9 shrink-0 rounded-sm object-cover shadow-sm transition-transform duration-200 ease-[var(--ease-out)] group-hover:rotate-6 group-hover:scale-110 motion-reduce:group-hover:transform-none"
           />
           <span className="truncate text-base font-bold tracking-tight sm:text-lg">
             {settings.shop_name}
@@ -69,7 +69,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 ? (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
+                  <span key={unreadCount} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
                     {formatCount(unreadCount)}
                   </span>
                 ) : null}
@@ -79,7 +79,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
               <Link to="/cart" aria-label={`Cart, ${count} items`}>
                 <ShoppingCart className="h-5 w-5" />
                 {count > 0 ? (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                  <span key={count} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                     {formatCount(count)}
                   </span>
                 ) : null}

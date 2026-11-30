@@ -64,7 +64,7 @@ export function ItemImage({
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="relative h-full w-full object-contain"
+            className="relative h-full w-full object-contain transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
           />
         </>
       ) : (

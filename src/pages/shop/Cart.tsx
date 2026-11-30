@@ -142,7 +142,7 @@ export function Cart() {
           {lines.map((line) => {
             if (!line.item) {
               return (
-                <Card key={line.id} className="border-dashed">
+                <Card key={line.id} className="animate-fade-up border-dashed">
                   <CardContent className="flex items-center gap-3 p-4">
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                       <PackageX className="h-6 w-6" />
@@ -171,7 +171,10 @@ export function Cart() {
             const item = line.item
             const busy = busyItem === line.item_id
             return (
-              <Card key={line.id}>
+              <Card
+                key={line.id}
+                className="animate-fade-up transition-shadow duration-200 hover:shadow-md"
+              >
                 <CardContent className="flex gap-3 p-3 sm:gap-4 sm:p-4">
                   <Link
                     to={`/item/${item.id}`}

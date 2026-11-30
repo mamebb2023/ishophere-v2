@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AppDownloadPromo } from '@/components/layout/AppDownloadPromo'
 import { DeviceNotificationPrompt } from '@/components/layout/DeviceNotificationPrompt'
 import { Footer } from '@/components/layout/Footer'
@@ -7,6 +7,8 @@ import { MobileNav } from '@/components/layout/MobileNav'
 import { SkipLink } from '@/components/layout/SkipLink'
 
 export function ShopLayout() {
+  const { pathname } = useLocation()
+
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
@@ -19,7 +21,9 @@ export function ShopLayout() {
         tabIndex={-1}
         className="mx-auto w-full max-w-7xl flex-1 px-safe pb-mobile-nav pt-4"
       >
-        <Outlet />
+        <div key={pathname} className="animate-fade-up">
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <MobileNav />

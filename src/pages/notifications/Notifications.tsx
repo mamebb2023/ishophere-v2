@@ -85,11 +85,15 @@ export function NotificationsPage() {
           </div>
         ) : (
           <ul className="divide-y">
-            {notifications.map((notification) => {
+            {notifications.map((notification, index) => {
               const isOrderPlaced = notification.type === "order_placed";
 
               return (
-                <li key={notification.id}>
+                <li
+                  key={notification.id}
+                  className="animate-fade-up"
+                  style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
+                >
                   <button
                     type="button"
                     onClick={() => openNotification(notification)}

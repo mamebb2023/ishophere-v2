@@ -6,10 +6,12 @@ import {
   CheckCircle2,
   Flame,
   MapPin,
+  RefreshCw,
   ShieldCheck,
   Truck,
 } from "lucide-react";
 import { ItemCard } from "@/components/shop/ItemCard";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,8 +19,13 @@ import { SearchBar } from "@/components/ui/search-bar";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
+import { getErrorMessage } from "@/lib/format";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
+import {
+  categoryColor,
+  categoryForeground,
+  categoryIcon,
+} from "@/lib/category-icons";
 import type { Category, Item } from "@/lib/types";
 
 const PERKS = [
@@ -49,6 +56,8 @@ export function Home() {
     {},
   );
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [itemsError, setItemsError] = useState<string | null>(null);
 
   useSeo({
     title: `${settings.shop_name} — Online Shopping`,
@@ -63,6 +72,8 @@ export function Home() {
     }
 
     setLoading(true);
+    setCategoriesError(null);
+    setItemsError(null);
     const [categoriesResult, itemsResult, countsResult] = await Promise.all([
       supabase
         .from("categories")
@@ -79,13 +90,13 @@ export function Home() {
       supabase.from("items").select("category_id").eq("is_available", true),
     ]);
 
-    if (!categoriesResult.error) {
+    // The category cards show item counts, so a failed count query counts as a
+    // failed category list rather than silently showing "0 items".
+    const categoriesFailure = categoriesResult.error ?? countsResult.error;
+    if (categoriesFailure) {
+      setCategoriesError(getErrorMessage(categoriesFailure));
+    } else {
       setCategories((categoriesResult.data ?? []) as Category[]);
-    }
-    if (!itemsResult.error) {
-      setItems((itemsResult.data ?? []) as unknown as Item[]);
-    }
-    if (!countsResult.error) {
       const counts: Record<string, number> = {};
       for (const row of countsResult.data ?? []) {
         if (row.category_id) {
@@ -93,6 +104,11 @@ export function Home() {
         }
       }
       setCategoryCounts(counts);
+    }
+    if (itemsResult.error) {
+      setItemsError(getErrorMessage(itemsResult.error));
+    } else {
+      setItems((itemsResult.data ?? []) as unknown as Item[]);
     }
     setLoading(false);
   }, []);
@@ -122,7 +138,7 @@ export function Home() {
         />
 
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div>
+          <div className="animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
               <MapPin className="h-3.5 w-3.5 text-brand-accent" />
               Delivery to your exact location
@@ -157,22 +173,25 @@ export function Home() {
             </div>
           </div>
 
-          <div className="hidden grid-cols-2 gap-3 lg:grid">
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+          <div
+            className="hidden grid-cols-2 gap-3 lg:grid animate-fade-up"
+            style={{ animationDelay: "150ms" }}
+          >
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <Truck className="h-6 w-6 text-brand-accent" />
               <p className="mt-3 text-sm font-semibold">Fast Delivery</p>
               <p className="mt-1 text-xs text-white/80">
                 Pin your exact delivery location at checkout.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <ShieldCheck className="h-6 w-6 text-brand-accent" />
               <p className="mt-3 text-sm font-semibold">Live Stock</p>
               <p className="mt-1 text-xs text-white/80">
                 Real-time availability on every item.
               </p>
             </div>
-            <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 p-4">
+            <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <CheckCircle2 className="h-6 w-6 text-brand-accent" />
               <p className="mt-2 text-sm font-semibold">Pay on Confirmation</p>
               <p className="mt-1 text-xs text-white/80">
@@ -184,7 +203,7 @@ export function Home() {
       </section>
 
       {/* Categories */}
-      {loading || categories.length > 0 ? (
+      {loading || categoriesError || categories.length > 0 ? (
         <section id="categories" className="-my-2 scroll-mt-24 sm:-my-3">
           <h2 className="sr-only">Shop by category</h2>
 
@@ -193,10 +212,25 @@ export function Home() {
               {Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton
                   key={index}
-                  className="aspect-4/5 w-[calc(50%-0.375rem)] shrink-0 rounded-2xl sm:w-48 lg:w-56"
+                  className="aspect-square w-[calc(50%-0.375rem)] shrink-0 rounded-xl sm:w-48 lg:w-56"
                 />
               ))}
             </div>
+          ) : categoriesError ? (
+            <Alert variant="error" title="Could not load categories">
+              <p>{categoriesError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => {
+                  void load();
+                }}
+              >
+                <RefreshCw />
+                Try again
+              </Button>
+            </Alert>
           ) : (
             <div
               ref={categoryScrollRef}
@@ -205,7 +239,7 @@ export function Home() {
               onDragStart={(event) => event.preventDefault()}
               className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
             >
-              {categories.map((category) => {
+              {categories.map((category, index) => {
                 const count = categoryCounts[category.id] ?? 0;
                 const color = categoryColor(category.color);
                 const IconComponent = categoryIcon(category.icon);
@@ -213,18 +247,22 @@ export function Home() {
                   <Link
                     key={category.id}
                     to={`/items?category=${encodeURIComponent(category.slug)}`}
-                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-4 lg:w-56"
+                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-sm animate-fade-up transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:shadow-md active:scale-[0.97] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-4 lg:w-56"
                     style={{
                       backgroundColor: `${color}14`,
                       borderColor: `${color}33`,
+                      animationDelay: `${index * 60}ms`,
                     }}
                   >
                     <div className="flex items-start justify-between">
                       <span
-                        className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm sm:h-14 sm:w-14"
+                        className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 motion-reduce:group-hover:transform-none sm:h-14 sm:w-14"
                         style={{ backgroundColor: color }}
                       >
-                        <IconComponent size={24} color={categoryForeground(category.color)} />
+                        <IconComponent
+                          size={24}
+                          color={categoryForeground(category.color)}
+                        />
                       </span>
                       <span
                         className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -251,7 +289,7 @@ export function Home() {
       ) : null}
 
       {/* Featured products */}
-      {loading || featuredItems.length > 0 ? (
+      {loading || itemsError || featuredItems.length > 0 ? (
         <section className="flex flex-col gap-6">
           <div className="flex items-end justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -267,14 +305,6 @@ export function Home() {
                 </p>
               </div>
             </div>
-
-            {/* Desktop: Browse all items button stays in the heading row */}
-            <Button asChild variant="outline" size="sm" className="md:hidden">
-              <Link to="/items">
-                Browse all items
-                <ArrowRight />
-              </Link>
-            </Button>
           </div>
 
           {/* Mobile search bar */}
@@ -282,7 +312,7 @@ export function Home() {
             <SearchBar className="w-full" />
           </div>
 
-          {/* Mobile: Browse all items button below the search bar */}
+          {/* Mobile: Browse all items button below the search bar (the only one) */}
           <div className="flex md:hidden w-full">
             <Button asChild variant="outline" size="sm" className="w-full">
               <Link to="/items">
@@ -308,10 +338,31 @@ export function Home() {
                 </div>
               ))}
             </div>
+          ) : itemsError ? (
+            <Alert variant="error" title="Could not load items">
+              <p>{itemsError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => {
+                  void load();
+                }}
+              >
+                <RefreshCw />
+                Try again
+              </Button>
+            </Alert>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {featuredItems.map((item) => (
-                <ItemCard key={item.id} item={item} />
+              {featuredItems.map((item, index) => (
+                <div
+                  key={item.id}
+                  className="flex animate-fade-up flex-col *:flex-1"
+                  style={{ animationDelay: `${Math.min(index, 7) * 50}ms` }}
+                >
+                  <ItemCard item={item} />
+                </div>
               ))}
             </div>
           )}
@@ -322,8 +373,11 @@ export function Home() {
       <section className="overflow-hidden rounded-3xl border bg-muted/40">
         <div className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {PERKS.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-start gap-4 p-6 sm:p-8">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <div
+              key={title}
+              className="group flex items-start gap-4 p-6 transition-colors duration-200 hover:bg-muted sm:p-8"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 motion-reduce:group-hover:transform-none">
                 <Icon className="h-5 w-5" />
               </span>
               <div>

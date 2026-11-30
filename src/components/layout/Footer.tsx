@@ -45,17 +45,17 @@ export function Footer() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-white/85">
                 <li>
-                  <Link to="/items" className="hover:text-white">
+                  <Link to="/items" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     All items
                   </Link>
                 </li>
                 <li>
-                  <Link to="/items?sort=newest" className="hover:text-white">
+                  <Link to="/items?sort=newest" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     New arrivals
                   </Link>
                 </li>
                 <li>
-                  <Link to="/items?sort=price-asc" className="hover:text-white">
+                  <Link to="/items?sort=price-asc" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     Best value
                   </Link>
                 </li>
@@ -68,17 +68,17 @@ export function Footer() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-white/85">
                 <li>
-                  <Link to="/account" className="hover:text-white">
+                  <Link to="/account" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     My Account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cart" className="hover:text-white">
+                  <Link to="/cart" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     Cart
                   </Link>
                 </li>
                 <li>
-                  <Link to="/notifications" className="hover:text-white">
+                  <Link to="/notifications" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     Notifications
                   </Link>
                 </li>
@@ -91,18 +91,18 @@ export function Footer() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-white/85">
                 <li>
-                  <Link to="/" className="hover:text-white">
+                  <Link to="/" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     Home
                   </Link>
                 </li>
                 <li>
-                  <Link to="/privacy" className="hover:text-white">
+                  <Link to="/privacy" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                     Privacy Policy
                   </Link>
                 </li>
                 {!native ? (
                   <li>
-                    <Link to="/download" className="hover:text-white">
+                    <Link to="/download" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
                       Android App
                     </Link>
                   </li>
@@ -115,7 +115,7 @@ export function Footer() {
             <p>
               Copyright © {currentYear} | {settings.shop_name}
             </p>
-            <Link to="/privacy" className="hover:text-white">
+            <Link to="/privacy" className="inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white">
               Privacy Policy
             </Link>
           </div>
