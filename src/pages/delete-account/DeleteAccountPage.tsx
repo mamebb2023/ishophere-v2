@@ -1,43 +1,49 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { RequireAuth } from '@/components/layout/RequireAuth'
-import { useAuth } from '@/hooks/useAuth'
-import { useSeo } from '@/hooks/useSeo'
-import { getErrorMessage } from '@/lib/format'
-import { DeleteAccountForm } from '@/components/account/DeleteAccountForm'
-import { useState } from 'react'
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { RequireAuth } from "@/components/layout/RequireAuth";
+import { useAuth } from "@/hooks/useAuth";
+import { useSeo } from "@/hooks/useSeo";
+import { getErrorMessage } from "@/lib/format";
+import { DeleteAccountForm } from "@/components/account/DeleteAccountForm";
+import { useState } from "react";
 
 export function DeleteAccountPage() {
-  const { deleteAccount } = useAuth()
-  const navigate = useNavigate()
-  const [deleting, setDeleting] = useState(false)
-  const [password, setPassword] = useState('')
+  const { deleteAccount } = useAuth();
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
+  const [password, setPassword] = useState("");
 
   useSeo({
-    title: 'Delete your account — Tofik Store',
-    description: 'Request deletion of your Tofik Store account.',
-    path: '/delete-account',
+    title: "Delete your account — Tofik Store",
+    description: "Request deletion of your Tofik Store account.",
+    path: "/delete-account",
     noIndex: true,
-  })
+  });
 
   async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault()
+    event.preventDefault();
     if (!password) {
-      toast.error('Enter your current password')
-      return
+      toast.error("Enter your current password");
+      return;
     }
-    setDeleting(true)
+    setDeleting(true);
     try {
-      await deleteAccount(password)
-      toast.success('Account deleted')
-      navigate('/')
+      await deleteAccount(password);
+      toast.success("Account deleted");
+      navigate("/");
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
   }
 
@@ -66,20 +72,20 @@ export function DeleteAccountPage() {
               undone.
             </CardDescription>
           </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground mb-4">
-                Deleting your account also signs you out everywhere.
-              </p>
-              <DeleteAccountForm
-                value={password}
-                onChange={(value) => setPassword(value)}
-                deleting={deleting}
-                onSubmit={handleSubmit}
-                submitLabel="Delete account"
-              />
-            </CardContent>
+          <CardContent>
+            <p className="text-xs text-muted-foreground mb-4">
+              Deleting your account also signs you out everywhere.
+            </p>
+            <DeleteAccountForm
+              value={password}
+              onChange={(value) => setPassword(value)}
+              deleting={deleting}
+              onSubmit={handleSubmit}
+              submitLabel="Delete account"
+            />
+          </CardContent>
         </Card>
       </div>
     </RequireAuth>
-  )
+  );
 }
