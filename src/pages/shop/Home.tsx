@@ -266,13 +266,13 @@ export function Home() {
               {scrollLeft > 0 && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-20"
+                  className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
                 />
               )}
               {scrollLeft + clientWidth < scrollWidth && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-20"
+                  className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
                 />
               )}
               <div
@@ -281,7 +281,7 @@ export function Home() {
                 onClickCapture={drag.onClickCapture}
                 onDragStart={(event) => event.preventDefault()}
                 onScroll={handleCategoryScroll}
-                className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
+                className="mx-auto flex max-w-5xl px-4 cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:px-6 sm:gap-4"
               >
               {categories.map((category, index) => {
                 const count = categoryCounts[category.id] ?? 0;
