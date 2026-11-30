@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Download, X } from "lucide-react";
+import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { useSettings } from "@/hooks/useSettings";
 import { isNativeApp } from "@/lib/platform";
 import { Button } from "../ui/button";
 
 const DISMISSED_KEY = "app-download-promo-dismissed";
+const DISMISSED_UPDATE_KEY = "app-update-promo-dismissed-version";
 const HIDDEN_PATHS = ["/download"];
 const DISMISS_DAYS = 7;
 
@@ -21,10 +23,22 @@ function readDismissed(): boolean {
   }
 }
 
+function readDismissedUpdateVersion(): string | null {
+  try {
+    return window.localStorage.getItem(DISMISSED_UPDATE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function AppDownloadPromo() {
   const { pathname } = useLocation();
   const { settings } = useSettings();
+  const { latestRelease, updateAvailable } = useAppUpdate();
   const [dismissed, setDismissed] = useState(readDismissed);
+  const [dismissedVersion, setDismissedVersion] = useState(
+    readDismissedUpdateVersion,
+  );
   const native = isNativeApp();
 
   const dismiss = useCallback(() => {
@@ -34,9 +48,66 @@ export function AppDownloadPromo() {
     } catch {}
   }, []);
 
-  const show = !native && !dismissed && !HIDDEN_PATHS.includes(pathname);
+  const dismissUpdate = useCallback(() => {
+    const version = latestRelease?.version ?? "";
+    setDismissedVersion(version);
+    try {
+      window.localStorage.setItem(DISMISSED_UPDATE_KEY, version);
+    } catch {}
+  }, [latestRelease?.version]);
 
-  if (!show) return null;
+  if (HIDDEN_PATHS.includes(pathname)) return null;
+
+  const updateDismissed = Boolean(
+    latestRelease && dismissedVersion === latestRelease.version,
+  );
+  const showUpdate = updateAvailable && !updateDismissed;
+  const showPromo = !native && !dismissed;
+
+  if (showUpdate) {
+    return (
+      <div
+        role="banner"
+        aria-label="New app version available"
+        data-app-promo
+        data-app-update
+        className="relative bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] text-white"
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-safe py-1.5 sm:gap-3 sm:py-2">
+          <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
+
+          <span className="min-w-0 truncate text-xs font-medium text-white sm:text-sm">
+            Latest version available
+            {latestRelease ? (
+              <span className="font-normal opacity-90">
+                {" "}
+                — v{latestRelease.version}
+              </span>
+            ) : null}
+          </span>
+
+          <Link
+            to="/download"
+            className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
+          >
+            Update now
+          </Link>
+
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={dismissUpdate}
+            aria-label="Dismiss app update notice"
+            className="absolute right-2 top-1/2 size-6 -translate-y-1/2 text-white"
+          >
+            <X className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!showPromo) return null;
 
   return (
     <div
@@ -48,18 +119,18 @@ export function AppDownloadPromo() {
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-safe py-1.5 sm:gap-3 sm:py-2">
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
-        <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
+        <span className="min-w-0 truncate text-xs font-medium text-white sm:text-sm">
           Get the app{" "}
-          <span className="hidden sm:inline md:hidden text-white font-medium">
+          <span className="hidden font-medium text-white sm:inline md:hidden">
             — faster browsing, quick checkout
           </span>
-          <span className="hidden md:inline text-white font-medium">
+          <span className="hidden font-medium text-white md:inline">
             — faster browsing, live stock, quick checkout
           </span>
         </span>
 
         {/* Middle dot separates the text from the logo + store name (desktop/tablet) */}
-        <span className="mx-1 text-white inline-block">·</span>
+        <span className="mx-1 inline-block text-white">·</span>
 
         <img
           src="/logo.png"
@@ -68,13 +139,13 @@ export function AppDownloadPromo() {
           aria-hidden
         />
 
-        <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
+        <span className="min-w-0 truncate text-xs font-medium text-white sm:text-sm">
           {settings.shop_name}
         </span>
 
         <Link
           to="/download"
-          className="shrink-0 text-xs font-semibold underline underline-offset-2 text-brand-accent hover:opacity-90 sm:text-sm"
+          className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
         >
           Download APK
         </Link>
@@ -84,7 +155,7 @@ export function AppDownloadPromo() {
           size="icon-sm"
           onClick={dismiss}
           aria-label="Dismiss app download promo"
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-white size-6"
+          className="absolute right-2 top-1/2 size-6 -translate-y-1/2 text-white"
         >
           <X className="size-3.5" />
         </Button>

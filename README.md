@@ -110,7 +110,7 @@ cd android
 .\gradlew.bat assembleRelease
 ```
 
-The signed APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `public/app/TofikStore-<version>.apk`, then update `APP_VERSION`, `APK_SIZE`, and `APK_URL` in `src/pages/Download.tsx`. Keep the version in the filename so browsers and CDNs never serve an older build. For a new version, also bump `versionCode`/`versionName` in `android/app/build.gradle`.
+The signed APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `public/app/TofikStore-<version>.apk`, then update `public/release.json` (version, APK path, size) and `WEB_APP_VERSION` in `src/lib/app-release.ts`. Keep the version in the filename so browsers and CDNs never serve an older build. For a new version, also bump `versionCode`/`versionName` in `android/app/build.gradle` and `version` in `package.json`. The top-bar banner compares the installed app version with `release.json` and links outdated installs to `/download`.
 
 Build the Google Play artifact with `.\gradlew.bat bundleRelease`; the AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`. Enroll in Play App Signing and keep the upload keystore backed up.
 

@@ -16,13 +16,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { absoluteUrl, useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
+import { apkUrlForVersion, WEB_APP_VERSION } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
 
-const APP_VERSION = "1.2.2";
 const APK_SIZE = "9.1 MB";
-const APK_URL = "/app/TofikStore-1.2.2.apk";
+const APK_URL = apkUrlForVersion(WEB_APP_VERSION);
 
 const installSteps = [
   "Tap Download APK and wait for the download to finish.",
@@ -48,6 +49,10 @@ const requirements = [
 export function Download() {
   const { settings } = useSettings();
   const native = isNativeApp();
+  const { latestRelease, updateAvailable } = useAppUpdate();
+  const version = latestRelease?.version ?? WEB_APP_VERSION;
+  const apkUrl = absoluteUrl(latestRelease?.apkUrl ?? APK_URL);
+  const apkSize = latestRelease?.size || APK_SIZE;
 
   useSeo({
     title: "Download the Android app",
@@ -59,7 +64,7 @@ export function Download() {
       name: `${settings.shop_name} for Android`,
       operatingSystem: "Android 7.0+",
       applicationCategory: "ShoppingApplication",
-      downloadUrl: absoluteUrl(APK_URL),
+      downloadUrl: apkUrl,
       url: absoluteUrl("/download"),
       offers: {
         "@type": "Offer",
@@ -103,14 +108,14 @@ export function Download() {
               shop.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              {native ? (
+              {native && !updateAvailable ? (
                 <Badge variant="success" className="px-3 py-2">
                   <BadgeCheck />
                   Installed on this device
                 </Badge>
               ) : (
                 <Button asChild size="lg">
-                  <a href={APK_URL} download>
+                  <a href={apkUrl} download>
                     <DownloadIcon />
                     Download APK
                   </a>
@@ -121,9 +126,14 @@ export function Download() {
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Version {APP_VERSION} · {APK_SIZE} · Android 7.0+ · Internet
-              required
+              Version {version} · {apkSize} · Android 7.0+ · Internet required
             </p>
+            {native && updateAvailable ? (
+              <p className="mt-2 text-xs font-medium text-primary">
+                A newer version is ready — tap Download APK to update this
+                device.
+              </p>
+            ) : null}
           </div>
           <div className="flex justify-center md:justify-end">
             <img
@@ -209,9 +219,11 @@ export function Download() {
       </Card>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        {native
-          ? "You already have the app. Product data and account details stay in sync with tofik.store."
-          : "This build is distributed outside Google Play. If Android shows a warning, choose Install anyway. You can remove the app at any time from Settings."}
+        {native && updateAvailable
+          ? `Version ${version} is available. Download the APK above to update this device.`
+          : native
+            ? "You already have the app. Product data and account details stay in sync with tofik.store."
+            : "This build is distributed outside Google Play. If Android shows a warning, choose Install anyway. You can remove the app at any time from Settings."}
       </p>
     </div>
   );
