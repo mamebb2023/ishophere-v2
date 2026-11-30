@@ -4,19 +4,19 @@ import {
   BiometryErrorType,
   BiometryType,
   type CheckBiometryResult,
-} from '@aparajita/capacitor-biometric-auth'
-import { isNativeApp } from '@/lib/platform'
+} from "@aparajita/capacitor-biometric-auth";
+import { isNativeApp } from "@/lib/platform";
 
-const STORAGE_KEY = 'tofik.app-lock'
+const STORAGE_KEY = "tofik.app-lock";
 
-const appLockListeners = new Set<() => void>()
+const appLockListeners = new Set<() => void>();
 
 /** Lets the lock screen react when the account page toggles app lock. */
 export function subscribeToAppLock(listener: () => void): () => void {
-  appLockListeners.add(listener)
+  appLockListeners.add(listener);
   return () => {
-    appLockListeners.delete(listener)
-  }
+    appLockListeners.delete(listener);
+  };
 }
 
 /**
@@ -24,50 +24,50 @@ export function subscribeToAppLock(listener: () => void): () => void {
  * privacy screen, not encryption: the session itself stays in web storage.
  */
 export function isAppLockEnabled(): boolean {
-  if (!isNativeApp()) return false
+  if (!isNativeApp()) return false;
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'enabled'
+    return localStorage.getItem(STORAGE_KEY) === "enabled";
   } catch {
-    return false
+    return false;
   }
 }
 
 export function setAppLockEnabled(enabled: boolean): void {
   try {
-    if (enabled) localStorage.setItem(STORAGE_KEY, 'enabled')
-    else localStorage.removeItem(STORAGE_KEY)
+    if (enabled) localStorage.setItem(STORAGE_KEY, "enabled");
+    else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage may be unavailable in private browsing.
   }
-  for (const listener of appLockListeners) listener()
+  for (const listener of appLockListeners) listener();
 }
 
 export type BiometricAvailability =
   | { available: true; label: string }
-  | { available: false; message: string }
+  | { available: false; message: string };
 
 function biometryLabel(type: BiometryType): string {
   switch (type) {
     case BiometryType.faceId:
-      return 'Face ID'
+      return "Face ID";
     case BiometryType.touchId:
-      return 'Touch ID'
+      return "Touch ID";
     case BiometryType.faceAuthentication:
-      return 'Face unlock'
+      return "Face unlock";
     case BiometryType.irisAuthentication:
-      return 'Iris unlock'
+      return "Iris unlock";
     case BiometryType.fingerprintAuthentication:
-      return 'Fingerprint'
+      return "Fingerprint";
     default:
-      return 'Biometrics'
+      return "Biometrics";
   }
 }
 
 function describe(result: CheckBiometryResult): string {
   if (result.biometryType !== BiometryType.none) {
-    return biometryLabel(result.biometryType)
+    return biometryLabel(result.biometryType);
   }
-  return 'Device PIN, pattern, or password'
+  return "Device PIN, pattern, or password";
 }
 
 /**
@@ -78,43 +78,43 @@ export async function checkBiometricAvailability(): Promise<BiometricAvailabilit
   if (!isNativeApp()) {
     return {
       available: false,
-      message: 'App lock is available in the Android app.',
-    }
+      message: "App lock is available in the Android app.",
+    };
   }
 
   try {
-    const result = await BiometricAuth.checkBiometry()
+    const result = await BiometricAuth.checkBiometry();
     if (result.isAvailable || result.deviceIsSecure) {
-      return { available: true, label: describe(result) }
+      return { available: true, label: describe(result) };
     }
     return {
       available: false,
       message:
         result.reason ||
-        'Set up a fingerprint, face unlock, or screen lock on your device first.',
-    }
+        "Set up a fingerprint, face unlock, or screen lock on your device first.",
+    };
   } catch {
     return {
       available: false,
-      message: 'Could not check this device’s security settings.',
-    }
+      message: "Could not check this device’s security settings.",
+    };
   }
 }
 
-export type UnlockOutcome = 'success' | 'cancelled' | 'failed'
+export type UnlockOutcome = "success" | "cancelled" | "failed";
 
 /** Show the system biometric or device-credential prompt. */
 export async function unlockWithBiometrics(): Promise<UnlockOutcome> {
   try {
     await BiometricAuth.authenticate({
-      reason: 'Unlock Tofik Store',
-      cancelTitle: 'Cancel',
-      androidTitle: 'Unlock Tofik Store',
-      androidSubtitle: 'Confirm it’s you to continue',
+      reason: "Unlock Tofik Store",
+      cancelTitle: "Cancel",
+      androidTitle: "Unlock Tofik Store",
+      androidSubtitle: "Confirm it’s you to continue",
       allowDeviceCredential: true,
       androidConfirmationRequired: false,
-    })
-    return 'success'
+    });
+    return "success";
   } catch (error) {
     if (error instanceof BiometryError) {
       const cancelled: BiometryErrorType[] = [
@@ -123,9 +123,9 @@ export async function unlockWithBiometrics(): Promise<UnlockOutcome> {
         BiometryErrorType.userCancel,
         BiometryErrorType.userFallback,
         BiometryErrorType.notInteractive,
-      ]
-      if (cancelled.includes(error.code)) return 'cancelled'
+      ];
+      if (cancelled.includes(error.code)) return "cancelled";
     }
-    return 'failed'
+    return "failed";
   }
 }

@@ -2,65 +2,65 @@ import {
   getCountries,
   getCountryCallingCode,
   parsePhoneNumberFromString,
-} from 'libphonenumber-js/min'
-import type { CountryCode } from 'libphonenumber-js/min'
+} from "libphonenumber-js/min";
+import type { CountryCode } from "libphonenumber-js/min";
 
 // Phone numbers are stored and sent to Supabase in E.164 format.
-const PHONE_PATTERN = /^\+[1-9]\d{6,14}$/
+const PHONE_PATTERN = /^\+[1-9]\d{6,14}$/;
 
-export const INTERNAL_EMAIL_DOMAIN = 'internal.tofik.store'
+export const INTERNAL_EMAIL_DOMAIN = "internal.tofik.store";
 
 export function normalizePhone(value: string): string {
-  return value.replace(/[\s().-]/g, '')
+  return value.replace(/[\s().-]/g, "");
 }
 
 export function isInternalEmail(value: string | null | undefined): boolean {
   return (
-    typeof value === 'string' &&
+    typeof value === "string" &&
     value.toLowerCase().endsWith(`@${INTERNAL_EMAIL_DOMAIN}`)
-  )
+  );
 }
 
 export function makeInternalEmail(): string {
-  return `u-${crypto.randomUUID()}@${INTERNAL_EMAIL_DOMAIN}`
+  return `u-${crypto.randomUUID()}@${INTERNAL_EMAIL_DOMAIN}`;
 }
 
 export function isValidPhone(value: string): boolean {
-  const trimmed = value.trim()
-  if (!trimmed) return false
+  const trimmed = value.trim();
+  if (!trimmed) return false;
 
-  const number = parsePhoneNumberFromString(trimmed)
-  if (number) return number.isValid()
+  const number = parsePhoneNumberFromString(trimmed);
+  if (number) return number.isValid();
 
   // Fall back to the storage pattern so old, unparsed values still work.
-  return PHONE_PATTERN.test(normalizePhone(trimmed))
+  return PHONE_PATTERN.test(normalizePhone(trimmed));
 }
 
 export interface CountryOption {
-  code: CountryCode
-  name: string
-  dialCode: string
-  flag: string
+  code: CountryCode;
+  name: string;
+  dialCode: string;
+  flag: string;
 }
 
 function countryFlag(code: string): string {
   return code
     .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 }
 
-let countryNames: Intl.DisplayNames | null = null
+let countryNames: Intl.DisplayNames | null = null;
 try {
-  countryNames = new Intl.DisplayNames(undefined, { type: 'region' })
+  countryNames = new Intl.DisplayNames(undefined, { type: "region" });
 } catch {
-  countryNames = null
+  countryNames = null;
 }
 
 function countryName(code: CountryCode): string {
   try {
-    return countryNames?.of(code) ?? code
+    return countryNames?.of(code) ?? code;
   } catch {
-    return code
+    return code;
   }
 }
 
@@ -72,12 +72,12 @@ function buildCountries(): CountryOption[] {
       dialCode: `+${getCountryCallingCode(code)}`,
       flag: countryFlag(code),
     }))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export const COUNTRIES: CountryOption[] = buildCountries()
+export const COUNTRIES: CountryOption[] = buildCountries();
 
-export const DEFAULT_COUNTRY: CountryCode = 'SA'
+export const DEFAULT_COUNTRY: CountryCode = "SA";
 
 export function countryOption(code: CountryCode): CountryOption {
   return (
@@ -85,29 +85,34 @@ export function countryOption(code: CountryCode): CountryOption {
     COUNTRIES.find((country) => country.code === DEFAULT_COUNTRY) ?? {
       code: DEFAULT_COUNTRY,
       name: DEFAULT_COUNTRY,
-      dialCode: '',
+      dialCode: "",
       flag: countryFlag(DEFAULT_COUNTRY),
     }
-  )
+  );
 }
 
-export function countryFromPhone(value: string | null | undefined): CountryCode | null {
-  if (!value) return null
-  const number = parsePhoneNumberFromString(value)
-  return number?.country ?? null
+export function countryFromPhone(
+  value: string | null | undefined,
+): CountryCode | null {
+  if (!value) return null;
+  const number = parsePhoneNumberFromString(value);
+  return number?.country ?? null;
 }
 
 /** Convert a country + national number into a valid E.164 string, or null. */
-export function toE164(country: CountryCode, nationalNumber: string): string | null {
-  const raw = nationalNumber.trim()
-  if (!raw) return null
+export function toE164(
+  country: CountryCode,
+  nationalNumber: string,
+): string | null {
+  const raw = nationalNumber.trim();
+  if (!raw) return null;
 
-  const number = raw.startsWith('+')
+  const number = raw.startsWith("+")
     ? parsePhoneNumberFromString(raw)
-    : parsePhoneNumberFromString(raw, country)
+    : parsePhoneNumberFromString(raw, country);
 
-  if (!number || !number.isValid()) return null
-  return number.number
+  if (!number || !number.isValid()) return null;
+  return number.number;
 }
 
 /** Split a stored E.164 string into a country and national number for editing. */
@@ -115,32 +120,32 @@ export function splitPhone(
   value: string | null | undefined,
   fallbackCountry: CountryCode = DEFAULT_COUNTRY,
 ): { country: CountryCode; nationalNumber: string } {
-  if (!value) return { country: fallbackCountry, nationalNumber: '' }
+  if (!value) return { country: fallbackCountry, nationalNumber: "" };
 
-  const number = parsePhoneNumberFromString(value)
+  const number = parsePhoneNumberFromString(value);
   if (number?.country) {
     return {
       country: number.country,
       nationalNumber: number.nationalNumber,
-    }
+    };
   }
 
-  return { country: fallbackCountry, nationalNumber: value.replace(/^\+/, '') }
+  return { country: fallbackCountry, nationalNumber: value.replace(/^\+/, "") };
 }
 
 /** Format a stored value for display, e.g. "+966 50 123 4567". */
 export function formatPhoneNumber(value: string | null | undefined): string {
-  if (!value) return ''
-  const number = parsePhoneNumberFromString(value)
-  return number ? number.formatInternational() : value
+  if (!value) return "";
+  const number = parsePhoneNumberFromString(value);
+  return number ? number.formatInternational() : value;
 }
 
 /** Normalize stored metadata into a valid E.164 value, or an empty string. */
 export function sanitizePhone(value: string | null | undefined): string {
-  if (!value) return ''
-  const number = parsePhoneNumberFromString(value)
-  if (number?.isValid()) return number.number
+  if (!value) return "";
+  const number = parsePhoneNumberFromString(value);
+  if (number?.isValid()) return number.number;
 
-  const normalized = normalizePhone(value.trim())
-  return PHONE_PATTERN.test(normalized) ? normalized : ''
+  const normalized = normalizePhone(value.trim());
+  return PHONE_PATTERN.test(normalized) ? normalized : "";
 }

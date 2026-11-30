@@ -1,12 +1,12 @@
-import { Capacitor } from '@capacitor/core'
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
-import { Share } from '@capacitor/share'
+import { Capacitor } from "@capacitor/core";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
+import { Share } from "@capacitor/share";
 
 /** Light physical feedback for taps. A no-op outside the native app. */
 export async function tapFeedback(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return
+  if (!Capacitor.isNativePlatform()) return;
   try {
-    await Haptics.impact({ style: ImpactStyle.Light })
+    await Haptics.impact({ style: ImpactStyle.Light });
   } catch {
     // Haptics are a nicety; never let them block the action.
   }
@@ -14,20 +14,20 @@ export async function tapFeedback(): Promise<void> {
 
 /** Success feedback for completed actions (add to cart, order placed). */
 export async function successFeedback(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return
+  if (!Capacitor.isNativePlatform()) return;
   try {
-    await Haptics.notification({ type: NotificationType.Success })
+    await Haptics.notification({ type: NotificationType.Success });
   } catch {
     // Ignore unsupported devices.
   }
 }
 
-export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'unavailable'
+export type ShareOutcome = "shared" | "copied" | "cancelled" | "unavailable";
 
 export interface ShareLinkOptions {
-  title: string
-  text?: string
-  url: string
+  title: string;
+  text?: string;
+  url: string;
 }
 
 /**
@@ -43,30 +43,30 @@ export async function shareLink(
         title: options.title,
         text: options.text,
         url: options.url,
-        dialogTitle: 'Share this item',
-      })
-      return 'shared'
+        dialogTitle: "Share this item",
+      });
+      return "shared";
     } catch {
-      return 'cancelled'
+      return "cancelled";
     }
   }
 
   if (
-    typeof navigator !== 'undefined' &&
-    typeof navigator.share === 'function'
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function"
   ) {
     try {
-      await navigator.share(options)
-      return 'shared'
+      await navigator.share(options);
+      return "shared";
     } catch {
-      return 'cancelled'
+      return "cancelled";
     }
   }
 
   try {
-    await navigator.clipboard.writeText(options.url)
-    return 'copied'
+    await navigator.clipboard.writeText(options.url);
+    return "copied";
   } catch {
-    return 'unavailable'
+    return "unavailable";
   }
 }

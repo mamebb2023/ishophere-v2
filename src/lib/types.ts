@@ -1,3 +1,5 @@
+import type { CurrencyCode } from "./currencies";
+
 export type OrderStatus = "new" | "confirmed" | "shipped" | "cancelled";
 
 export interface Profile {
@@ -25,6 +27,11 @@ export interface Category {
   color?: string | null;
 }
 
+export type ItemCategory = Pick<
+  Category,
+  "id" | "name" | "slug" | "icon" | "color" | "sort_order"
+>;
+
 export interface Item {
   id: string;
   category_id: string | null;
@@ -37,7 +44,10 @@ export interface Item {
   sort_order: number;
   created_at: string;
   updated_at: string;
-  category?: Pick<Category, "id" | "name" | "slug" | "icon" | "color"> | null;
+  /** All categories this item belongs to, in the order chosen in the admin form. */
+  categories?: ItemCategory[] | null;
+  /** Primary (first selected) category, kept for backwards compatibility. */
+  category?: ItemCategory | null;
 }
 
 export interface CartLine {
@@ -90,6 +100,7 @@ export interface ShopSettings {
   primary_color: string;
   secondary_color: string;
   accent_color: string;
+  currency: CurrencyCode;
   updated_at: string;
 }
 
@@ -99,5 +110,6 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   primary_color: "#1e5b3a",
   secondary_color: "#2f6b4f",
   accent_color: "#e3b341",
+  currency: "SAR",
   updated_at: new Date(0).toISOString(),
 };
