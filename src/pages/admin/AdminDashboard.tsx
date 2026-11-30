@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getErrorMessage } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
+import { Price } from "@/components/ui/price";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Order } from "@/lib/types";
 
@@ -93,7 +93,7 @@ export function AdminDashboard() {
 
   const cards: Array<{
     label: string;
-    value: string;
+    value: React.ReactNode;
     icon: LucideIcon;
     className: string;
     cardClassName: string;
@@ -101,7 +101,7 @@ export function AdminDashboard() {
   }> = [
     {
       label: "Total sales",
-      value: formatMoney(stats.salesCents),
+      value: <Price cents={stats.salesCents} />,
       icon: Banknote,
       className: "bg-success text-white",
       cardClassName: "bg-success/10 border-success/10",
@@ -238,7 +238,7 @@ export function AdminDashboard() {
                       </p>
                     </div>
                     <span className="hidden text-sm font-semibold sm:inline">
-                      {formatMoney(order.total_cents)}
+                      <Price cents={order.total_cents} />
                     </span>
                     <StatusBadge status={order.status} />
                   </Link>

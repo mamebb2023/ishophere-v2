@@ -1,19 +1,40 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, createElement, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Image, PackagePlus, PencilLine, PackageX, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  ChevronDown,
+  Image,
+  PackagePlus,
+  PencilLine,
+  PackageX,
+  Save,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { CategoryChip } from "@/components/shop/CategoryChip";
 import { EmptyState } from "@/components/EmptyState";
+import {
+  categoryColor,
+  categoryForeground,
+  categoryIcon,
+} from "@/lib/category-icons";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,7 +66,7 @@ const itemSchema = z.object({
     )
     .refine((value) => Number(value) > 0, "Price must be greater than zero"),
   stock: z.number().int().min(0, "Stock cannot be negative").max(100000),
-  category_id: z.string(),
+  category_ids: z.array(z.string()),
   sort_order: z.number().int().min(0).max(100000),
 });
 
@@ -67,6 +88,8 @@ export function AdminItemForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<ItemFormValues>({
     resolver: zodResolver(itemSchema),
@@ -75,10 +98,17 @@ export function AdminItemForm() {
       description: "",
       price: "",
       stock: 0,
-      category_id: "",
+      category_ids: [],
       sort_order: 0,
     },
   });
+
+  const selectedCategoryIds = watch("category_ids");
+  const selectedCategories = selectedCategoryIds
+    .map((categoryId) =>
+      categories.find((category) => category.id === categoryId),
+    )
+    .filter((category): category is Category => Boolean(category));
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -102,11 +132,18 @@ export function AdminItemForm() {
     }
 
     if (id) {
-      const itemResult = await supabase
-        .from("items")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
+      const [itemResult, linksResult] = await Promise.all([
+        supabase.from("items").select("*").eq("id", id).maybeSingle(),
+        supabase
+          .from("item_categories")
+          .select("category_id, position")
+          .eq("item_id", id)
+          .order("position", { ascending: true }),
+      ]);
+
+      if (linksResult.error) {
+        setError(getErrorMessage(linksResult.error));
+      }
 
       if (itemResult.error) {
         setError(getErrorMessage(itemResult.error));
@@ -114,13 +151,21 @@ export function AdminItemForm() {
         setNotFound(true);
       } else {
         const item = itemResult.data as Item;
+        const linkedIds = (linksResult.data ?? []).map(
+          (link) => link.category_id,
+        );
+        const categoryIds = linkedIds.length
+          ? linkedIds
+          : item.category_id
+            ? [item.category_id]
+            : [];
         setImageUrl(item.image_url);
         reset({
           name: item.name,
           description: item.description ?? "",
           price: centsToPrice(item.price_cents),
           stock: item.stock,
-          category_id: item.category_id ?? "",
+          category_ids: categoryIds,
           sort_order: item.sort_order,
         });
       }
@@ -142,15 +187,18 @@ export function AdminItemForm() {
         finalImageUrl = await uploadItemImage(imageFile);
       }
 
+      const categoryIds = values.category_ids;
       const payload = {
         name: values.name.trim(),
         description: values.description?.trim() || null,
         price_cents: priceToCents(values.price),
         stock: values.stock,
-        category_id: values.category_id || null,
+        category_id: categoryIds[0] ?? null,
         sort_order: values.sort_order,
         image_url: finalImageUrl,
       };
+
+      let itemId = id ?? null;
 
       if (isEditing && id) {
         const { error: updateError } = await supabase
@@ -161,15 +209,28 @@ export function AdminItemForm() {
         if (imageFile && imageUrl && imageUrl !== finalImageUrl) {
           void deleteItemImage(imageUrl).catch(() => {});
         }
-        toast.success("Item updated");
       } else {
-        const { error: insertError } = await supabase
+        const { data, error: insertError } = await supabase
           .from("items")
-          .insert(payload);
+          .insert(payload)
+          .select("id")
+          .single();
         if (insertError) throw insertError;
-        toast.success("Item created");
+        itemId = data.id;
       }
 
+      if (!itemId) throw new Error("Missing item id");
+
+      const { error: categoryError } = await supabase.rpc(
+        "replace_item_categories",
+        {
+          p_item_id: itemId,
+          p_category_ids: categoryIds,
+        },
+      );
+      if (categoryError) throw categoryError;
+
+      toast.success(isEditing ? "Item updated" : "Item created");
       navigate("/admin/items");
     } catch (submitError) {
       const message = getErrorMessage(submitError);
@@ -290,15 +351,101 @@ export function AdminItemForm() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="category_id">Category</Label>
-                <Select id="category_id" {...register("category_id")}>
-                  <option value="">No category</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </Select>
+                <Label>Categories</Label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-auto min-h-11 w-full justify-between gap-2 py-1.5 font-normal"
+                    >
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        {selectedCategories.length > 0 ? (
+                          <>
+                            {selectedCategories.slice(0, 2).map((category) => (
+                              <CategoryChip
+                                key={category.id}
+                                category={category}
+                              />
+                            ))}
+                            {selectedCategories.length > 2 ? (
+                              <span className="text-xs text-muted-foreground">
+                                +{selectedCategories.length - 2}
+                              </span>
+                            ) : null}
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            No category
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown className="shrink-0 text-muted-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="max-h-72 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
+                  >
+                    <DropdownMenuCheckboxItem
+                      checkAlign="end"
+                      className="cursor-pointer min-h-10"
+                      checked={selectedCategoryIds.length === 0}
+                      onCheckedChange={() => setValue("category_ids", [])}
+                      onSelect={(event) => event.preventDefault()}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                          <Ban size={14} />
+                        </span>
+                        <span className="text-muted-foreground">
+                          No category
+                        </span>
+                      </span>
+                    </DropdownMenuCheckboxItem>
+                    {categories.map((category) => (
+                      <Fragment key={category.id}>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuCheckboxItem
+                          checkAlign="end"
+                          className="cursor-pointer min-h-10"
+                          checked={selectedCategoryIds.includes(category.id)}
+                          onCheckedChange={(checked) => {
+                            setValue(
+                              "category_ids",
+                              checked
+                                ? [...selectedCategoryIds, category.id]
+                                : selectedCategoryIds.filter(
+                                    (id) => id !== category.id,
+                                  ),
+                            );
+                          }}
+                          onSelect={(event) => event.preventDefault()}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                              style={{
+                                backgroundColor: categoryColor(category.color),
+                                color: categoryForeground(category.color),
+                              }}
+                            >
+                              {createElement(categoryIcon(category.icon), {
+                                size: 14,
+                                color: categoryForeground(category.color),
+                              })}
+                            </span>
+                            <span className="truncate">{category.name}</span>
+                          </span>
+                        </DropdownMenuCheckboxItem>
+                      </Fragment>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <p className="text-xs text-muted-foreground">
+                  Select multiple categories. The first one is the primary
+                  category.
+                </p>
               </div>
             </div>
 

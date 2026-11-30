@@ -1,119 +1,115 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  CalendarDays,
-  Eye,
-  Mail,
-  Phone,
-  Users,
-} from 'lucide-react'
-import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { AdminToolbar } from '@/components/admin/AdminToolbar'
-import { AdminListState } from '@/components/admin/AdminListState'
-import { StatusBadge } from '@/components/StatusBadge'
-import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CalendarDays, Eye, Mail, Phone, Users } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminToolbar } from "@/components/admin/AdminToolbar";
+import { AdminListState } from "@/components/admin/AdminListState";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/hooks/usePagination";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Skeleton } from '@/components/ui/skeleton'
-import { formatDate, getErrorMessage } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
-import { formatPhoneNumber } from '@/lib/phone'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
-import type { AdminUser, OrderStatus } from '@/lib/types'
-import { cn } from '@/lib/utils'
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate, getErrorMessage } from "@/lib/format";
+import { Price } from "@/components/ui/price";
+import { formatPhoneNumber } from "@/lib/phone";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import type { AdminUser, OrderStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface RecentOrder {
-  id: string
-  status: OrderStatus
-  total_cents: number
-  created_at: string
+  id: string;
+  status: OrderStatus;
+  total_cents: number;
+  created_at: string;
 }
 
 function displayName(user: AdminUser): string {
-  return user.name?.trim() || user.email || user.phone || 'Unnamed customer'
+  return user.name?.trim() || user.email || user.phone || "Unnamed customer";
 }
 
 function accountType(user: AdminUser): string {
-  if (user.email && user.phone) return 'Email + phone'
-  if (user.email) return 'Email'
-  if (user.phone) return 'Phone'
-  return 'No contact info'
+  if (user.email && user.phone) return "Email + phone";
+  if (user.email) return "Email";
+  if (user.phone) return "Phone";
+  return "No contact info";
 }
 
 function UserAvatar({
   user,
   className,
 }: {
-  user: AdminUser
-  className?: string
+  user: AdminUser;
+  className?: string;
 }) {
   return (
     <span
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold uppercase text-secondary-foreground',
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold uppercase text-secondary-foreground",
         className,
       )}
       aria-hidden="true"
     >
       {displayName(user).slice(0, 1)}
     </span>
-  )
+  );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-xl bg-muted p-3">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 break-words text-sm font-bold">{value}</p>
+      <p className="mt-1 wrap-break-word text-sm font-bold">{value}</p>
     </div>
-  )
+  );
 }
 
 function UserOrders({ userId }: { userId: string }) {
-  const [orders, setOrders] = useState<RecentOrder[]>([])
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-  const [error, setError] = useState<string | null>(null)
+  const [orders, setOrders] = useState<RecentOrder[]>([]);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setLoading(false)
-      return
+      setLoading(false);
+      return;
     }
 
-    let active = true
-    setLoading(true)
-    setError(null)
+    let active = true;
+    setLoading(true);
+    setError(null);
 
     void (async () => {
       const { data, error: fetchError } = await supabase
-        .from('orders')
-        .select('id, status, total_cents, created_at')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(5)
+        .from("orders")
+        .select("id, status, total_cents, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(5);
 
-      if (!active) return
+      if (!active) return;
       if (fetchError) {
-        setError(getErrorMessage(fetchError))
+        setError(getErrorMessage(fetchError));
       } else {
-        setOrders((data ?? []) as RecentOrder[])
+        setOrders((data ?? []) as RecentOrder[]);
       }
-      setLoading(false)
-    })()
+      setLoading(false);
+    })();
 
     return () => {
-      active = false
-    }
-  }, [userId])
+      active = false;
+    };
+  }, [userId]);
 
   return (
     <div>
@@ -152,14 +148,14 @@ function UserOrders({ userId }: { userId: string }) {
               </div>
               <StatusBadge status={order.status} />
               <span className="shrink-0 font-semibold">
-                {formatMoney(order.total_cents)}
+                <Price cents={order.total_cents} />
               </span>
             </div>
           ))}
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function UserRow({
@@ -167,9 +163,9 @@ function UserRow({
   variant,
   onView,
 }: {
-  user: AdminUser
-  variant: 'table' | 'card'
-  onView: (user: AdminUser) => void
+  user: AdminUser;
+  variant: "table" | "card";
+  onView: (user: AdminUser) => void;
 }) {
   const nameBlock = (
     <>
@@ -179,10 +175,10 @@ function UserRow({
       </div>
       <p className="text-xs text-muted-foreground">{accountType(user)}</p>
     </>
-  )
+  );
 
   const viewButton =
-    variant === 'table' ? (
+    variant === "table" ? (
       <div className="flex justify-end">
         <Button variant="ghost" size="sm" onClick={() => void onView(user)}>
           <Eye />
@@ -199,9 +195,9 @@ function UserRow({
         <Eye />
         View
       </Button>
-    )
+    );
 
-  if (variant === 'table') {
+  if (variant === "table") {
     return (
       <tr key={user.id} className="hover:bg-muted/30">
         <td className="px-4 py-3">
@@ -211,23 +207,23 @@ function UserRow({
           </div>
         </td>
         <td className="px-4 py-3">
-          <p className="max-w-56 truncate">{user.email ?? 'No email'}</p>
+          <p className="max-w-56 truncate">{user.email ?? "No email"}</p>
           <p className="text-xs text-muted-foreground">
-            {user.phone ? formatPhoneNumber(user.phone) : 'No phone'}
+            {user.phone ? formatPhoneNumber(user.phone) : "No phone"}
           </p>
         </td>
         <td className="px-4 py-3 text-right font-semibold">
           {user.order_count}
         </td>
         <td className="px-4 py-3 text-right font-semibold">
-          {formatMoney(user.total_spent_cents)}
+          <Price cents={user.total_spent_cents} />
         </td>
         <td className="px-4 py-3 text-xs text-muted-foreground">
           {formatDate(user.created_at)}
         </td>
         <td className="px-4 py-3">{viewButton}</td>
       </tr>
-    )
+    );
   }
 
   return (
@@ -243,73 +239,79 @@ function UserRow({
         <div className="space-y-1 text-sm">
           <p className="flex items-center gap-2 text-muted-foreground">
             <Mail className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{user.email ?? 'No email'}</span>
+            <span className="truncate">{user.email ?? "No email"}</span>
           </p>
           <p className="flex items-center gap-2 text-muted-foreground">
             <Phone className="h-3.5 w-3.5 shrink-0" />
             <span>
-              {user.phone ? formatPhoneNumber(user.phone) : 'No phone'}
+              {user.phone ? formatPhoneNumber(user.phone) : "No phone"}
             </span>
           </p>
         </div>
         <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
           <span>
             {user.order_count} order
-            {user.order_count === 1 ? '' : 's'}
+            {user.order_count === 1 ? "" : "s"}
           </span>
           <span className="font-semibold text-foreground">
-            {formatMoney(user.total_spent_cents)}
+            <Price cents={user.total_spent_cents} />
           </span>
           <span>Joined {formatDate(user.created_at)}</span>
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function AdminUsers() {
-  const [users, setUsers] = useState<AdminUser[]>([])
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-  const [error, setError] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<AdminUser | null>(null)
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<AdminUser | null>(null);
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
-      setLoading(false)
-      return
+      setLoading(false);
+      return;
     }
 
-    setLoading(true)
-    setError(null)
-    const { data, error: fetchError } = await supabase.rpc('admin_users')
+    setLoading(true);
+    setError(null);
+    const { data, error: fetchError } = await supabase.rpc("admin_users");
 
     if (fetchError) {
       setError(
-        fetchError.code === 'PGRST202'
-          ? 'The users directory is not available yet. Apply the latest database update and refresh.'
+        fetchError.code === "PGRST202"
+          ? "The users directory is not available yet. Apply the latest database update and refresh."
           : getErrorMessage(fetchError),
-      )
+      );
     } else {
-      setUsers((data ?? []) as AdminUser[])
+      setUsers((data ?? []) as AdminUser[]);
     }
-    setLoading(false)
-  }, [])
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void load();
+  }, [load]);
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return users
+    const needle = query.trim().toLowerCase();
+    if (!needle) return users;
 
     return users.filter((user) =>
       [user.name, user.email, user.phone].some((value) =>
         value?.toLowerCase().includes(needle),
       ),
-    )
-  }, [users, query])
+    );
+  }, [users, query]);
+
+  const { page, setPage, pageSize, setPageSize, totalPages, pageItems } =
+    usePagination(filtered, {
+      initialPageSize: 10,
+      resetKey: query,
+    });
 
   return (
     <div>
@@ -319,26 +321,24 @@ export function AdminUsers() {
         description="Customer accounts, contact details, and order history."
       />
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <AdminToolbar
-          query={query}
-          onQueryChange={(value) => setQuery(value)}
-          onRefresh={() => void load()}
-          count={filtered.length}
-          label="user"
-          placeholder="Search name, email, or phone…"
-        />
-      </div>
+      <AdminToolbar
+        query={query}
+        onQueryChange={(value) => setQuery(value)}
+        onRefresh={() => void load()}
+        count={filtered.length}
+        label="user"
+        placeholder="Search name, email, or phone…"
+      />
 
       <AdminListState
         loading={loading}
         error={error}
         empty={filtered.length === 0}
-        emptyTitle={users.length === 0 ? 'No users yet' : 'No matching users'}
+        emptyTitle={users.length === 0 ? "No users yet" : "No matching users"}
         emptyDescription={
           users.length === 0
-            ? 'Customer accounts will appear here after sign-up.'
-            : 'Try a different name, email, or phone number.'
+            ? "Customer accounts will appear here after sign-up."
+            : "Try a different name, email, or phone number."
         }
         icon={Users}
         skeletonCount={5}
@@ -353,14 +353,20 @@ export function AdminUsers() {
                   <tr>
                     <th className="px-4 py-3 font-semibold">Customer</th>
                     <th className="px-4 py-3 font-semibold">Contact</th>
-                    <th className="px-4 py-3 text-right font-semibold">Orders</th>
-                    <th className="px-4 py-3 text-right font-semibold">Spent</th>
+                    <th className="px-4 py-3 text-right font-semibold">
+                      Orders
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold">
+                      Spent
+                    </th>
                     <th className="px-4 py-3 font-semibold">Joined</th>
-                    <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                    <th className="px-4 py-3 text-right font-semibold">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {filtered.map((user) => (
+                  {pageItems.map((user) => (
                     <UserRow
                       key={user.id}
                       user={user}
@@ -374,7 +380,7 @@ export function AdminUsers() {
           </Card>
 
           <div className="grid gap-3 md:hidden">
-            {filtered.map((user) => (
+            {pageItems.map((user) => (
               <UserRow
                 key={user.id}
                 user={user}
@@ -383,6 +389,17 @@ export function AdminUsers() {
               />
             ))}
           </div>
+
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            isLoading={loading}
+            showItemsPerPageSelector
+            itemsPerPage={pageSize}
+            onItemsPerPageChange={setPageSize}
+            itemsPerPageOptions={[10, 20, 50]}
+          />
         </>
       ) : null}
 
@@ -395,16 +412,13 @@ export function AdminUsers() {
             <>
               <DialogHeader>
                 <div className="flex items-start gap-3">
-                  <UserAvatar
-                    user={selected}
-                    className="h-12 w-12 text-base"
-                  />
+                  <UserAvatar user={selected} className="h-12 w-12 text-base" />
                   <div className="min-w-0">
                     <DialogTitle className="truncate">
                       {displayName(selected)}
                     </DialogTitle>
                     <DialogDescription>
-                      {selected.is_admin ? 'Shop owner' : 'Customer'} · Joined{' '}
+                      {selected.is_admin ? "Shop owner" : "Customer"} · Joined{" "}
                       {formatDate(selected.created_at)}
                     </DialogDescription>
                   </div>
@@ -416,7 +430,7 @@ export function AdminUsers() {
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">Email</p>
-                    <p className="break-all">{selected.email ?? 'Not added'}</p>
+                    <p className="break-all">{selected.email ?? "Not added"}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2">
@@ -426,7 +440,7 @@ export function AdminUsers() {
                     <p>
                       {selected.phone
                         ? formatPhoneNumber(selected.phone)
-                        : 'Not added'}
+                        : "Not added"}
                     </p>
                   </div>
                 </div>
@@ -445,14 +459,14 @@ export function AdminUsers() {
                 <Stat label="Orders" value={String(selected.order_count)} />
                 <Stat
                   label="Spent"
-                  value={formatMoney(selected.total_spent_cents)}
+                  value={<Price cents={selected.total_spent_cents} />}
                 />
                 <Stat
                   label="Last order"
                   value={
                     selected.last_order_at
                       ? formatDate(selected.last_order_at)
-                      : '—'
+                      : "—"
                   }
                 />
               </div>
@@ -463,5 +477,5 @@ export function AdminUsers() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

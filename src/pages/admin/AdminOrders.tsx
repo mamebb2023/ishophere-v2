@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Eye, Phone, ReceiptText, ShoppingBag } from 'lucide-react'
+import { Eye, Phone, ReceiptText, ShoppingBag, Sliders } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { AdminToolbar } from '@/components/admin/AdminToolbar'
@@ -11,6 +11,8 @@ import {
 import { ItemImage } from '@/components/shop/ItemImage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Pagination } from '@/components/ui/pagination'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Dialog,
   DialogContent,
@@ -18,10 +20,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Select } from '@/components/ui/select'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { notifyOrdersChanged } from '@/lib/events'
 import { formatDate, getErrorMessage } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
+import { Price } from '@/components/ui/price'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { Order, OrderStatus } from '@/lib/types'
 
@@ -94,7 +103,7 @@ function OrderRow({
         <td className="px-4 py-3">{idLine}</td>
         <td className="px-4 py-3">{contactLine}</td>
         <td className="px-4 py-3 font-semibold">
-          {formatMoney(order.total_cents)}
+          <Price cents={order.total_cents} />
         </td>
         <td className="px-4 py-3">{statusSelect}</td>
         <td className="px-4 py-3">{viewButton}</td>
@@ -112,7 +121,7 @@ function OrderRow({
         <div className="flex items-center justify-between gap-3">
           <div>{contactLine}</div>
           <span className="text-sm font-bold">
-            {formatMoney(order.total_cents)}
+            <Price cents={order.total_cents} />
           </span>
         </div>
         {viewButton}
@@ -169,6 +178,12 @@ export function AdminOrders() {
     })
   }, [orders, filter, query])
 
+  const { page, setPage, pageSize, setPageSize, totalPages, pageItems } =
+    usePagination(filtered, {
+      initialPageSize: 10,
+      resetKey: `${query}|${filter}`,
+    })
+
   async function updateStatus(order: Order, status: OrderStatus) {
     setBusyId(order.id)
     try {
@@ -200,29 +215,45 @@ export function AdminOrders() {
         description="Review customer details and move orders through fulfillment."
       />
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <AdminToolbar
-          query={query}
-          onQueryChange={(value) => setQuery(value)}
-          onRefresh={() => void load()}
-          count={filtered.length}
-          label="order"
-          placeholder="Search name, phone, or order…"
-        />
-        <Select
-          value={filter}
-          onChange={(event) => setFilter(event.target.value as 'all' | OrderStatus)}
-          className="sm:w-40"
-          aria-label="Filter by status"
-        >
-          <option value="all">All statuses</option>
-          {ORDER_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <AdminToolbar
+        query={query}
+        onQueryChange={(value) => setQuery(value)}
+        onRefresh={() => void load()}
+        count={filtered.length}
+        label="order"
+        placeholder="Search name, phone, or order…"
+        filter={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" aria-label="Filter orders by status">
+                <Sliders />
+                <span className="ml-2 hidden sm:inline">Filter</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuLabel className="text-[11px]">Status</DropdownMenuLabel>
+              <DropdownMenuCheckboxItem
+                checked={filter === 'all'}
+                onCheckedChange={() => setFilter('all')}
+                onSelect={(event) => event.preventDefault()}
+              >
+                All statuses
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              {ORDER_STATUS_OPTIONS.map((option) => (
+                <DropdownMenuCheckboxItem
+                  key={option.value}
+                  checked={filter === option.value}
+                  onCheckedChange={() => setFilter(option.value as OrderStatus)}
+                  onSelect={(event) => event.preventDefault()}
+                >
+                  {option.label}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      />
 
       <AdminListState
         loading={loading}
@@ -253,7 +284,7 @@ export function AdminOrders() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {filtered.map((order) => (
+                  {pageItems.map((order) => (
                     <OrderRow
                       key={order.id}
                       order={order}
@@ -269,7 +300,7 @@ export function AdminOrders() {
           </Card>
 
           <div className="grid gap-3 md:hidden">
-            {filtered.map((order) => (
+            {pageItems.map((order) => (
               <OrderRow
                 key={order.id}
                 order={order}
@@ -280,6 +311,17 @@ export function AdminOrders() {
               />
             ))}
           </div>
+
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            isLoading={loading}
+            showItemsPerPageSelector
+            itemsPerPage={pageSize}
+            onItemsPerPageChange={setPageSize}
+            itemsPerPageOptions={[10, 20, 50]}
+          />
         </>
       ) : null}
 
@@ -334,11 +376,11 @@ export function AdminOrders() {
                         {line.item?.name ?? 'Item'}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Qty {line.quantity} · {formatMoney(line.unit_price_cents)}
+                        Qty {line.quantity} · <Price cents={line.unit_price_cents} />
                       </p>
                     </div>
                     <span className="text-sm font-semibold">
-                      {formatMoney(line.line_total_cents)}
+                      <Price cents={line.line_total_cents} />
                     </span>
                   </div>
                 ))}
@@ -357,7 +399,7 @@ export function AdminOrders() {
 
               <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
                 <span>Total</span>
-                <span>{formatMoney(selected.total_cents)}</span>
+                <Price cents={selected.total_cents} />
               </div>
             </>
           ) : null}

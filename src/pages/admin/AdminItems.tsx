@@ -1,24 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Package, PackageX, Pencil, Plus, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { AdminToolbar } from '@/components/admin/AdminToolbar'
-import { AdminListState } from '@/components/admin/AdminListState'
-import { ItemImage } from '@/components/shop/ItemImage'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { getErrorMessage } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
-import { deleteItemImage } from '@/lib/storage'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
-import type { Item } from '@/lib/types'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Package, PackageX, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminToolbar } from "@/components/admin/AdminToolbar";
+import { AdminListState } from "@/components/admin/AdminListState";
+import { ItemImage } from "@/components/shop/ItemImage";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { getErrorMessage } from "@/lib/format";
+import {
+  ITEM_SELECT,
+  normalizeItem,
+  type RawItem,
+} from "@/lib/item-categories";
+import { Price } from "@/components/ui/price";
+import { deleteItemImage } from "@/lib/storage";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import type { Item } from "@/lib/types";
 
 function StockBadge({ stock }: { stock: number }) {
-  if (stock <= 0) return <Badge variant="destructive">Out of stock</Badge>
-  if (stock < 5) return <Badge variant="warning">{stock} left</Badge>
-  return <Badge variant="success">{stock} in stock</Badge>
+  if (stock <= 0) return <Badge variant="destructive">Out of stock</Badge>;
+  if (stock < 5) return <Badge variant="warning">{stock} left</Badge>;
+  return <Badge variant="success">{stock} in stock</Badge>;
 }
 
 function ItemRow({
@@ -28,16 +35,19 @@ function ItemRow({
   onRemove,
   onDelete,
 }: {
-  item: Item
-  variant: 'table' | 'card'
-  busyId: string | null
-  onRemove: (item: Item) => void
-  onDelete: (item: Item) => void
+  item: Item;
+  variant: "table" | "card";
+  busyId: string | null;
+  onRemove: (item: Item) => void;
+  onDelete: (item: Item) => void;
 }) {
   const actions = (
     <>
       <Button asChild variant="ghost" size="icon-sm">
-        <Link to={`/admin/items/${item.id}/edit`} aria-label={`Edit ${item.name}`}>
+        <Link
+          to={`/admin/items/${item.id}/edit`}
+          aria-label={`Edit ${item.name}`}
+        >
           <Pencil />
         </Link>
       </Button>
@@ -61,9 +71,9 @@ function ItemRow({
         <Trash2 />
       </Button>
     </>
-  )
+  );
 
-  if (variant === 'table') {
+  if (variant === "table") {
     return (
       <tr key={item.id} className="hover:bg-muted/30">
         <td className="px-4 py-3">
@@ -78,16 +88,16 @@ function ItemRow({
             <div className="min-w-0">
               <p className="max-w-64 truncate font-semibold">{item.name}</p>
               <p className="text-xs text-muted-foreground">
-                {item.is_available ? 'Visible' : 'Hidden'}
+                {item.is_available ? "Visible" : "Hidden"}
               </p>
             </div>
           </div>
         </td>
         <td className="px-4 py-3 text-muted-foreground">
-          {item.category?.name ?? '—'}
+          {item.categories?.map((category) => category.name).join(", ") || "—"}
         </td>
         <td className="px-4 py-3 font-semibold">
-          {formatMoney(item.price_cents)}
+          <Price cents={item.price_cents} />
         </td>
         <td className="px-4 py-3">
           <StockBadge stock={item.stock} />
@@ -96,7 +106,7 @@ function ItemRow({
           <div className="flex justify-end gap-1">{actions}</div>
         </td>
       </tr>
-    )
+    );
   }
 
   return (
@@ -112,15 +122,14 @@ function ItemRow({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="line-clamp-1 text-sm font-semibold">
-                {item.name}
-              </p>
+              <p className="line-clamp-1 text-sm font-semibold">{item.name}</p>
               <p className="text-xs text-muted-foreground">
-                {item.category?.name ?? 'No category'}
+                {item.categories?.map((category) => category.name).join(", ") ||
+                  "No category"}
               </p>
             </div>
             <span className="shrink-0 text-sm font-bold">
-              {formatMoney(item.price_cents)}
+              <Price cents={item.price_cents} />
             </span>
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
@@ -130,91 +139,99 @@ function ItemRow({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function AdminItems() {
-  const [items, setItems] = useState<Item[]>([])
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-  const [error, setError] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
-      setLoading(false)
-      return
+      setLoading(false);
+      return;
     }
 
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     const { data, error: fetchError } = await supabase
-      .from('items')
-      .select('*, category:categories(id, name, slug, icon, color)')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false })
+      .from("items")
+      .select(ITEM_SELECT)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
 
     if (fetchError) {
-      setError(getErrorMessage(fetchError))
+      setError(getErrorMessage(fetchError));
     } else {
-      setItems((data ?? []) as unknown as Item[])
+      setItems(((data ?? []) as RawItem[]).map(normalizeItem));
     }
-    setLoading(false)
-  }, [])
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void load();
+  }, [load]);
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return items
+    const needle = query.trim().toLowerCase();
+    if (!needle) return items;
     return items.filter(
       (item) =>
         item.name.toLowerCase().includes(needle) ||
-        (item.category?.name ?? '').toLowerCase().includes(needle),
-    )
-  }, [items, query])
+        (item.categories ?? []).some((category) =>
+          category.name.toLowerCase().includes(needle),
+        ),
+    );
+  }, [items, query]);
+
+  const { page, setPage, pageSize, setPageSize, totalPages, pageItems } =
+    usePagination(filtered, {
+      initialPageSize: 10,
+      resetKey: query,
+    });
 
   async function handleRemoveFromShop(item: Item) {
-    setBusyId(item.id)
+    setBusyId(item.id);
     try {
       const { error: updateError } = await supabase
-        .from('items')
+        .from("items")
         .update({ stock: 0 })
-        .eq('id', item.id)
-      if (updateError) throw updateError
-      toast.success(`${item.name} removed from the shop`)
-      await load()
+        .eq("id", item.id);
+      if (updateError) throw updateError;
+      toast.success(`${item.name} removed from the shop`);
+      await load();
     } catch (updateError) {
-      toast.error(getErrorMessage(updateError))
+      toast.error(getErrorMessage(updateError));
     } finally {
-      setBusyId(null)
+      setBusyId(null);
     }
   }
 
   async function handleDelete(item: Item) {
     const confirmed = window.confirm(
       `Delete "${item.name}" permanently? Items with order history cannot be deleted.`,
-    )
-    if (!confirmed) return
+    );
+    if (!confirmed) return;
 
-    setBusyId(item.id)
+    setBusyId(item.id);
     try {
       const { error: deleteError } = await supabase
-        .from('items')
+        .from("items")
         .delete()
-        .eq('id', item.id)
-      if (deleteError) throw deleteError
-      void deleteItemImage(item.image_url).catch(() => {})
-      toast.success(`${item.name} deleted`)
-      await load()
+        .eq("id", item.id);
+      if (deleteError) throw deleteError;
+      void deleteItemImage(item.image_url).catch(() => {});
+      toast.success(`${item.name} deleted`);
+      await load();
     } catch (deleteError) {
       toast.error(
         `${getErrorMessage(deleteError)} — if this item has orders, set stock to 0 instead.`,
-      )
+      );
     } finally {
-      setBusyId(null)
+      setBusyId(null);
     }
   }
 
@@ -247,11 +264,11 @@ export function AdminItems() {
         loading={loading}
         error={error}
         empty={filtered.length === 0}
-        emptyTitle={items.length === 0 ? 'No items yet' : 'No matching items'}
+        emptyTitle={items.length === 0 ? "No items yet" : "No matching items"}
         emptyDescription={
           items.length === 0
-            ? 'Add your first product to start selling.'
-            : 'Try a different search term.'
+            ? "Add your first product to start selling."
+            : "Try a different search term."
         }
         emptyAction={
           items.length === 0 ? (
@@ -267,9 +284,9 @@ export function AdminItems() {
         skeletonCount={5}
         skeletonHeight="h-16"
       />
-        {!loading && !error && filtered.length > 0 ? (
-          <>
-            <Card className="hidden overflow-hidden md:block">
+      {!loading && !error && filtered.length > 0 ? (
+        <>
+          <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="border-b bg-muted/50 text-left">
@@ -278,11 +295,13 @@ export function AdminItems() {
                     <th className="px-4 py-3 font-semibold">Category</th>
                     <th className="px-4 py-3 font-semibold">Price</th>
                     <th className="px-4 py-3 font-semibold">Stock</th>
-                    <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                    <th className="px-4 py-3 text-right font-semibold">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {filtered.map((item) => (
+                  {pageItems.map((item) => (
                     <ItemRow
                       key={item.id}
                       item={item}
@@ -298,7 +317,7 @@ export function AdminItems() {
           </Card>
 
           <div className="grid gap-3 md:hidden">
-            {filtered.map((item) => (
+            {pageItems.map((item) => (
               <ItemRow
                 key={item.id}
                 item={item}
@@ -309,8 +328,19 @@ export function AdminItems() {
               />
             ))}
           </div>
-          </>
-        ) : null}
-      </div>
-  )
+
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            isLoading={loading}
+            showItemsPerPageSelector
+            itemsPerPage={pageSize}
+            onItemsPerPageChange={setPageSize}
+            itemsPerPageOptions={[10, 20, 50]}
+          />
+        </>
+      ) : null}
+    </div>
+  );
 }

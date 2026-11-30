@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Palette, RotateCcw, Save, Settings, Store } from 'lucide-react'
+import { Check, Palette, RotateCcw, Save, Settings, Store } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useSettings } from '@/hooks/useSettings'
 import { normalizeHex } from '@/lib/color'
+import { CURRENCIES, getCurrency, type CurrencyCode } from '@/lib/currencies'
 import { applyTheme } from '@/lib/theme'
 import { getErrorMessage } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
+import { Price } from '@/components/ui/price'
 import { DEFAULT_SETTINGS } from '@/lib/types'
 
 export function AdminSettings() {
@@ -23,6 +30,7 @@ export function AdminSettings() {
   const [primary, setPrimary] = useState(settings.primary_color)
   const [secondary, setSecondary] = useState(settings.secondary_color)
   const [accent, setAccent] = useState(settings.accent_color)
+  const [currency, setCurrency] = useState<CurrencyCode>(settings.currency)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const savedRef = useRef(settings)
@@ -32,6 +40,7 @@ export function AdminSettings() {
     setPrimary(settings.primary_color)
     setSecondary(settings.secondary_color)
     setAccent(settings.accent_color)
+    setCurrency(settings.currency)
     savedRef.current = settings
   }, [settings])
 
@@ -80,6 +89,7 @@ export function AdminSettings() {
         primary_color: primary.toLowerCase(),
         secondary_color: secondary.toLowerCase(),
         accent_color: accent.toLowerCase(),
+        currency,
       })
       toast.success('Shop settings saved')
     } catch (submitError) {
@@ -96,6 +106,8 @@ export function AdminSettings() {
     setSecondary(DEFAULT_SETTINGS.secondary_color)
     setAccent(DEFAULT_SETTINGS.accent_color)
   }
+
+  const selectedCurrency = getCurrency(currency)
 
   if (loading) {
     return (
@@ -137,18 +149,60 @@ export function AdminSettings() {
               <CardTitle>Store details</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="shop-name">Shop name</Label>
-                <Input
-                  id="shop-name"
-                  value={shopName}
-                  onChange={(event) => setShopName(event.target.value)}
-                  maxLength={60}
-                  placeholder="Tofik Store"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Shown in the header, footer, and browser tab.
-                </p>
+              <div className="flex items-start gap-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <Label htmlFor="shop-name">Shop name</Label>
+                  <Input
+                    id="shop-name"
+                    value={shopName}
+                    onChange={(event) => setShopName(event.target.value)}
+                    maxLength={60}
+                    placeholder="Tofik Store"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Shown in the header, footer, and browser tab.
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-col gap-1.5">
+                  <Label htmlFor="currency">Currency</Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        id="currency"
+                        type="button"
+                        aria-label={`Currency: ${selectedCurrency.name}`}
+                        className="flex h-11 w-14 cursor-pointer items-center justify-center rounded-lg border border-input bg-card text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card"
+                      >
+                        <selectedCurrency.icon className="h-5 w-5" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {CURRENCIES.map((option) => {
+                        const OptionIcon = option.icon
+                        const selected = option.code === currency
+
+                        return (
+                          <DropdownMenuItem
+                            key={option.code}
+                            onSelect={() => setCurrency(option.code)}
+                            className="cursor-pointer"
+                            aria-checked={selected}
+                            role="menuitemradio"
+                          >
+                            <OptionIcon className="text-muted-foreground" />
+                            <span className="flex-1">{option.name}</span>
+                            {selected ? (
+                              <Check className="text-primary" />
+                            ) : (
+                              <span className="h-4 w-4" aria-hidden />
+                            )}
+                          </DropdownMenuItem>
+                        )
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -242,7 +296,7 @@ export function AdminSettings() {
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">Sample item</span>
                 <span className="text-sm font-bold text-primary">
-                  {formatMoney(1299)}
+                  <Price cents={1299} currency={currency} />
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">

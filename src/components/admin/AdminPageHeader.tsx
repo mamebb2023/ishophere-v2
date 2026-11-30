@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
 export function AdminPageHeader({
   icon: Icon,
@@ -7,10 +7,10 @@ export function AdminPageHeader({
   description,
   action,
 }: {
-  icon?: LucideIcon
-  title: string
-  description?: string
-  action?: ReactNode
+  icon?: LucideIcon;
+  title: string;
+  description?: string;
+  action?: ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -33,5 +33,5 @@ export function AdminPageHeader({
       </div>
       {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
     </div>
-  )
+  );
 }

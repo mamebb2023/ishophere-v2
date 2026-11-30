@@ -31,7 +31,11 @@ import { ColorPicker } from "@/components/admin/ColorPicker";
 import { getErrorMessage } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
-import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
+import {
+  categoryColor,
+  categoryForeground,
+  categoryIcon,
+} from "@/lib/category-icons";
 import {
   isReservedCategory,
   reservedCategoryNotice,
@@ -322,7 +326,11 @@ export function AdminCategories() {
             <div className="grid items-start gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="category-icon">Icon</Label>
-                <IconSelect id="category-icon" value={icon} onChange={setIcon} />
+                <IconSelect
+                  id="category-icon"
+                  value={icon}
+                  onChange={setIcon}
+                />
               </div>
 
               <div className="flex flex-col gap-1.5">

@@ -1,18 +1,18 @@
-import { Skeleton } from '@/components/ui/skeleton'
-import { Alert } from '@/components/ui/alert'
-import { EmptyState } from '@/components/EmptyState'
-import type { LucideIcon } from 'lucide-react'
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/EmptyState";
+import type { LucideIcon } from "lucide-react";
 
 interface AdminListStateProps {
-  loading: boolean
-  error: string | null
-  empty: boolean
-  emptyTitle: string
-  emptyDescription: string
-  emptyAction?: React.ReactNode
-  icon: LucideIcon
-  skeletonCount?: number
-  skeletonHeight?: string
+  loading: boolean;
+  error: string | null;
+  empty: boolean;
+  emptyTitle: string;
+  emptyDescription: string;
+  emptyAction?: React.ReactNode;
+  icon: LucideIcon;
+  skeletonCount?: number;
+  skeletonHeight?: string;
 }
 
 export function AdminListState({
@@ -24,7 +24,7 @@ export function AdminListState({
   emptyAction,
   icon: Icon,
   skeletonCount = 5,
-  skeletonHeight = 'h-16',
+  skeletonHeight = "h-16",
 }: AdminListStateProps) {
   if (loading) {
     return (
@@ -33,7 +33,7 @@ export function AdminListState({
           <Skeleton key={index} className={`${skeletonHeight} w-full`} />
         ))}
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -41,7 +41,7 @@ export function AdminListState({
       <Alert variant="error" title="Could not load" className="mb-4">
         <p>{error}</p>
       </Alert>
-    )
+    );
   }
 
   if (empty) {
@@ -52,8 +52,8 @@ export function AdminListState({
         description={emptyDescription}
         action={emptyAction}
       />
-    )
+    );
   }
 
-  return null
+  return null;
 }
