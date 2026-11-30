@@ -35,11 +35,11 @@ import { useSeo } from "@/hooks/useSeo";
 import { notifyOrdersChanged } from "@/lib/events";
 import { getErrorMessage } from "@/lib/format";
 import { successFeedback } from "@/lib/native";
-import { formatMoney } from "@/lib/money";
 import { formatPhoneNumber } from "@/lib/phone";
 import { supabase } from "@/lib/supabase";
 import { getUserName, getUserPhone } from "@/lib/user";
 import { nameField, phoneField } from "@/lib/validation";
+import { Price } from "@/components/ui/price";
 
 const schema = z.object({
   customer_name: nameField,
@@ -391,7 +391,7 @@ export function Checkout() {
               {submitting ? <Spinner /> : <Lock />}
               {submitting
                 ? "Placing order…"
-                : `Place order · ${formatMoney(subtotalCents)}`}
+                : <><span>Place order · </span><Price cents={subtotalCents} /></>}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
               No payment is taken online. The shop will contact you to confirm.
@@ -402,7 +402,7 @@ export function Checkout() {
         <OrderSummary
           lines={lines.map((line) => ({
             id: line.id,
-            name: line.item?.name ?? 'Unavailable item',
+            name: line.item?.name ?? "Unavailable item",
             quantity: line.quantity,
             priceCents: line.item?.price_cents ?? 0,
           }))}

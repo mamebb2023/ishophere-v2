@@ -4,22 +4,18 @@ import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { QuantityStepper } from "@/components/shop/QuantityStepper";
 import { FeaturedBadge } from "@/components/shop/FeaturedBadge";
+import { CategoryChip } from "@/components/shop/CategoryChip";
 import { ItemImage } from "./ItemImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  categoryColor,
-  categoryForeground,
-  categoryIcon,
-} from "@/lib/category-icons";
 import { isReservedCategory } from "@/lib/category-keywords";
 import { useCart } from "@/hooks/useCart";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { getErrorMessage } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
 import { tapFeedback } from "@/lib/native";
 import type { Item } from "@/lib/types";
+import { Price } from "@/components/ui/price";
 
 export function ItemCard({ item }: { item: Item }) {
   const [busy, setBusy] = useState(false);
@@ -30,9 +26,16 @@ export function ItemCard({ item }: { item: Item }) {
   const quantity = cartLine?.quantity ?? 0;
   const soldOut = item.stock <= 0;
   const lowStock = item.stock > 0 && item.stock < 5;
-  const featured = isReservedCategory(item.category);
+  const categories =
+    item.categories?.length ? item.categories : item.category ? [item.category] : [];
+  const featuredCategory =
+    categories.find((category) => isReservedCategory(category)) ?? null;
+  const shownCategories = categories
+    .filter((category) => category.id !== featuredCategory?.id)
+    .slice(0, 2);
+  const extraCount =
+    categories.length - shownCategories.length - (featuredCategory ? 1 : 0);
   const maxQuantity = Math.max(1, Math.min(item.stock, 99));
-  const CategoryIcon = categoryIcon(item.category?.icon);
 
   async function handleAdd() {
     if (soldOut || busy) return;
@@ -75,15 +78,15 @@ export function ItemCard({ item }: { item: Item }) {
               label="No image"
             />
 
-            {soldOut || featured || lowStock ? (
+            {soldOut || featuredCategory || lowStock ? (
               <div className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:left-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
                 {soldOut ? (
                   <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
                     Sold out
                   </Badge>
                 ) : null}
-                {featured && item.category ? (
-                  <FeaturedBadge category={item.category} />
+                {featuredCategory ? (
+                  <FeaturedBadge category={featuredCategory} />
                 ) : null}
                 {lowStock ? (
                   <Badge
@@ -99,20 +102,17 @@ export function ItemCard({ item }: { item: Item }) {
         </div>
 
         <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-          {item.category && !featured ? (
-            <span
-              className="inline-flex w-fit max-w-full items-center gap-1 rounded-full py-0.5 px-2 text-[10px] font-medium sm:text-[11px]"
-              style={{
-                backgroundColor: categoryColor(item.category?.color),
-                color: categoryForeground(item.category?.color),
-              }}
-            >
-              <CategoryIcon
-                size={12}
-                color={categoryForeground(item.category?.color)}
-              />
-              <span className="truncate">{item.category.name}</span>
-            </span>
+          {shownCategories.length > 0 || extraCount > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {shownCategories.map((category) => (
+                <CategoryChip key={category.id} category={category} />
+              ))}
+              {extraCount > 0 ? (
+                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground sm:text-[11px]">
+                  +{extraCount}
+                </span>
+              ) : null}
+            </div>
           ) : null}
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
             {item.name}
@@ -123,9 +123,10 @@ export function ItemCard({ item }: { item: Item }) {
             </p>
           ) : null}
           <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-            <span className="text-base font-bold text-primary sm:text-xl">
-              {formatMoney(item.price_cents)}
-            </span>
+            <Price
+              cents={item.price_cents}
+              className="text-base font-bold text-primary sm:text-xl"
+            />
             {item.stock >= 5 ? (
               <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   PackageX,
@@ -7,20 +7,20 @@ import {
   ShoppingBag,
   ShoppingCart,
   Trash2,
-} from 'lucide-react'
-import { toast } from 'sonner'
-import { EmptyState } from '@/components/EmptyState'
-import { QuantityStepper } from '@/components/shop/QuantityStepper'
-import { ItemImage } from '@/components/shop/ItemImage'
-import { OrderSummary } from '@/components/shop/OrderSummary'
-import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useCart } from '@/hooks/useCart'
-import { useSeo } from '@/hooks/useSeo'
-import { getErrorMessage } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
+} from "lucide-react";
+import { toast } from "sonner";
+import { EmptyState } from "@/components/EmptyState";
+import { QuantityStepper } from "@/components/shop/QuantityStepper";
+import { ItemImage } from "@/components/shop/ItemImage";
+import { OrderSummary } from "@/components/shop/OrderSummary";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCart } from "@/hooks/useCart";
+import { useSeo } from "@/hooks/useSeo";
+import { getErrorMessage } from "@/lib/format";
+import { Price } from "@/components/ui/price";
 
 export function Cart() {
   const {
@@ -32,43 +32,43 @@ export function Cart() {
     setQuantity,
     remove,
     refresh,
-  } = useCart()
-  const [busyItem, setBusyItem] = useState<string | null>(null)
+  } = useCart();
+  const [busyItem, setBusyItem] = useState<string | null>(null);
 
   useSeo({
-    title: 'Your cart',
+    title: "Your cart",
     description:
-      'Review the items in your Tofik Store cart, update quantities, and continue to checkout.',
-    path: '/cart',
+      "Review the items in your Tofik Store cart, update quantities, and continue to checkout.",
+    path: "/cart",
     noIndex: true,
-  })
+  });
 
   async function handleQuantity(itemId: string, quantity: number) {
-    setBusyItem(itemId)
+    setBusyItem(itemId);
     try {
-      await setQuantity(itemId, quantity)
+      await setQuantity(itemId, quantity);
     } catch (updateError) {
-      toast.error(getErrorMessage(updateError))
+      toast.error(getErrorMessage(updateError));
     } finally {
-      setBusyItem(null)
+      setBusyItem(null);
     }
   }
 
   async function handleRemove(itemId: string, name: string) {
-    setBusyItem(itemId)
+    setBusyItem(itemId);
     try {
-      await remove(itemId)
-      toast.success(`Removed ${name}`)
+      await remove(itemId);
+      toast.success(`Removed ${name}`);
     } catch (removeError) {
-      toast.error(getErrorMessage(removeError))
+      toast.error(getErrorMessage(removeError));
     } finally {
-      setBusyItem(null)
+      setBusyItem(null);
     }
   }
 
   const hasOverstock = lines.some(
     (line) => line.item && line.quantity > line.item.stock,
-  )
+  );
 
   if (loading && lines.length === 0) {
     return (
@@ -78,7 +78,7 @@ export function Cart() {
           <Skeleton key={index} className="h-24 w-full" />
         ))}
       </div>
-    )
+    );
   }
 
   if (lines.length === 0) {
@@ -96,7 +96,7 @@ export function Cart() {
           </Button>
         }
       />
-    )
+    );
   }
 
   return (
@@ -112,7 +112,7 @@ export function Cart() {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            {count} item{count === 1 ? '' : 's'} ready for checkout
+            {count} item{count === 1 ? "" : "s"} ready for checkout
           </p>
         </div>
         <Button asChild variant="ghost" size="sm">
@@ -128,7 +128,7 @@ export function Cart() {
             size="sm"
             className="mt-3"
             onClick={() => {
-              void refresh()
+              void refresh();
             }}
           >
             <RefreshCw />
@@ -158,28 +158,25 @@ export function Cart() {
                       size="icon-sm"
                       aria-label="Remove unavailable item"
                       onClick={() => {
-                        void handleRemove(line.item_id, 'unavailable item')
+                        void handleRemove(line.item_id, "unavailable item");
                       }}
                     >
                       <Trash2 />
                     </Button>
                   </CardContent>
                 </Card>
-              )
+              );
             }
 
-            const item = line.item
-            const busy = busyItem === line.item_id
+            const item = line.item;
+            const busy = busyItem === line.item_id;
             return (
               <Card
                 key={line.id}
                 className="animate-fade-up transition-shadow duration-200 hover:shadow-md"
               >
                 <CardContent className="flex gap-3 p-3 sm:gap-4 sm:p-4">
-                  <Link
-                    to={`/item/${item.id}`}
-                    className="block"
-                  >
+                  <Link to={`/item/${item.id}`} className="block">
                     <ItemImage
                       src={item.image_url}
                       alt={item.name}
@@ -197,7 +194,7 @@ export function Cart() {
                           {item.name}
                         </Link>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {formatMoney(item.price_cents)} each
+                          <Price cents={item.price_cents} /> each
                         </p>
                       </div>
                       <Button
@@ -206,7 +203,7 @@ export function Cart() {
                         aria-label={`Remove ${item.name}`}
                         disabled={busy}
                         onClick={() => {
-                          void handleRemove(item.id, item.name)
+                          void handleRemove(item.id, item.name);
                         }}
                       >
                         <Trash2 />
@@ -217,13 +214,13 @@ export function Cart() {
                       <QuantityStepper
                         value={line.quantity}
                         onChange={(quantity) => {
-                          void handleQuantity(item.id, quantity)
+                          void handleQuantity(item.id, quantity);
                         }}
                         max={Math.max(1, Math.min(item.stock, 99))}
                         disabled={busy || item.stock <= 0}
                       />
                       <span className="text-sm font-bold text-primary sm:text-base">
-                        {formatMoney(item.price_cents * line.quantity)}
+                        <Price cents={item.price_cents * line.quantity} />
                       </span>
                     </div>
                     {line.quantity > item.stock ? (
@@ -235,7 +232,7 @@ export function Cart() {
                   </div>
                 </CardContent>
               </Card>
-            )
+            );
           })}
         </div>
 
@@ -244,8 +241,11 @@ export function Cart() {
             lines={[]}
             subtotalCents={subtotalCents}
             extraRows={[
-              { label: 'Subtotal', value: formatMoney(subtotalCents) },
-              { label: 'Payment', value: 'Pay on confirmation' },
+              {
+                label: "Subtotal",
+                value: <Price cents={subtotalCents} />,
+              },
+              { label: "Payment", value: "Pay on confirmation" },
             ]}
             cta={
               hasOverstock ? (
@@ -266,5 +266,5 @@ export function Cart() {
         </div>
       </div>
     </div>
-  )
+  );
 }

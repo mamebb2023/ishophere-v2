@@ -1,24 +1,24 @@
-import { formatMoney } from '@/lib/money'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Price } from "@/components/ui/price";
 
 interface OrderSummaryLine {
-  id: string
-  name: string
-  quantity: number
-  priceCents: number
+  id: string;
+  name: string;
+  quantity: number;
+  priceCents: number;
 }
 
 interface OrderSummaryRow {
-  label: string
-  value: string
+  label: string;
+  value: React.ReactNode;
 }
 
 interface OrderSummaryProps {
-  lines: OrderSummaryLine[]
-  subtotalCents: number
-  extraRows?: OrderSummaryRow[]
-  cta?: React.ReactNode
-  className?: string
+  lines: OrderSummaryLine[];
+  subtotalCents: number;
+  extraRows?: OrderSummaryRow[];
+  cta?: React.ReactNode;
+  className?: string;
 }
 
 export function OrderSummary({
@@ -44,11 +44,11 @@ export function OrderSummary({
                 <div className="min-w-0">
                   <p className="line-clamp-1 font-medium">{line.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    Qty {line.quantity} · {formatMoney(line.priceCents)}
+                    Qty {line.quantity} · <Price cents={line.priceCents} />
                   </p>
                 </div>
                 <span className="shrink-0 font-semibold">
-                  {formatMoney(line.priceCents * line.quantity)}
+                  <Price cents={line.priceCents * line.quantity} />
                 </span>
               </div>
             ))}
@@ -66,10 +66,10 @@ export function OrderSummary({
         ) : null}
         <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
           <span>Total</span>
-          <span>{formatMoney(subtotalCents)}</span>
+          <Price cents={subtotalCents} />
         </div>
         {cta}
       </CardContent>
     </Card>
-  )
+  );
 }

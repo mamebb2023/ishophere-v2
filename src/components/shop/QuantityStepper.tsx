@@ -1,5 +1,5 @@
-import { Minus, Plus } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Minus, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function QuantityStepper({
   value,
@@ -9,18 +9,18 @@ export function QuantityStepper({
   disabled = false,
   className,
 }: {
-  value: number
-  onChange: (value: number) => void
-  max?: number
-  min?: number
-  disabled?: boolean
-  className?: string
+  value: number;
+  onChange: (value: number) => void;
+  max?: number;
+  min?: number;
+  disabled?: boolean;
+  className?: string;
 }) {
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-xl border bg-background p-1',
-        disabled && 'opacity-60',
+        "inline-flex items-center rounded-xl border bg-background p-1",
+        disabled && "opacity-60",
         className,
       )}
     >
@@ -46,5 +46,5 @@ export function QuantityStepper({
         <Plus className="h-4 w-4" />
       </button>
     </div>
-  )
+  );
 }

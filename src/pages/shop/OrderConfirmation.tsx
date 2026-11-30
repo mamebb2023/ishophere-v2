@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle2,
@@ -7,67 +7,67 @@ import {
   Phone,
   RefreshCw,
   ShoppingBag,
-} from 'lucide-react'
-import { EmptyState } from '@/components/EmptyState'
-import { StatusBadge } from '@/components/StatusBadge'
-import { ItemImage } from '@/components/shop/ItemImage'
-import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useNotifications } from '@/hooks/useNotifications'
-import { useSeo } from '@/hooks/useSeo'
-import { getErrorMessage, formatDate } from '@/lib/format'
-import { formatMoney } from '@/lib/money'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
-import type { Order } from '@/lib/types'
+} from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
+import { StatusBadge } from "@/components/StatusBadge";
+import { ItemImage } from "@/components/shop/ItemImage";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useSeo } from "@/hooks/useSeo";
+import { getErrorMessage, formatDate } from "@/lib/format";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import type { Order } from "@/lib/types";
+import { Price } from "@/components/ui/price";
 
 export function OrderConfirmation() {
-  const { id } = useParams<{ id: string }>()
-  const { markOrderRead } = useNotifications()
-  const [order, setOrder] = useState<Order | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const markedOrderRef = useRef<string | null>(null)
+  const { id } = useParams<{ id: string }>();
+  const { markOrderRead } = useNotifications();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const markedOrderRef = useRef<string | null>(null);
 
   useSeo({
-    title: 'Order confirmation',
-    description: 'Review your Tofik Store order summary and current status.',
-    path: id ? `/order/${id}` : '/order',
+    title: "Order confirmation",
+    description: "Review your Tofik Store order summary and current status.",
+    path: id ? `/order/${id}` : "/order",
     noIndex: true,
-  })
+  });
 
   const load = useCallback(async () => {
     if (!id || !isSupabaseConfigured) {
-      setLoading(false)
-      return
+      setLoading(false);
+      return;
     }
 
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     const { data, error: fetchError } = await supabase
-      .from('orders')
-      .select('*, order_items(*, item:items(id, name, image_url))')
-      .eq('id', id)
-      .maybeSingle()
+      .from("orders")
+      .select("*, order_items(*, item:items(id, name, image_url))")
+      .eq("id", id)
+      .maybeSingle();
 
     if (fetchError) {
-      setError(getErrorMessage(fetchError))
+      setError(getErrorMessage(fetchError));
     } else {
-      setOrder(data as unknown as Order | null)
+      setOrder(data as unknown as Order | null);
     }
-    setLoading(false)
-  }, [id])
+    setLoading(false);
+  }, [id]);
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void load();
+  }, [load]);
 
   useEffect(() => {
-    if (!order || markedOrderRef.current === order.id) return
-    markedOrderRef.current = order.id
-    void markOrderRead(order.id)
-  }, [order, markOrderRead])
+    if (!order || markedOrderRef.current === order.id) return;
+    markedOrderRef.current = order.id;
+    void markOrderRead(order.id);
+  }, [order, markOrderRead]);
 
   if (loading) {
     return (
@@ -76,7 +76,7 @@ export function OrderConfirmation() {
         <Skeleton className="h-48 w-full" />
         <Skeleton className="h-64 w-full" />
       </div>
-    )
+    );
   }
 
   if (!order) {
@@ -86,7 +86,7 @@ export function OrderConfirmation() {
         title="Order not found"
         description={
           error ??
-          'This order does not exist, or it belongs to a different account.'
+          "This order does not exist, or it belongs to a different account."
         }
         action={
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -97,7 +97,7 @@ export function OrderConfirmation() {
               <Button
                 variant="outline"
                 onClick={() => {
-                  void load()
+                  void load();
                 }}
               >
                 <RefreshCw />
@@ -107,11 +107,11 @@ export function OrderConfirmation() {
           </div>
         }
       />
-    )
+    );
   }
 
-  const items = order.order_items ?? []
-  const shortId = order.id.slice(0, 8).toUpperCase()
+  const items = order.order_items ?? [];
+  const shortId = order.id.slice(0, 8).toUpperCase();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -150,21 +150,22 @@ export function OrderConfirmation() {
               <div key={line.id} className="flex items-center gap-3 py-3">
                 <ItemImage
                   src={line.item?.image_url ?? null}
-                  alt={line.item?.name ?? 'Item'}
+                  alt={line.item?.name ?? "Item"}
                   size="h-14 w-14"
                   icon={ShoppingBag}
                   className="shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-sm font-semibold">
-                    {line.item?.name ?? 'Item'}
+                    {line.item?.name ?? "Item"}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Qty {line.quantity} · {formatMoney(line.unit_price_cents)} each
+                    Qty {line.quantity} · <Price cents={line.unit_price_cents} />
+                    each
                   </p>
                 </div>
                 <span className="text-sm font-bold">
-                  {formatMoney(line.line_total_cents)}
+                  <Price cents={line.line_total_cents} />
                 </span>
               </div>
             ))}
@@ -172,7 +173,7 @@ export function OrderConfirmation() {
 
           <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
             <span>Total</span>
-            <span>{formatMoney(order.total_cents)}</span>
+            <Price cents={order.total_cents} />
           </div>
         </CardContent>
       </Card>
@@ -189,7 +190,9 @@ export function OrderConfirmation() {
           {order.customer_address ? (
             <p className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="whitespace-pre-line">{order.customer_address}</span>
+              <span className="whitespace-pre-line">
+                {order.customer_address}
+              </span>
             </p>
           ) : null}
         </CardContent>
@@ -207,5 +210,5 @@ export function OrderConfirmation() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

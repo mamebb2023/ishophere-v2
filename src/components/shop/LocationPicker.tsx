@@ -323,7 +323,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
                   className="flex w-full min-w-0 items-start gap-2.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                 >
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">
+                  <span className="line-clamp-2 min-w-0 wrap-anywhere">
                     {result.display_name}
                   </span>
                 </button>
@@ -368,7 +368,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
         <div
           aria-hidden
           title="North"
-          className="pointer-events-none absolute right-2.5 top-2.5 z-[500] flex h-9 w-9 flex-col items-center justify-center rounded-full border bg-white shadow-md"
+          className="pointer-events-none absolute right-2.5 top-2.5 z-500 flex h-9 w-9 flex-col items-center justify-center rounded-full border bg-white shadow-md"
         >
           <span className="text-[9px] font-bold leading-none text-[#ea4335]">
             N
@@ -380,7 +380,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
         </div>
 
         {!value ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[500] flex justify-center px-3">
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-500 flex justify-center px-3">
             <span className="rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md">
               Tap the map to drop a pin
             </span>

@@ -20,6 +20,11 @@ import { useDragScroll } from "@/hooks/useDragScroll";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
 import { getErrorMessage } from "@/lib/format";
+import {
+  ITEM_SELECT,
+  normalizeItem,
+  type RawItem,
+} from "@/lib/item-categories";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
   categoryColor,
@@ -82,12 +87,15 @@ export function Home() {
         .order("name", { ascending: true }),
       supabase
         .from("items")
-        .select("*, category:categories(id, name, slug, icon, color)")
+        .select(ITEM_SELECT)
         .eq("is_available", true)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false })
         .limit(8),
-      supabase.from("items").select("category_id").eq("is_available", true),
+      supabase
+        .from("items")
+        .select("item_categories(category_id)")
+        .eq("is_available", true),
     ]);
 
     // The category cards show item counts, so a failed count query counts as a
@@ -99,8 +107,10 @@ export function Home() {
       setCategories((categoriesResult.data ?? []) as Category[]);
       const counts: Record<string, number> = {};
       for (const row of countsResult.data ?? []) {
-        if (row.category_id) {
-          counts[row.category_id] = (counts[row.category_id] ?? 0) + 1;
+        for (const link of row.item_categories ?? []) {
+          if (link.category_id) {
+            counts[link.category_id] = (counts[link.category_id] ?? 0) + 1;
+          }
         }
       }
       setCategoryCounts(counts);
@@ -108,7 +118,7 @@ export function Home() {
     if (itemsResult.error) {
       setItemsError(getErrorMessage(itemsResult.error));
     } else {
-      setItems((itemsResult.data ?? []) as unknown as Item[]);
+      setItems(((itemsResult.data ?? []) as RawItem[]).map(normalizeItem));
     }
     setLoading(false);
   }, []);
