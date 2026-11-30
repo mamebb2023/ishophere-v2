@@ -5,7 +5,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
-} from 'react'
+} from "react";
 
 /**
  * Lets a mouse user drag a horizontally scrolling row (touch already scrolls
@@ -18,53 +18,53 @@ export function useDragScroll<T extends HTMLElement>(ref: RefObject<T | null>) {
     startX: 0,
     startScroll: 0,
     moved: false,
-  })
+  });
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
-      const el = ref.current
-      if (!el) return
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      const el = ref.current;
+      if (!el) return;
       state.current = {
         dragging: true,
         startX: event.clientX,
         startScroll: el.scrollLeft,
         moved: false,
-      }
+      };
     },
-    [ref]
-  )
+    [ref],
+  );
 
   useEffect(() => {
     function onMove(event: PointerEvent) {
-      const el = ref.current
-      const current = state.current
-      if (!el || !current.dragging) return
-      const dx = event.clientX - current.startX
-      if (Math.abs(dx) > 3) current.moved = true
-      el.scrollLeft = current.startScroll - dx
+      const el = ref.current;
+      const current = state.current;
+      if (!el || !current.dragging) return;
+      const dx = event.clientX - current.startX;
+      if (Math.abs(dx) > 3) current.moved = true;
+      el.scrollLeft = current.startScroll - dx;
     }
 
     function onEnd() {
-      state.current.dragging = false
+      state.current.dragging = false;
     }
 
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onEnd)
-    window.addEventListener('pointercancel', onEnd)
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
     return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onEnd)
-      window.removeEventListener('pointercancel', onEnd)
-    }
-  }, [ref])
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+    };
+  }, [ref]);
 
   const onClickCapture = useCallback((event: ReactMouseEvent) => {
-    if (!state.current.moved) return
-    event.preventDefault()
-    event.stopPropagation()
-    state.current.moved = false
-  }, [])
+    if (!state.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    state.current.moved = false;
+  }, []);
 
-  return { onPointerDown, onClickCapture }
+  return { onPointerDown, onClickCapture };
 }

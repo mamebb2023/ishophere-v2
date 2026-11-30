@@ -1,10 +1,12 @@
-import { useContext } from 'react'
-import { NotificationsContext } from '@/contexts/notifications-context'
+import { useContext } from "react";
+import { NotificationsContext } from "@/contexts/notifications-context";
 
 export function useNotifications() {
-  const context = useContext(NotificationsContext)
+  const context = useContext(NotificationsContext);
   if (!context) {
-    throw new Error('useNotifications must be used within NotificationsProvider')
+    throw new Error(
+      "useNotifications must be used within NotificationsProvider",
+    );
   }
-  return context
+  return context;
 }
