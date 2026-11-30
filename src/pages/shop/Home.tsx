@@ -57,6 +57,9 @@ export function Home() {
   const drag = useDragScroll(categoryScrollRef);
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<Item[]>([]);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [scrollWidth, setScrollWidth] = useState(0);
+  const [clientWidth, setClientWidth] = useState(0);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>(
     {},
   );
@@ -123,9 +126,26 @@ export function Home() {
     setLoading(false);
   }, []);
 
+  const handleCategoryScroll = useCallback(() => {
+    const el = categoryScrollRef.current;
+    if (!el) return;
+    setScrollLeft(el.scrollLeft);
+    setScrollWidth(el.scrollWidth);
+    setClientWidth(el.clientWidth);
+  }, []);
+
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    handleCategoryScroll();
+  }, [categories.length, handleCategoryScroll]);
+
+  useEffect(() => {
+    window.addEventListener("resize", handleCategoryScroll);
+    return () => window.removeEventListener("resize", handleCategoryScroll);
+  }, [handleCategoryScroll]);
 
   const featuredItems = items.slice(0, 8);
 
@@ -242,13 +262,27 @@ export function Home() {
               </Button>
             </Alert>
           ) : (
-            <div
-              ref={categoryScrollRef}
-              onPointerDown={drag.onPointerDown}
-              onClickCapture={drag.onClickCapture}
-              onDragStart={(event) => event.preventDefault()}
-              className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
-            >
+            <div className="relative overflow-hidden mx-auto max-w-5xl">
+              {scrollLeft > 0 && (
+                <div
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-20"
+                />
+              )}
+              {scrollLeft + clientWidth < scrollWidth && (
+                <div
+                  aria-hidden
+                  className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-20"
+                />
+              )}
+              <div
+                ref={categoryScrollRef}
+                onPointerDown={drag.onPointerDown}
+                onClickCapture={drag.onClickCapture}
+                onDragStart={(event) => event.preventDefault()}
+                onScroll={handleCategoryScroll}
+                className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4"
+              >
               {categories.map((category, index) => {
                 const count = categoryCounts[category.id] ?? 0;
                 const color = categoryColor(category.color);
@@ -293,6 +327,7 @@ export function Home() {
                   </Link>
                 );
               })}
+              </div>
             </div>
           )}
         </section>
