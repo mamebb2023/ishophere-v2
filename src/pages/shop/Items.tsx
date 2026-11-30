@@ -4,7 +4,7 @@ import { Package, PackageSearch, RefreshCw, Sliders } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { CategoryFilter } from '@/components/shop/CategoryFilter'
 import { ItemCard } from '@/components/shop/ItemCard'
-import { SearchBar } from '@/components/shop/SearchBar'
+import { SearchBar } from '@/components/ui/search-bar'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {

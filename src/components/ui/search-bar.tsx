@@ -1,44 +1,87 @@
-import { useCallback, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface SearchBarProps {
-  className?: string
+  /** Pass `value` to control the text yourself (e.g. from the URL). */
+  value?: string;
+  onChange?: (value: string) => void;
+  /** Called on submit. Without it, an uncontrolled bar goes to /items?q=… */
+  onSearch?: (value: string) => void;
+  placeholder?: string;
+  className?: string;
 }
 
-export function SearchBar({ className }: SearchBarProps = {}) {
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
+export function SearchBar({
+  value,
+  onChange,
+  onSearch,
+  placeholder = "Search products…",
+  className,
+}: SearchBarProps = {}) {
+  const navigate = useNavigate();
+  const [internal, setInternal] = useState("");
+  const controlled = value !== undefined;
+  const query = controlled ? value : internal;
 
-  const handleSubmit = useCallback(
-    (event: FormEvent) => {
-      event.preventDefault()
-      const q = query.trim()
-      if (!q) return
-      navigate(`/items?q=${encodeURIComponent(q)}`)
-    },
-    [query, navigate],
-  )
+  function update(next: string) {
+    if (!controlled) setInternal(next);
+    onChange?.(next);
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const q = query.trim();
+    if (onSearch) {
+      onSearch(q);
+      return;
+    }
+    if (controlled || !q) return;
+    navigate(`/items?q=${encodeURIComponent(q)}`);
+  }
 
   return (
     <form
+      role="search"
       onSubmit={handleSubmit}
-      className={cn('flex w-full items-center gap-2', className)}
+      className={cn(
+        "flex w-full max-w-xl items-center gap-1 rounded-xl border border-input bg-card p-1 transition-[border-color,box-shadow] duration-150 ease-out hover:border-foreground/20 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
+        className,
+      )}
     >
       <Input
         type="search"
-        placeholder="Search products…"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        className="w-full"
+        onChange={(event) => update(event.target.value)}
+        placeholder={placeholder}
+        aria-label="Search"
+        className="h-9 min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&::-webkit-search-cancel-button]:appearance-none"
       />
-      <Button type="submit" variant="outline" size="sm">
-        <Search className="h-4 w-4" />
-        <span className="sr-only">Search</span>
-      </Button>
+      <div className="flex shrink-0 items-center gap-1">
+        {query ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9"
+            aria-label="Clear search"
+            onClick={() => update("")}
+          >
+            <X />
+          </Button>
+        ) : null}
+        <Button
+          type="submit"
+          size="icon"
+          className="h-9 w-9"
+          aria-label="Search"
+        >
+          <Search />
+        </Button>
+      </div>
     </form>
-  )
+  );
 }
