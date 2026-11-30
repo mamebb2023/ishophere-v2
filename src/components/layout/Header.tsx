@@ -1,6 +1,6 @@
-import { Link, useLocation } from 'react-router-dom'
-import { Bell, LayoutDashboard, ShoppingCart, User } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Link, useLocation } from "react-router-dom";
+import { Bell, LayoutDashboard, ShoppingCart, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,39 +8,42 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { useAuth } from '@/hooks/useAuth'
-import { useCart } from '@/hooks/useCart'
-import { useNotifications } from '@/hooks/useNotifications'
-import { useSettings } from '@/hooks/useSettings'
-import { isNavItemActive, navItems } from '@/lib/nav'
-import { getUserDisplayName, getUserIdentifier } from '@/lib/user'
-import { formatCount } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import { SearchBar } from '@/components/ui/search-bar'
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/useAuth";
+import { useCart } from "@/hooks/useCart";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useSettings } from "@/hooks/useSettings";
+import { isNavItemActive, navItems } from "@/lib/nav";
+import { getUserDisplayName, getUserIdentifier } from "@/lib/user";
+import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { SearchBar } from "@/components/ui/search-bar";
 
 export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
-  const { user, profile, isAdmin } = useAuth()
-  const { count } = useCart()
-  const { unreadCount } = useNotifications()
-  const { settings } = useSettings()
-  const { pathname } = useLocation()
-  const displayName = getUserDisplayName(user, profile)
-  const identifier = getUserIdentifier(user, profile)
+  const { user, profile, isAdmin } = useAuth();
+  const { count } = useCart();
+  const { unreadCount } = useNotifications();
+  const { settings } = useSettings();
+  const { pathname } = useLocation();
+  const displayName = getUserDisplayName(user, profile);
+  const identifier = getUserIdentifier(user, profile);
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 border-b bg-background',
-        withSafeArea && 'pt-[env(safe-area-inset-top)]',
+        "sticky top-0 z-40 border-b bg-background",
+        withSafeArea && "pt-[env(safe-area-inset-top)]",
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-safe">
-        <Link to="/" className="group flex min-w-0 items-center gap-2 transition-transform duration-150 active:scale-95 motion-reduce:active:scale-100">
+        <Link
+          to="/"
+          className="group flex min-w-0 items-center gap-2 transition-transform duration-150 active:scale-95 motion-reduce:active:scale-100"
+        >
           <img
             src="/logo.png"
             alt=""
-            className="h-9 w-9 shrink-0 rounded-sm object-cover shadow-sm transition-transform duration-200 ease-[var(--ease-out)] group-hover:rotate-6 group-hover:scale-110 motion-reduce:group-hover:transform-none"
+            className="h-9 w-9 shrink-0 rounded-sm object-cover shadow-sm transition-transform duration-200 ease-out group-hover:rotate-6 group-hover:scale-110 motion-reduce:group-hover:transform-none"
           />
           <span className="truncate text-base font-bold tracking-tight sm:text-lg">
             {settings.shop_name}
@@ -60,12 +63,15 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                 aria-label={
                   unreadCount > 0
                     ? `Notifications, ${unreadCount} unread`
-                    : 'Notifications'
+                    : "Notifications"
                 }
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 ? (
-                  <span key={unreadCount} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
+                  <span
+                    key={unreadCount}
+                    className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background"
+                  >
                     {formatCount(unreadCount)}
                   </span>
                 ) : null}
@@ -75,7 +81,10 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
               <Link to="/cart" aria-label={`Cart, ${count} items`}>
                 <ShoppingCart className="h-5 w-5" />
                 {count > 0 ? (
-                  <span key={count} className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                  <span
+                    key={count}
+                    className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
+                  >
                     {formatCount(count)}
                   </span>
                 ) : null}
@@ -104,45 +113,45 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                   <span className="text-xs font-normal text-muted-foreground">
                     {identifier && identifier !== displayName
                       ? `${identifier} · `
-                      : ''}
-                    {isAdmin ? 'Shop owner' : 'Customer'}
+                      : ""}
+                    {isAdmin ? "Shop owner" : "Customer"}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {navItems.map((item) => {
-                  const active = isNavItemActive(item, pathname)
+                  const active = isNavItemActive(item, pathname);
                   const badge =
-                    item.badge === 'cart'
+                    item.badge === "cart"
                       ? count
-                      : item.badge === 'notifications'
+                      : item.badge === "notifications"
                         ? unreadCount
-                        : 0
+                        : 0;
 
                   return (
                     <DropdownMenuItem
                       key={item.to}
                       asChild
                       className={cn(
-                        'cursor-pointer rounded-lg font-medium',
+                        "cursor-pointer rounded-lg font-medium",
                         active &&
-                          'bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground',
+                          "bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground",
                       )}
                     >
                       <Link
                         to={item.to}
-                        aria-current={active ? 'page' : undefined}
+                        aria-current={active ? "page" : undefined}
                       >
                         <item.icon />
                         <span>{item.label}</span>
                         {badge > 0 ? (
                           <span
                             className={cn(
-                              'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold',
+                              "ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold",
                               active
-                                ? 'bg-primary-foreground text-primary'
-                                : item.badge === 'notifications'
-                                  ? 'bg-destructive text-destructive-foreground'
-                                  : 'bg-primary text-primary-foreground',
+                                ? "bg-primary-foreground text-primary"
+                                : item.badge === "notifications"
+                                  ? "bg-destructive text-destructive-foreground"
+                                  : "bg-primary text-primary-foreground",
                             )}
                           >
                             {formatCount(badge)}
@@ -150,7 +159,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                         ) : null}
                       </Link>
                     </DropdownMenuItem>
-                  )
+                  );
                 })}
                 {isAdmin ? (
                   <div className="mt-1 border-t border-border pt-1">
@@ -175,5 +184,5 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
         </div>
       </div>
     </header>
-  )
+  );
 }

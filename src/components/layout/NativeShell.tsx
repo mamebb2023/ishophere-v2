@@ -1,51 +1,51 @@
-import { useEffect, useState } from 'react'
-import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
-import { App } from '@capacitor/app'
-import { Network } from '@capacitor/network'
-import { WifiOff } from 'lucide-react'
+import { useEffect, useState } from "react";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
+import { App } from "@capacitor/app";
+import { Network } from "@capacitor/network";
+import { WifiOff } from "lucide-react";
 
 /**
  * Native-only shell behavior: Android back navigation and an offline banner.
  * On the web this component renders nothing and registers no listeners.
  */
 export function NativeShell() {
-  const native = Capacitor.isNativePlatform()
-  const [offline, setOffline] = useState(false)
+  const native = Capacitor.isNativePlatform();
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    if (!native) return
+    if (!native) return;
 
-    let active = true
-    const handles: PluginListenerHandle[] = []
+    let active = true;
+    const handles: PluginListenerHandle[] = [];
 
     const keep = (handle: PluginListenerHandle) => {
-      if (active) handles.push(handle)
-      else void handle.remove()
-    }
+      if (active) handles.push(handle);
+      else void handle.remove();
+    };
 
-    void App.addListener('backButton', ({ canGoBack }) => {
+    void App.addListener("backButton", ({ canGoBack }) => {
       if (canGoBack) {
-        window.history.back()
+        window.history.back();
       } else {
-        void App.minimizeApp()
+        void App.minimizeApp();
       }
-    }).then(keep)
+    }).then(keep);
 
     void Network.getStatus().then((status) => {
-      if (active) setOffline(!status.connected)
-    })
+      if (active) setOffline(!status.connected);
+    });
 
-    void Network.addListener('networkStatusChange', (status) => {
-      if (active) setOffline(!status.connected)
-    }).then(keep)
+    void Network.addListener("networkStatusChange", (status) => {
+      if (active) setOffline(!status.connected);
+    }).then(keep);
 
     return () => {
-      active = false
-      handles.forEach((handle) => void handle.remove())
-    }
-  }, [native])
+      active = false;
+      handles.forEach((handle) => void handle.remove());
+    };
+  }, [native]);
 
-  if (!native || !offline) return null
+  if (!native || !offline) return null;
 
   return (
     <div
@@ -62,5 +62,5 @@ export function NativeShell() {
         date until you reconnect.
       </span>
     </div>
-  )
+  );
 }

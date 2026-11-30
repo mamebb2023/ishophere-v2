@@ -1,38 +1,38 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ShieldAlert } from 'lucide-react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { FullPageLoader } from '@/components/ui/spinner'
-import { useAuth } from '@/hooks/useAuth'
-import { getErrorMessage } from '@/lib/format'
-import { getUserEmail } from '@/lib/user'
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { FullPageLoader } from "@/components/ui/spinner";
+import { useAuth } from "@/hooks/useAuth";
+import { getErrorMessage } from "@/lib/format";
+import { getUserEmail } from "@/lib/user";
 
 export function RequireAdmin({ children }: { children: ReactNode }) {
-  const { user, profile, loading, isAdmin, adminLoading, signOut } = useAuth()
-  const location = useLocation()
-  const [switching, setSwitching] = useState(false)
-  const accountEmail = getUserEmail(user, profile)
+  const { user, profile, loading, isAdmin, adminLoading, signOut } = useAuth();
+  const location = useLocation();
+  const [switching, setSwitching] = useState(false);
+  const accountEmail = getUserEmail(user, profile);
 
   if (loading || (user && adminLoading)) {
-    return <FullPageLoader label="Checking admin access…" />
+    return <FullPageLoader label="Checking admin access…" />;
   }
 
   if (!user) {
-    const next = `${location.pathname}${location.search}`
-    return <Navigate to={`/auth?next=${encodeURIComponent(next)}`} replace />
+    const next = `${location.pathname}${location.search}`;
+    return <Navigate to={`/auth?next=${encodeURIComponent(next)}`} replace />;
   }
 
   async function handleSwitchAccount() {
-    setSwitching(true)
+    setSwitching(true);
     try {
-      await signOut()
+      await signOut();
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error));
     } finally {
-      setSwitching(false)
+      setSwitching(false);
     }
   }
 
@@ -50,7 +50,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
                 <p className="mt-1 text-sm text-muted-foreground">
                   {accountEmail
                     ? `You are signed in as ${accountEmail}, but this account does not have admin access.`
-                    : 'This account does not have admin access.'}
+                    : "This account does not have admin access."}
                 </p>
               </div>
               <div className="flex w-full flex-col gap-2">
@@ -69,8 +69,8 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
           </Card>
         </div>
       </div>
-    )
+    );
   }
 
-  return <>{children}</>
+  return <>{children}</>;
 }

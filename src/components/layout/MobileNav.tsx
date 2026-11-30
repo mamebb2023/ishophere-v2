@@ -38,7 +38,9 @@ export function MobileNav() {
               )}
             >
               <item.icon className="h-5 w-5 shrink-0" />
-              <span className="max-w-full truncate tracking-tight">{item.label}</span>
+              <span className="max-w-full truncate tracking-tight">
+                {item.label}
+              </span>
               {badge > 0 ? (
                 <span
                   key={badge}
