@@ -204,6 +204,10 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @utility text-balance {
@@ -241,16 +245,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--muted);
+  background: var(--background);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--muted-foreground);
+  background-color: var(--brand);
   border-radius: 3px;
   border: 1px solid var(--muted);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--foreground);
+  background-color: var(--brand-2);
 }

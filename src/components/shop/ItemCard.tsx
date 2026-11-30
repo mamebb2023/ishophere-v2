@@ -3,11 +3,17 @@ import { Link } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { QuantityStepper } from "@/components/shop/QuantityStepper";
+import { FeaturedBadge } from "@/components/shop/FeaturedBadge";
 import { ItemImage } from "./ItemImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
+import {
+  categoryColor,
+  categoryForeground,
+  categoryIcon,
+} from "@/lib/category-icons";
+import { isReservedCategory } from "@/lib/category-keywords";
 import { useCart } from "@/hooks/useCart";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { getErrorMessage } from "@/lib/format";
@@ -23,6 +29,8 @@ export function ItemCard({ item }: { item: Item }) {
   const cartLine = lines.find((line) => line.item_id === item.id);
   const quantity = cartLine?.quantity ?? 0;
   const soldOut = item.stock <= 0;
+  const lowStock = item.stock > 0 && item.stock < 5;
+  const featured = isReservedCategory(item.category);
   const maxQuantity = Math.max(1, Math.min(item.stock, 99));
   const CategoryIcon = categoryIcon(item.category?.icon);
 
@@ -51,36 +59,49 @@ export function ItemCard({ item }: { item: Item }) {
   }
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg motion-reduce:hover:translate-y-0">
+    <div className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:border-primary/30 hover:shadow-lg">
       <Link
         to={`/item/${item.id}`}
         className="flex flex-1 flex-col transition-transform duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <div className="p-1.5 sm:p-2">
-          <ItemImage
-            src={item.image_url}
-            alt={item.name}
-            size="card"
-            fill
-            className="border border-border sm:rounded-[14px]"
-            label="No image"
-            soldOut={soldOut}
-          />
+          <div className="relative">
+            <ItemImage
+              src={item.image_url}
+              alt={item.name}
+              size="card"
+              fill
+              className="border border-border sm:rounded-[14px]"
+              label="No image"
+            />
 
-          {item.stock > 0 && item.stock < 5 ? (
-            <Badge
-              variant="warning"
-              className="absolute left-1.5 top-1.5 px-2 text-[10px] shadow-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs"
-            >
-              Only {item.stock} left
-            </Badge>
-          ) : null}
+            {soldOut || featured || lowStock ? (
+              <div className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:left-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
+                {soldOut ? (
+                  <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
+                    Sold out
+                  </Badge>
+                ) : null}
+                {featured && item.category ? (
+                  <FeaturedBadge category={item.category} />
+                ) : null}
+                {lowStock ? (
+                  <Badge
+                    variant="warning"
+                    className="px-2 text-[10px] shadow-sm sm:px-2.5 sm:text-xs"
+                  >
+                    Only {item.stock} left
+                  </Badge>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex flex-1 flex-col gap-1.5 px-3 pb-3 pt-2 sm:px-4 sm:pt-3">
-          {item.category ? (
+        <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
+          {item.category && !featured ? (
             <span
-              className="inline-flex w-fit max-w-full items-center gap-1 rounded-full border border-border/40 py-0.5 pl-1.5 pr-2 text-[10px] font-medium sm:text-[11px]"
+              className="inline-flex w-fit max-w-full items-center gap-1 rounded-full py-0.5 px-2 text-[10px] font-medium sm:text-[11px]"
               style={{
                 backgroundColor: categoryColor(item.category?.color),
                 color: categoryForeground(item.category?.color),

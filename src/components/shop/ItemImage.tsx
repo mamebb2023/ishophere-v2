@@ -1,47 +1,47 @@
-import { useState } from 'react'
-import { cn } from '@/lib/utils'
-import { ShoppingBag } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { ShoppingBag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 const SIZES: Record<string, string> = {
-  xs: 'h-10 w-10',
-  sm: 'h-16 w-16',
-  md: 'h-20 w-20',
-  lg: 'h-24 w-24',
-  card: 'aspect-square h-full w-full',
-}
+  xs: "h-10 w-10",
+  sm: "h-16 w-16",
+  md: "h-20 w-20",
+  lg: "h-24 w-24",
+  card: "aspect-square h-full w-full",
+};
 
 interface ItemImageProps {
-  src: string | null | undefined
-  alt: string
-  size?: string
-  className?: string
-  icon?: React.ComponentType<{ size?: number }>
-  label?: string
-  soldOut?: boolean
-  fill?: boolean
+  src: string | null | undefined;
+  alt: string;
+  size?: string;
+  className?: string;
+  icon?: React.ComponentType<{ size?: number }>;
+  label?: string;
+  soldOut?: boolean;
+  fill?: boolean;
 }
 
 export function ItemImage({
   src,
   alt,
-  size = 'md',
+  size = "md",
   className,
   icon: Icon = ShoppingBag,
   label,
   soldOut,
   fill,
 }: ItemImageProps) {
-  const [imageFailed, setImageFailed] = useState(false)
-  const showImage = Boolean(src) && !imageFailed
-  const sizeClass = SIZES[size] ?? size
-  const imageSrc = src ?? ''
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(src) && !imageFailed;
+  const sizeClass = SIZES[size] ?? size;
+  const imageSrc = src ?? "";
 
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-xl bg-muted',
-        fill ? 'aspect-square' : '',
+        "relative overflow-hidden rounded-xl bg-muted",
+        fill ? "aspect-square" : "",
         sizeClass,
         className,
       )}
@@ -64,7 +64,7 @@ export function ItemImage({
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="relative h-full w-full object-contain transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
+            className="relative h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100"
           />
         </>
       ) : (
@@ -74,12 +74,10 @@ export function ItemImage({
         </div>
       )}
       {soldOut ? (
-        <Badge
-          className="absolute left-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs"
-        >
+        <Badge className="absolute left-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs">
           Sold out
         </Badge>
       ) : null}
     </div>
-  )
+  );
 }

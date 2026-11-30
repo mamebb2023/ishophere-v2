@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { EmptyState } from '@/components/EmptyState'
 import { QuantityStepper } from '@/components/shop/QuantityStepper'
 import { ItemImage } from '@/components/shop/ItemImage'
+import { FeaturedBadge } from '@/components/shop/FeaturedBadge'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,7 @@ import { formatMoney } from '@/lib/money'
 import { shareLink, tapFeedback } from '@/lib/native'
 import { fetchItem } from '@/lib/catalog'
 import { categoryColor, categoryForeground, categoryIcon } from '@/lib/category-icons'
+import { isReservedCategory } from '@/lib/category-keywords'
 import type { Item } from '@/lib/types'
 
 export function ItemDetail() {
@@ -206,6 +208,7 @@ export function ItemDetail() {
 
   const soldOut = item.stock <= 0
   const maxQuantity = Math.max(1, Math.min(item.stock, 99))
+  const featured = isReservedCategory(item.category)
   const CategoryIcon = categoryIcon(item.category?.icon)
 
   return (
@@ -225,7 +228,7 @@ export function ItemDetail() {
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-          <div className="overflow-hidden rounded-3xl border bg-muted shadow-sm">
+          <div className="relative overflow-hidden rounded-3xl border bg-muted shadow-sm">
             <ItemImage
               src={item.image_url}
               alt={item.name}
@@ -233,11 +236,16 @@ export function ItemDetail() {
               fill
               label="No image available"
             />
+            {featured && item.category ? (
+              <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] items-start sm:left-4 sm:top-4 sm:max-w-[calc(100%-2rem)]">
+                <FeaturedBadge category={item.category} />
+              </div>
+            ) : null}
           </div>
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
-            {item.category ? (
+            {item.category && !featured ? (
               <span
                 className="inline-flex w-fit max-w-full items-center gap-1 rounded-full py-0.5 pl-1.5 pr-2 text-[10px] font-medium sm:text-[11px]"
               style={{

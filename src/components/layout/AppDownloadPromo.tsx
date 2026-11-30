@@ -1,41 +1,42 @@
-import { useCallback, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Download, X } from 'lucide-react'
-import { useSettings } from '@/hooks/useSettings'
-import { isNativeApp } from '@/lib/platform'
+import { useCallback, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Download, X } from "lucide-react";
+import { useSettings } from "@/hooks/useSettings";
+import { isNativeApp } from "@/lib/platform";
+import { Button } from "../ui/button";
 
-const DISMISSED_KEY = 'app-download-promo-dismissed'
-const HIDDEN_PATHS = ['/download']
-const DISMISS_DAYS = 7
+const DISMISSED_KEY = "app-download-promo-dismissed";
+const HIDDEN_PATHS = ["/download"];
+const DISMISS_DAYS = 7;
 
 function readDismissed(): boolean {
   try {
-    const stored = window.localStorage.getItem(DISMISSED_KEY)
-    if (!stored) return false
-    const at = Number(stored)
-    if (!Number.isFinite(at)) return false
-    return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000
+    const stored = window.localStorage.getItem(DISMISSED_KEY);
+    if (!stored) return false;
+    const at = Number(stored);
+    if (!Number.isFinite(at)) return false;
+    return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
   } catch {
-    return false
+    return false;
   }
 }
 
 export function AppDownloadPromo() {
-  const { pathname } = useLocation()
-  const { settings } = useSettings()
-  const [dismissed, setDismissed] = useState(readDismissed)
-  const native = isNativeApp()
+  const { pathname } = useLocation();
+  const { settings } = useSettings();
+  const [dismissed, setDismissed] = useState(readDismissed);
+  const native = isNativeApp();
 
   const dismiss = useCallback(() => {
-    setDismissed(true)
+    setDismissed(true);
     try {
-      window.localStorage.setItem(DISMISSED_KEY, String(Date.now()))
+      window.localStorage.setItem(DISMISSED_KEY, String(Date.now()));
     } catch {}
-  }, [])
+  }, []);
 
-  const show = !native && !dismissed && !HIDDEN_PATHS.includes(pathname)
+  const show = !native && !dismissed && !HIDDEN_PATHS.includes(pathname);
 
-  if (!show) return null
+  if (!show) return null;
 
   return (
     <div
@@ -48,7 +49,7 @@ export function AppDownloadPromo() {
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
         <span className="min-w-0 truncate text-xs font-medium sm:text-sm text-white">
-          Get the app {" "}
+          Get the app{" "}
           <span className="hidden sm:inline md:hidden text-white font-medium">
             — faster browsing, quick checkout
           </span>
@@ -58,9 +59,7 @@ export function AppDownloadPromo() {
         </span>
 
         {/* Middle dot separates the text from the logo + store name (desktop/tablet) */}
-        <span className="mx-1 text-white hidden sm:inline-block">
-          ·
-        </span>
+        <span className="mx-1 text-white inline-block">·</span>
 
         <img
           src="/logo.png"
@@ -80,15 +79,16 @@ export function AppDownloadPromo() {
           Download APK
         </Link>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onClick={dismiss}
           aria-label="Dismiss app download promo"
-          className="absolute right-2 top-1/2 -translate-y-1/2 flex size-6 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-white size-6"
         >
           <X className="size-3.5" />
-        </button>
+        </Button>
       </div>
     </div>
-  )
+  );
 }

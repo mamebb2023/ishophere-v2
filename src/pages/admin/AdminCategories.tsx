@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   FolderTree,
+  Info,
   Pencil,
   Plus,
   RefreshCw,
@@ -31,6 +32,10 @@ import { getErrorMessage } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { categoryColor, categoryForeground, categoryIcon } from "@/lib/category-icons";
+import {
+  isReservedCategory,
+  reservedCategoryNotice,
+} from "@/lib/category-keywords";
 import type { Category } from "@/lib/types";
 
 export function AdminCategories() {
@@ -170,6 +175,9 @@ export function AdminCategories() {
   }
 
   const slugPreview = name.trim() ? slugify(name) : "category-slug";
+  const reservedNotice = isReservedCategory({ name })
+    ? reservedCategoryNotice()
+    : null;
 
   return (
     <div>
@@ -303,6 +311,12 @@ export function AdminCategories() {
               <p className="text-xs text-muted-foreground">
                 Slug: <span className="font-mono">{slugPreview}</span>
               </p>
+              {reservedNotice ? (
+                <p className="flex items-start gap-1.5 rounded-lg bg-muted px-2.5 py-2 text-xs text-muted-foreground">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span>{reservedNotice}</span>
+                </p>
+              ) : null}
             </div>
 
             <div className="grid items-start gap-4 sm:grid-cols-2">

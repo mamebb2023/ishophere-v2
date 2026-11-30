@@ -1,11 +1,5 @@
-import { Link } from 'react-router-dom'
-import {
-  Bell,
-  LayoutDashboard,
-  ShoppingCart,
-  User,
-  UserRound,
-} from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Bell, LayoutDashboard, ShoppingCart, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -19,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useCart } from '@/hooks/useCart'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useSettings } from '@/hooks/useSettings'
+import { isNavItemActive, navItems } from '@/lib/nav'
 import { getUserDisplayName, getUserIdentifier } from '@/lib/user'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -29,6 +24,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
   const { count } = useCart()
   const { unreadCount } = useNotifications()
   const { settings } = useSettings()
+  const { pathname } = useLocation()
   const displayName = getUserDisplayName(user, profile)
   const identifier = getUserIdentifier(user, profile)
 
@@ -100,7 +96,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                   </span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel className="normal-case tracking-normal">
                   <span className="block truncate text-sm font-semibold text-foreground">
                     {displayName}
@@ -113,36 +109,61 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/account">
-                    <UserRound />
-                    Account
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/cart">
-                    <ShoppingCart />
-                    Cart
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/notifications">
-                    <Bell />
-                    Notifications
-                    {unreadCount > 0 ? (
-                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-                        {formatCount(unreadCount)}
-                      </span>
-                    ) : null}
-                  </Link>
-                </DropdownMenuItem>
+                {navItems.map((item) => {
+                  const active = isNavItemActive(item, pathname)
+                  const badge =
+                    item.badge === 'cart'
+                      ? count
+                      : item.badge === 'notifications'
+                        ? unreadCount
+                        : 0
+
+                  return (
+                    <DropdownMenuItem
+                      key={item.to}
+                      asChild
+                      className={cn(
+                        'cursor-pointer rounded-lg font-medium',
+                        active &&
+                          'bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground',
+                      )}
+                    >
+                      <Link
+                        to={item.to}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        <item.icon />
+                        <span>{item.label}</span>
+                        {badge > 0 ? (
+                          <span
+                            className={cn(
+                              'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold',
+                              active
+                                ? 'bg-primary-foreground text-primary'
+                                : item.badge === 'notifications'
+                                  ? 'bg-destructive text-destructive-foreground'
+                                  : 'bg-primary text-primary-foreground',
+                            )}
+                          >
+                            {formatCount(badge)}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </DropdownMenuItem>
+                  )
+                })}
                 {isAdmin ? (
-                  <DropdownMenuItem asChild>
-                    <Link to="/admin">
-                      <LayoutDashboard />
-                      Admin dashboard
-                    </Link>
-                  </DropdownMenuItem>
+                  <div className="mt-1 border-t border-border pt-1">
+                    <DropdownMenuItem
+                      asChild
+                      className="cursor-pointer justify-center rounded-lg bg-primary font-semibold text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground"
+                    >
+                      <Link to="/admin">
+                        <LayoutDashboard />
+                        Admin dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                  </div>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
