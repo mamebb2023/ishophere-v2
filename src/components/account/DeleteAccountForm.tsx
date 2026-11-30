@@ -1,14 +1,14 @@
-import { Spinner } from '@/components/ui/spinner'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
+import { Spinner } from "@/components/ui/spinner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 interface DeleteAccountFormProps {
-  value: string
-  onChange: (value: string) => void
-  deleting: boolean
-  onSubmit: (event: React.FormEvent) => void
-  submitLabel?: string
+  value: string;
+  onChange: (value: string) => void;
+  deleting: boolean;
+  onSubmit: (event: React.FormEvent) => void;
+  submitLabel?: string;
 }
 
 export function DeleteAccountForm({
@@ -16,7 +16,7 @@ export function DeleteAccountForm({
   onChange,
   deleting,
   onSubmit,
-  submitLabel = 'Delete',
+  submitLabel = "Delete",
 }: DeleteAccountFormProps) {
   return (
     <form className="mt-4 flex flex-col gap-3" onSubmit={onSubmit}>
@@ -36,5 +36,5 @@ export function DeleteAccountForm({
         {submitLabel}
       </Button>
     </form>
-  )
+  );
 }

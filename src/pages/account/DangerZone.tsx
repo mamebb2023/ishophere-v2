@@ -41,9 +41,9 @@ export function DangerZone({
       />
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-          Your name, phone, email, address, and profile are removed.
-          Your order history stays in the shop with personal details
-          anonymized. This cannot be undone.
+          Your name, phone, email, address, and profile are removed. Your order
+          history stays in the shop with personal details anonymized. This
+          cannot be undone.
         </p>
         <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
           <DialogTrigger asChild>
@@ -60,9 +60,9 @@ export function DangerZone({
             <DialogHeader>
               <DialogTitle>Delete your account</DialogTitle>
               <DialogDescription>
-                This permanently removes your name, phone, email, and
-                profile. Your order history is kept with personal
-                details removed. This cannot be undone.
+                This permanently removes your name, phone, email, and profile.
+                Your order history is kept with personal details removed. This
+                cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DeleteAccountForm

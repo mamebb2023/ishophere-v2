@@ -1,13 +1,9 @@
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react'
-import { Fingerprint } from 'lucide-react'
-import { toast } from 'sonner'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Spinner } from '@/components/ui/spinner'
-import { Switch } from '@/components/ui/switch'
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Fingerprint } from "lucide-react";
+import { toast } from "sonner";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import {
   checkBiometricAvailability,
   isAppLockEnabled,
@@ -15,8 +11,8 @@ import {
   subscribeToAppLock,
   unlockWithBiometrics,
   type BiometricAvailability,
-} from '@/lib/biometric'
-import { isNativeApp } from '@/lib/platform'
+} from "@/lib/biometric";
+import { isNativeApp } from "@/lib/platform";
 
 /**
  * Android-only setting that requires biometrics or the device lock when the
@@ -27,60 +23,60 @@ export function AppLockSettings() {
     subscribeToAppLock,
     isAppLockEnabled,
     () => false,
-  )
+  );
   const [availability, setAvailability] =
-    useState<BiometricAvailability | null>(null)
-  const [checking, setChecking] = useState(true)
-  const [busy, setBusy] = useState(false)
+    useState<BiometricAvailability | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!isNativeApp()) {
-      setChecking(false)
-      return
+      setChecking(false);
+      return;
     }
 
-    let cancelled = false
+    let cancelled = false;
     void checkBiometricAvailability().then((result) => {
-      if (cancelled) return
-      setAvailability(result)
-      setChecking(false)
-    })
+      if (cancelled) return;
+      setAvailability(result);
+      setChecking(false);
+    });
 
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
-  if (!isNativeApp()) return null
+  if (!isNativeApp()) return null;
 
   async function handleToggle(next: boolean) {
     if (!next) {
-      setAppLockEnabled(false)
-      toast.success('App lock is off')
-      return
+      setAppLockEnabled(false);
+      toast.success("App lock is off");
+      return;
     }
 
-    setBusy(true)
-    const result = await checkBiometricAvailability()
+    setBusy(true);
+    const result = await checkBiometricAvailability();
     if (!result.available) {
-      setBusy(false)
-      toast.error(result.message)
-      return
+      setBusy(false);
+      toast.error(result.message);
+      return;
     }
 
-    const unlocked = await unlockWithBiometrics()
-    setBusy(false)
-    if (unlocked === 'failed') {
-      toast.error('Could not confirm it’s you. Try again.')
-      return
+    const unlocked = await unlockWithBiometrics();
+    setBusy(false);
+    if (unlocked === "failed") {
+      toast.error("Could not confirm it’s you. Try again.");
+      return;
     }
-    if (unlocked !== 'success') return
+    if (unlocked !== "success") return;
 
-    setAppLockEnabled(true)
-    toast.success('App lock is on')
+    setAppLockEnabled(true);
+    toast.success("App lock is on");
   }
 
-  const unavailable = availability?.available === false
+  const unavailable = availability?.available === false;
 
   return (
     <Card>
@@ -103,12 +99,12 @@ export function AppLockSettings() {
             <p className="text-sm font-medium">Unlock with biometrics</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               {checking
-                ? 'Checking device security…'
+                ? "Checking device security…"
                 : unavailable
                   ? availability.message
                   : availability
                     ? `Uses ${availability.label}.`
-                    : 'Available in the Android app.'}
+                    : "Available in the Android app."}
             </p>
           </div>
           {busy || checking ? (
@@ -119,7 +115,7 @@ export function AppLockSettings() {
             <Switch
               checked={enabled}
               onCheckedChange={(next) => {
-                void handleToggle(next)
+                void handleToggle(next);
               }}
               disabled={unavailable && !enabled}
               aria-label="Unlock Tofik Store with biometrics"
@@ -128,12 +124,11 @@ export function AppLockSettings() {
         </div>
         {enabled ? (
           <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            The app locks after it has been in the background for a few
-            minutes. If biometrics stop working, sign out and use your
-            password.
+            The app locks after it has been in the background for a few minutes.
+            If biometrics stop working, sign out and use your password.
           </p>
         ) : null}
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -45,17 +45,13 @@ export function SecurityTab({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="account-current-password">
-              Current password
-            </Label>
+            <Label htmlFor="account-current-password">Current password</Label>
             <Input
               id="account-current-password"
               type="password"
               autoComplete="current-password"
               value={currentPassword}
-              onChange={(event) =>
-                setCurrentPassword(event.target.value)
-              }
+              onChange={(event) => setCurrentPassword(event.target.value)}
             />
           </div>
           <div className="grid grid-cols-2 items-end gap-3">
@@ -78,9 +74,7 @@ export function SecurityTab({
                 type="password"
                 autoComplete="new-password"
                 value={confirmNewPassword}
-                onChange={(event) =>
-                  setConfirmNewPassword(event.target.value)
-                }
+                onChange={(event) => setConfirmNewPassword(event.target.value)}
               />
             </div>
           </div>
@@ -91,9 +85,7 @@ export function SecurityTab({
               onClick={cancelPasswordEdit}
               disabled={
                 changingPassword ||
-                (!currentPassword &&
-                  !newPassword &&
-                  !confirmNewPassword)
+                (!currentPassword && !newPassword && !confirmNewPassword)
               }
             >
               Cancel

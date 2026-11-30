@@ -276,9 +276,7 @@ export function DetailsTab({
                       autoComplete="current-password"
                       placeholder="Confirm it's you"
                       value={emailPassword}
-                      onChange={(event) =>
-                        setEmailPassword(event.target.value)
-                      }
+                      onChange={(event) => setEmailPassword(event.target.value)}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">

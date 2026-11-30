@@ -9,10 +9,7 @@ interface SignOutTabProps {
   handleSignOut: () => void;
 }
 
-export function SignOutTab({
-  signingOut,
-  handleSignOut,
-}: SignOutTabProps) {
+export function SignOutTab({ signingOut, handleSignOut }: SignOutTabProps) {
   return (
     <Card className="border-destructive/40 bg-destructive/5">
       <PanelHeader
@@ -23,8 +20,8 @@ export function SignOutTab({
       />
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-          You will be signed out and redirected to the shop home page.
-          You can sign in again at any time.
+          You will be signed out and redirected to the shop home page. You can
+          sign in again at any time.
         </p>
         <Button
           variant="destructive"

@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  BellRing,
-  KeyRound,
-  LogOut,
-  UserRound,
-} from "lucide-react";
+import { BellRing, KeyRound, LogOut, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AccountHeader } from "./AccountHeader";
 import { ProfileSidebar } from "./ProfileSidebar";
@@ -370,10 +365,7 @@ export function Account() {
             hidden={activeTab !== "sign-out"}
             className="min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:animate-in motion-safe:fade-in-0"
           >
-            <SignOutTab
-              signingOut={signingOut}
-              handleSignOut={handleSignOut}
-            />
+            <SignOutTab signingOut={signingOut} handleSignOut={handleSignOut} />
           </section>
         </div>
       </div>
