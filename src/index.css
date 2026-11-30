@@ -191,7 +191,7 @@
   }
 
   ::selection {
-    background-color: var(--brand);
+    background-color: var(--brand-accent);
     color: #fffdf8;
   }
 
