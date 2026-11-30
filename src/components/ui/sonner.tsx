@@ -1,4 +1,4 @@
-import { Toaster as Sonner } from 'sonner'
+import { Toaster as Sonner } from "sonner";
 
 export function Toaster() {
   return (
@@ -7,9 +7,9 @@ export function Toaster() {
       richColors
       closeButton
       toastOptions={{
-        className: 'rounded-xl border-border font-sans shadow-lg',
-        style: { fontFamily: 'var(--font-sans)' },
+        className: "rounded-xl border-border font-sans shadow-lg",
+        style: { fontFamily: "var(--font-sans)" },
       }}
     />
-  )
+  );
 }
