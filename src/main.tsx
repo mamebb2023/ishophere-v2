@@ -1,61 +1,61 @@
-import { StrictMode, useEffect } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter, useNavigate } from 'react-router-dom'
-import App from '@/App'
-import { BiometricLock } from '@/components/BiometricLock'
-import { AuthProvider } from '@/contexts/AuthProvider'
-import { CartProvider } from '@/contexts/CartProvider'
-import { NotificationsProvider } from '@/contexts/NotificationsProvider'
-import { SettingsProvider } from '@/contexts/SettingsProvider'
-import { Toaster } from '@/components/ui/sonner'
-import { useAuth } from '@/hooks/useAuth'
-import { registerServiceWorkerOnLoad } from '@/lib/service-worker'
-import { isNativeApp } from '@/lib/platform'
+import { StrictMode, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, useNavigate } from "react-router-dom";
+import App from "@/App";
+import { BiometricLock } from "@/components/BiometricLock";
+import { AuthProvider } from "@/contexts/AuthProvider";
+import { CartProvider } from "@/contexts/CartProvider";
+import { NotificationsProvider } from "@/contexts/NotificationsProvider";
+import { SettingsProvider } from "@/contexts/SettingsProvider";
+import { Toaster } from "@/components/ui/sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { registerServiceWorkerOnLoad } from "@/lib/service-worker";
+import { isNativeApp } from "@/lib/platform";
 import {
   registerDeviceForPush,
   registerPushListeners,
   pushLink,
-} from '@/lib/push-notifications'
-import '@/index.css'
+} from "@/lib/push-notifications";
+import "@/index.css";
 
-registerServiceWorkerOnLoad()
+registerServiceWorkerOnLoad();
 
 function NativePushHandlers() {
-  const navigate = useNavigate()
-  const { user } = useAuth()
-  const userId = user?.id
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!isNativeApp() || !userId) return
+    if (!isNativeApp() || !userId) return;
 
-    let cleanup: (() => void) | undefined
-    let cancelled = false
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
 
     registerPushListeners({
       onAction: (action) => {
-        const route = pushLink(action.notification)
-        navigate(route)
+        const route = pushLink(action.notification);
+        navigate(route);
       },
     }).then((registeredCleanup) => {
       if (cancelled) {
-        registeredCleanup()
-        return
+        registeredCleanup();
+        return;
       }
-      cleanup = registeredCleanup
+      cleanup = registeredCleanup;
       // Save this device's token for the signed-in account (never prompts).
-      void registerDeviceForPush()
-    })
+      void registerDeviceForPush();
+    });
 
     return () => {
-      cancelled = true
-      cleanup?.()
-    }
-  }, [navigate, userId])
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [navigate, userId]);
 
-  return null
+  return null;
 }
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <NotificationsProvider>
@@ -72,4 +72,4 @@ createRoot(document.getElementById('root')!).render(
       </NotificationsProvider>
     </AuthProvider>
   </StrictMode>,
-)
+);

@@ -1,39 +1,39 @@
-import { useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AdminLayout } from '@/components/layout/AdminLayout'
-import { NativeShell } from '@/components/layout/NativeShell'
-import { RequireAdmin } from '@/components/layout/RequireAdmin'
-import { RequireAuth } from '@/components/layout/RequireAuth'
-import { ShopLayout } from '@/components/layout/ShopLayout'
-import { Account } from '@/pages/account/Account'
-import { AdminCategories } from '@/pages/admin/AdminCategories'
-import { AdminDashboard } from '@/pages/admin/AdminDashboard'
-import { AdminItemForm } from '@/pages/admin/AdminItemForm'
-import { AdminItems } from '@/pages/admin/AdminItems'
-import { AdminOrders } from '@/pages/admin/AdminOrders'
-import { AdminSettings } from '@/pages/admin/AdminSettings'
-import { AdminUsers } from '@/pages/admin/AdminUsers'
-import { AuthPage } from '@/pages/auth/AuthPage'
-import { Download } from '@/pages/Download'
-import { DeleteAccountPage } from '@/pages/delete-account/DeleteAccountPage'
-import { NotFound } from '@/pages/NotFound'
-import { NotificationsPage } from '@/pages/notifications/Notifications'
-import { Privacy } from '@/pages/privacy/Privacy'
-import { Cart } from '@/pages/shop/Cart'
-import { Checkout } from '@/pages/shop/Checkout'
-import { Home } from '@/pages/shop/Home'
-import { Items } from '@/pages/shop/Items'
-import { ItemDetail } from '@/pages/shop/ItemDetail'
-import { OrderConfirmation } from '@/pages/shop/OrderConfirmation'
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AdminLayout } from "@/components/layout/AdminLayout";
+import { NativeShell } from "@/components/layout/NativeShell";
+import { RequireAdmin } from "@/components/layout/RequireAdmin";
+import { RequireAuth } from "@/components/layout/RequireAuth";
+import { ShopLayout } from "@/components/layout/ShopLayout";
+import { Account } from "@/pages/account/Account";
+import { AdminCategories } from "@/pages/admin/AdminCategories";
+import { AdminDashboard } from "@/pages/admin/AdminDashboard";
+import { AdminItemForm } from "@/pages/admin/AdminItemForm";
+import { AdminItems } from "@/pages/admin/AdminItems";
+import { AdminOrders } from "@/pages/admin/AdminOrders";
+import { AdminSettings } from "@/pages/admin/AdminSettings";
+import { AdminUsers } from "@/pages/admin/AdminUsers";
+import { AuthPage } from "@/pages/auth/AuthPage";
+import { Download } from "@/pages/Download";
+import { DeleteAccountPage } from "@/pages/delete-account/DeleteAccountPage";
+import { NotFound } from "@/pages/NotFound";
+import { NotificationsPage } from "@/pages/notifications/Notifications";
+import { Privacy } from "@/pages/privacy/Privacy";
+import { Cart } from "@/pages/shop/Cart";
+import { Checkout } from "@/pages/shop/Checkout";
+import { Home } from "@/pages/shop/Home";
+import { Items } from "@/pages/shop/Items";
+import { ItemDetail } from "@/pages/shop/ItemDetail";
+import { OrderConfirmation } from "@/pages/shop/OrderConfirmation";
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
-  return null
+  return null;
 }
 
 export default function App() {
@@ -117,5 +117,5 @@ export default function App() {
         </Route>
       </Routes>
     </>
-  )
+  );
 }
