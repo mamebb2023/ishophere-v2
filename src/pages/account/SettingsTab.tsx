@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AppLockSettings } from "@/components/account/AppLockSettings";
 import { NotificationsCard } from "./NotificationsCard";
 import { PasswordCard } from "./PasswordCard";
@@ -26,6 +27,7 @@ interface SettingsTabProps {
 }
 
 const UNLOCK_CLICKS = 5;
+const EXIT_MS = 300;
 
 export function SettingsTab({
   currentPassword,
@@ -48,10 +50,27 @@ export function SettingsTab({
   deleteUnlocked,
   setDeleteUnlocked,
 }: SettingsTabProps) {
+  const [exiting, setExiting] = useState(false);
   const remaining = Math.max(0, UNLOCK_CLICKS - deleteUnlockCount);
+  const showOverlay = !deleteUnlocked || exiting;
+
+  // Start the fade-out once the overlay is unlocked.
+  useEffect(() => {
+    if (deleteUnlocked && !exiting) {
+      setExiting(true);
+    }
+  }, [deleteUnlocked, exiting]);
+
+  // After the exit animation finishes, stop rendering the overlay. The parent
+  // keeps `deleteUnlocked` true so it does not come back during this session.
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = setTimeout(() => setExiting(false), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [exiting]);
 
   function handleUnlockClick() {
-    if (deleteUnlocked) return;
+    if (deleteUnlocked || exiting) return;
     const next = deleteUnlockCount + 1;
     setDeleteUnlockCount(next);
     if (next >= UNLOCK_CLICKS) {
@@ -76,9 +95,25 @@ export function SettingsTab({
       <AppLockSettings />
 
       <div className="relative">
-        {!deleteUnlocked && (
+        {/* Blur the underlying content while the unlock layer is present. */}
+        {!deleteUnlocked && !exiting && (
           <div
-            className="absolute inset-0 bg-red-500/10 rounded-2xl flex flex-col items-center justify-center"
+            className="absolute inset-0 blur-md transition-all duration-300"
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Click-to-unlock layer over the delete container. */}
+        {showOverlay && (
+          <div
+            className={`
+              absolute inset-0 bg-red-500/10 rounded-2xl
+              flex flex-col items-center justify-center
+              cursor-pointer select-none
+              transition-opacity duration-300 ease-out
+              ${exiting ? "opacity-0" : "opacity-100"}
+              ${!exiting ? "pointer-events-auto" : "pointer-events-none"}
+            `}
             onClick={handleUnlockClick}
             role="button"
             tabIndex={0}
@@ -90,12 +125,21 @@ export function SettingsTab({
               }
             }}
           >
-            <span className="text-sm font-medium text-red-600">
+            <span
+              className="text-sm font-semibold"
+              style={{
+                color: "#dc2626",
+                letterSpacing: "0.025em",
+                textTransform: "uppercase",
+                fontSize: "0.875rem",
+              }}
+            >
               Click {remaining} more time{remaining === 1 ? "" : "s"} to unlock
               account deletion
             </span>
           </div>
         )}
+
         <DangerZone
           deleteOpen={deleteOpen}
           setDeleteOpen={setDeleteOpen}
