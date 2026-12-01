@@ -4,7 +4,7 @@ import { isNativeApp, PRODUCTION_SITE_URL } from "@/lib/platform";
  * Version of the current web bundle. Bump this alongside `package.json` and
  * `android/app/build.gradle` when shipping a new release.
  */
-export const WEB_APP_VERSION = "1.3.1";
+export const WEB_APP_VERSION = "1.3.2";
 
 /**
  * Manifest deployed with the site, describing the newest installable APK.
