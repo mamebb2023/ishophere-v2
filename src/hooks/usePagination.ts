@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollToTop } from "@/lib/scroll";
 
 interface UsePaginationOptions {
   initialPageSize?: number;
@@ -19,6 +20,15 @@ export function usePagination<T>(
 
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const currentPage = Math.min(page, totalPages);
+
+  // Pagination is local state, so the route-level scroll reset never runs for
+  // it. Start each new page at the top of the list instead of the footer.
+  const previousPageRef = useRef(currentPage);
+  useEffect(() => {
+    if (previousPageRef.current === currentPage) return;
+    previousPageRef.current = currentPage;
+    scrollToTop();
+  }, [currentPage]);
 
   useEffect(() => {
     setPage(1);

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { NativeShell } from "@/components/layout/NativeShell";
@@ -25,13 +25,25 @@ import { Home } from "@/pages/shop/Home";
 import { Items } from "@/pages/shop/Items";
 import { ItemDetail } from "@/pages/shop/ItemDetail";
 import { OrderConfirmation } from "@/pages/shop/OrderConfirmation";
+import { scrollToTop } from "@/lib/scroll";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { key } = useLocation();
 
+  // Browsers and Android WebViews restore the previous offset on history
+  // navigation (including the in-app back button) unless this is disabled.
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollToTop();
+    // Some WebViews restore the offset after the first layout pass.
+    const frame = window.requestAnimationFrame(scrollToTop);
+    return () => window.cancelAnimationFrame(frame);
+  }, [key]);
 
   return null;
 }
