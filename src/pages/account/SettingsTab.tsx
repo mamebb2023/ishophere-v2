@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppLockSettings } from "@/components/account/AppLockSettings";
 import { NotificationsCard } from "./NotificationsCard";
@@ -98,7 +99,7 @@ export function SettingsTab({
         {/* Blur the underlying content while the unlock layer is present. */}
         {!deleteUnlocked && !exiting && (
           <div
-            className="absolute inset-0 blur-md transition-all duration-300"
+            className="absolute inset-0 backdrop-blur-md bg-white/40 transition-all duration-300 z-10"
             aria-hidden="true"
           />
         )}
@@ -113,6 +114,7 @@ export function SettingsTab({
               transition-opacity duration-300 ease-out
               ${exiting ? "opacity-0" : "opacity-100"}
               ${!exiting ? "pointer-events-auto" : "pointer-events-none"}
+              z-20
             `}
             onClick={handleUnlockClick}
             role="button"
@@ -125,6 +127,7 @@ export function SettingsTab({
               }
             }}
           >
+            <Lock className="h-8 w-8 text-red-600 mb-2" />
             <span
               className="text-sm font-semibold"
               style={{
