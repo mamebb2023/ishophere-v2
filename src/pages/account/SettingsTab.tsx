@@ -108,7 +108,7 @@ export function SettingsTab({
         {showOverlay && (
           <div
             className={`
-              absolute inset-0 bg-red-500/10 rounded-2xl
+              group absolute inset-0 bg-red-500/10 rounded-2xl
               flex flex-col items-center justify-center
               cursor-pointer select-none
               transition-opacity duration-300 ease-out
@@ -127,7 +127,7 @@ export function SettingsTab({
               }
             }}
           >
-            <Lock className="h-8 w-8 text-red-600 mb-2" />
+            <Lock className="h-8 w-8 text-red-600 mb-2 group-active:scale-95 transition-transform duration-100" />
             <span
               className="text-sm font-semibold"
               style={{
