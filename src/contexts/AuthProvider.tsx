@@ -334,7 +334,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Never block sign-out on a push cleanup failure.
     }
 
-    const { error } = await supabase.auth.signOut();
+    // Scope "local" ends only this device's session. The default ("global")
+    // revokes every refresh token for the account, so signing out on the web
+    // (or switching accounts in admin) silently logs the phone out later.
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
     setSession(null);
     setAdminState({ userId: null, isAdmin: false });
