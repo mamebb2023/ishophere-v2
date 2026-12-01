@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Camera as CameraIcon, ImagePlus, Package, X } from "lucide-react";
+import { ImagePlus, Package, RefreshCw, Trash2 } from "lucide-react";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -8,12 +8,22 @@ import { isNativeApp } from "@/lib/platform";
 import { validateImage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
+type ImageUploadControls = {
+  displayUrl: string | null;
+  busy: boolean;
+  inputRef: React.RefObject<HTMLInputElement>;
+  onReplace: () => void;
+  onClear: () => void;
+};
+
 export function ImageUpload({
   currentUrl,
   onFileSelected,
+  renderControls,
 }: {
   currentUrl: string | null;
   onFileSelected: (file: File | null) => void;
+  renderControls?: (controls: ImageUploadControls) => React.ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -89,6 +99,14 @@ export function ImageUpload({
     }
   }
 
+  function onReplace() {
+    if (native) {
+      void pickPhoto(CameraSource.Photos);
+    } else {
+      inputRef.current?.click();
+    }
+  }
+
   function clearSelection() {
     setPreview((previous) => {
       if (previous) URL.revokeObjectURL(previous);
@@ -100,6 +118,14 @@ export function ImageUpload({
   }
 
   const displayUrl = preview ?? currentUrl;
+
+  const controls: ImageUploadControls = {
+    displayUrl,
+    busy,
+    inputRef,
+    onReplace,
+    onClear: clearSelection,
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -129,71 +155,48 @@ export function ImageUpload({
         ) : null}
       </div>
 
-      {native ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
-              void pickPhoto(CameraSource.Camera);
-            }}
-          >
-            {busy ? <Spinner /> : <CameraIcon />}
-            Take photo
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
-              void pickPhoto(CameraSource.Photos);
-            }}
-          >
-            <ImagePlus />
-            {displayUrl ? "Replace from library" : "Choose from library"}
-          </Button>
-          {preview ? (
+      {!renderControls && (
+        <div className="flex items-center justify-center gap-2">
+          {displayUrl ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={onReplace}
+              >
+                {busy ? <Spinner /> : <RefreshCw />}
+                Replace
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={clearSelection}
+                className="text-destructive border-destructive hover:border-destructive/80"
+              >
+                <Trash2 className="text-destructive" />
+                Delete
+              </Button>
+            </>
+          ) : (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={clearSelection}
               disabled={busy}
+              onClick={() => inputRef.current?.click()}
             >
-              <X />
-              Clear selection
+              <ImagePlus />
+              Choose image
             </Button>
-          ) : null}
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => inputRef.current?.click()}
-          >
-            <ImagePlus />
-            {displayUrl ? "Replace image" : "Choose image"}
-          </Button>
-          {preview ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={clearSelection}
-            >
-              <X />
-              Clear selection
-            </Button>
-          ) : null}
+          )}
         </div>
       )}
 
-      {!native ? (
+      {!native && (
         <input
           ref={inputRef}
           type="file"
@@ -201,9 +204,11 @@ export function ImageUpload({
           className="sr-only"
           onChange={handleChange}
         />
-      ) : null}
+      )}
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+      {renderControls ? renderControls(controls) : null}
     </div>
   );
 }

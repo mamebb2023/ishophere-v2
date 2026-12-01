@@ -2,20 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Package, PackageSearch, RefreshCw, Sliders } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { CategoryFilter } from "@/components/shop/CategoryFilter";
 import { ItemCard } from "@/components/shop/ItemCard";
 import { SearchBar } from "@/components/ui/search-bar";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuCheckboxItem,
-} from "@/components/ui/dropdown-menu";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePagination } from "@/hooks/usePagination";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
@@ -30,6 +23,104 @@ import type { Category, Item } from "@/lib/types";
 
 type SortOption = "featured" | "newest" | "price-asc" | "price-desc";
 
+const SEARCH_DEBOUNCE_MS = 300;
+
+const OPTION_CLASS =
+  "h-auto w-full shrink-0 justify-start rounded-full px-3 py-1.5 text-left";
+
+function FilterSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </h3>
+      <div className="flex flex-col gap-1">{children}</div>
+    </div>
+  );
+}
+
+type FilterPanelProps = {
+  categories: Category[];
+  selectedCategoryId: string | null;
+  sort: SortOption;
+  onCategoryChange: (id: string | null) => void;
+  onSortChange: (sort: SortOption) => void;
+  className?: string;
+};
+
+function FilterPanel({
+  categories,
+  selectedCategoryId,
+  sort,
+  onCategoryChange,
+  onSortChange,
+  className,
+}: FilterPanelProps) {
+  const sortButton = (value: SortOption, label: string) => (
+    <Button
+      type="button"
+      size="sm"
+      variant={sort === value ? "default" : "outline"}
+      className={OPTION_CLASS}
+      onClick={() => onSortChange(value)}
+    >
+      {label}
+    </Button>
+  );
+
+  return (
+    <Card className={className}>
+      <CardHeader className="flex-row items-center gap-2 space-y-0">
+        <Sliders className="h-5 w-5 text-primary" />
+        <CardTitle>Filter</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        <FilterSection title="Categories">
+          <Button
+            type="button"
+            size="sm"
+            variant={selectedCategoryId === null ? "default" : "outline"}
+            className={OPTION_CLASS}
+            onClick={() => onCategoryChange(null)}
+          >
+            All items
+          </Button>
+          {categories.map((category) => (
+            <Button
+              key={category.id}
+              type="button"
+              size="sm"
+              variant={
+                selectedCategoryId === category.id ? "default" : "outline"
+              }
+              className={OPTION_CLASS}
+              onClick={() => onCategoryChange(category.id)}
+            >
+              {category.name}
+            </Button>
+          ))}
+        </FilterSection>
+
+        <FilterSection title="Sort">
+          {sortButton("newest", "Newest")}
+          {sortButton("featured", "Featured")}
+        </FilterSection>
+
+        <FilterSection title="Price">
+          {sortButton("price-desc", "High to low")}
+          {sortButton("price-asc", "Low to high")}
+        </FilterSection>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function Items() {
   const { settings } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,9 +128,12 @@ export function Items() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const categoryParam = searchParams.get("category");
   const query = searchParams.get("q") ?? "";
+  // Local input state so typing is instant; the URL (and filtering) updates after a pause.
+  const [searchInput, setSearchInput] = useState(query);
   const sortParam =
     (searchParams.get("sort") as SortOption | null) ?? "featured";
 
@@ -130,6 +224,15 @@ export function Items() {
     );
   }
 
+  useEffect(() => {
+    if (searchInput === query) return;
+    const timer = setTimeout(() => {
+      updateParams({ q: searchInput });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
+
   const filteredItems = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const matched = items.filter((item) => {
@@ -176,159 +279,172 @@ export function Items() {
   }, [categories, selectedCategoryId]);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 py-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Package className="h-5 w-5" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {activeCategoryName ?? "All items"}
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {loading
-              ? "Loading the latest items…"
-              : `${filteredItems.length} item${filteredItems.length === 1 ? "" : "s"} available`}
-          </p>
-        </div>
-
+    <div className="flex flex-col gap-6">
+      {/* Title container */}
+      <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <div className="min-w-0 w-full sm:w-64">
-            <SearchBar
-              value={query}
-              onChange={(next) => updateParams({ q: next })}
-            />
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" aria-label="Filter">
-                <Sliders className="h-4 w-4" />
-                <span className="hidden sm:inline ml-2">Filter</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48">
-              <DropdownMenuLabel className="text-[11px]">
-                Sort
-              </DropdownMenuLabel>
-              <DropdownMenuCheckboxItem
-                checked={sortParam === "featured"}
-                onClick={() => updateParams({ sort: "featured" })}
-              >
-                Featured
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={sortParam === "newest"}
-                onClick={() => updateParams({ sort: "newest" })}
-              >
-                Newest
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={sortParam === "price-asc"}
-                onClick={() => updateParams({ sort: "price-asc" })}
-              >
-                Price: Low to high
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={sortParam === "price-desc"}
-                onClick={() => updateParams({ sort: "price-desc" })}
-              >
-                Price: High to low
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Package className="h-5 w-5" />
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {activeCategoryName ?? "All items"}
+          </h1>
         </div>
+        <p className="text-sm text-muted-foreground">
+          {loading
+            ? "Loading the latest items…"
+            : `${filteredItems.length} item${filteredItems.length === 1 ? "" : "s"} available`}
+        </p>
       </div>
 
-      <CategoryFilter
-        categories={categories}
-        selected={selectedCategoryId}
-        onSelect={(categoryId) => updateParams({ categoryId })}
-      />
-
-      {error ? (
-        <Alert variant="error" title="Could not load items">
-          <p>{error}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => {
-              void load();
-            }}
-          >
-            <RefreshCw />
-            Try again
-          </Button>
-        </Alert>
-      ) : null}
-
-      {loading ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="overflow-hidden rounded-xl border sm:rounded-2xl"
-            >
-              <Skeleton className="aspect-square w-full rounded-none" />
-              <div className="space-y-2 p-3 sm:p-4">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-5 w-24" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      {!loading && !error && filteredItems.length === 0 ? (
-        <EmptyState
-          icon={PackageSearch}
-          title={items.length === 0 ? "No items yet" : "No matching items"}
-          description={
-            items.length === 0
-              ? "The shop owner has not added any items yet. Check back soon."
-              : "Try a different search, sort, or category."
-          }
-          action={
-            items.length === 0 ? null : (
-              <Button
-                variant="outline"
-                onClick={() => setSearchParams({}, { replace: true })}
-              >
-                Clear filters
-              </Button>
-            )
-          }
-        />
-      ) : null}
-
-      {!loading && filteredItems.length > 0 ? (
-        <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {pageItems.map((item, index) => (
-              <div
-                key={item.id}
-                className="flex animate-fade-up flex-col *:flex-1"
-                style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
-              >
-                <ItemCard item={item} />
-              </div>
-            ))}
-          </div>
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            isLoading={loading}
-            showItemsPerPageSelector
-            itemsPerPage={pageSize}
-            onItemsPerPageChange={setPageSize}
-            itemsPerPageOptions={[12, 24, 36, 48]}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        {/* Desktop: filter sits left of the items, in its own container */}
+        <aside className="hidden w-64 shrink-0 lg:block">
+          <FilterPanel
+            categories={categories}
+            selectedCategoryId={selectedCategoryId}
+            sort={sortParam}
+            onCategoryChange={(id) => updateParams({ categoryId: id })}
+            onSortChange={(sort) => updateParams({ sort })}
           />
-        </>
-      ) : null}
+        </aside>
+
+        {/* Right column: search + results */}
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          {/* Search row. `relative` anchors the mobile dropdown to this row only */}
+          <div className="relative">
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <SearchBar value={searchInput} onChange={setSearchInput} />
+              </div>
+              <Button
+                type="button"
+                variant={filterOpen ? "default" : "outline"}
+                size="icon"
+                className="shrink-0 lg:hidden"
+                aria-label="Toggle filters"
+                aria-expanded={filterOpen}
+                onClick={() => setFilterOpen((prev) => !prev)}
+              >
+                <Sliders className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Mobile: absolute panel directly below the search row */}
+            {filterOpen ? (
+              <div className="absolute left-0 right-0 top-full z-30 mt-2 lg:hidden">
+                <FilterPanel
+                  className="shadow-lg"
+                  categories={categories}
+                  selectedCategoryId={selectedCategoryId}
+                  sort={sortParam}
+                  onCategoryChange={(id) => {
+                    updateParams({ categoryId: id });
+                    setFilterOpen(false);
+                  }}
+                  onSortChange={(sort) => {
+                    updateParams({ sort });
+                    setFilterOpen(false);
+                  }}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          {/* Results */}
+          <div className="flex flex-col gap-4">
+            {error ? (
+              <Alert variant="error" title="Could not load items">
+                <p>{error}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => {
+                    void load();
+                  }}
+                >
+                  <RefreshCw />
+                  Try again
+                </Button>
+              </Alert>
+            ) : null}
+
+            {loading ? (
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="overflow-hidden rounded-xl border sm:rounded-2xl"
+                  >
+                    <Skeleton className="aspect-square w-full rounded-none" />
+                    <div className="space-y-2 p-3 sm:p-4">
+                      <Skeleton className="h-3 w-16" />
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-5 w-24" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {!loading && !error && filteredItems.length === 0 ? (
+              <EmptyState
+                icon={PackageSearch}
+                title={
+                  items.length === 0 ? "No items yet" : "No matching items"
+                }
+                description={
+                  items.length === 0
+                    ? "The shop owner has not added any items yet. Check back soon."
+                    : "Try a different search, sort, or category."
+                }
+                action={
+                  items.length === 0 ? null : (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSearchInput("");
+                        setSearchParams({}, { replace: true });
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  )
+                }
+              />
+            ) : null}
+
+            {!loading && filteredItems.length > 0 ? (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                  {pageItems.map((item, index) => (
+                    <div
+                      key={item.id}
+                      className="flex animate-fade-up flex-col *:flex-1"
+                      style={{
+                        animationDelay: `${Math.min(index, 11) * 40}ms`,
+                      }}
+                    >
+                      <ItemCard item={item} />
+                    </div>
+                  ))}
+                </div>
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  isLoading={loading}
+                  showItemsPerPageSelector
+                  itemsPerPage={pageSize}
+                  onItemsPerPageChange={setPageSize}
+                  itemsPerPageOptions={[12, 24, 36, 48]}
+                />
+              </>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

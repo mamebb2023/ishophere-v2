@@ -57,7 +57,7 @@ export function ProfileSidebar({
         </CardContent>
       </Card>
 
-      <div className="relative z-10 pl-3">
+      <div className="relative z-10 px-3">
         <AccountTabs
           tabs={accountTabs}
           active={activeTab}

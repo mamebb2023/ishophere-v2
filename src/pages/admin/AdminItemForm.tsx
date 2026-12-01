@@ -1,4 +1,10 @@
-import { Fragment, createElement, useCallback, useEffect, useState } from "react";
+import {
+  Fragment,
+  createElement,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -385,7 +391,7 @@ export function AdminItemForm() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="start"
-                    className="max-h-72 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
+                    className="max-h-72 w-(--radix-dropdown-menu-trigger-width) overflow-y-auto"
                   >
                     <DropdownMenuCheckboxItem
                       checkAlign="end"
@@ -464,6 +470,9 @@ export function AdminItemForm() {
                     {errors.stock.message}
                   </p>
                 ) : null}
+                <p className="text-xs text-muted-foreground">
+                  Setting stock to 0 hides the item from the shop.
+                </p>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -515,9 +524,6 @@ export function AdminItemForm() {
               <Button asChild variant="outline" type="button">
                 <Link to="/admin/items">Cancel</Link>
               </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                Setting stock to 0 hides the item from the shop.
-              </p>
             </CardContent>
           </Card>
         </div>

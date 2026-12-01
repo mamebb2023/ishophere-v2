@@ -266,13 +266,13 @@ export function Home() {
               {scrollLeft > 0 && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
+                  className="absolute inset-y-0 left-0 w-8 bg-linear-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
                 />
               )}
               {scrollLeft + clientWidth < scrollWidth && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
+                  className="absolute inset-y-0 right-0 w-8 bg-linear-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
                 />
               )}
               <div
@@ -283,50 +283,50 @@ export function Home() {
                 onScroll={handleCategoryScroll}
                 className="mx-auto flex max-w-5xl px-4 cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:px-6 sm:gap-4"
               >
-              {categories.map((category, index) => {
-                const count = categoryCounts[category.id] ?? 0;
-                const color = categoryColor(category.color);
-                const IconComponent = categoryIcon(category.icon);
-                return (
-                  <Link
-                    key={category.id}
-                    to={`/items?category=${encodeURIComponent(category.slug)}`}
-                    className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-sm animate-fade-up transition-[border-color,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-4 lg:w-56"
-                    style={{
-                      backgroundColor: `${color}14`,
-                      borderColor: `${color}33`,
-                      animationDelay: `${index * 60}ms`,
-                    }}
-                  >
-                    <div className="flex items-start justify-between">
-                      <span
-                        className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 motion-reduce:group-hover:transform-none sm:h-14 sm:w-14"
-                        style={{ backgroundColor: color }}
-                      >
-                        <IconComponent
-                          size={24}
-                          color={categoryForeground(category.color)}
-                        />
-                      </span>
-                      <span
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </div>
+                {categories.map((category, index) => {
+                  const count = categoryCounts[category.id] ?? 0;
+                  const color = categoryColor(category.color);
+                  const IconComponent = categoryIcon(category.icon);
+                  return (
+                    <Link
+                      key={category.id}
+                      to={`/items?category=${encodeURIComponent(category.slug)}`}
+                      className="group relative flex aspect-[1] w-[calc(50%-0.375rem)] shrink-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-sm animate-fade-up transition-[border-color,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-48 sm:p-4 lg:w-56"
+                      style={{
+                        backgroundColor: `${color}14`,
+                        borderColor: `${color}33`,
+                        animationDelay: `${index * 60}ms`,
+                      }}
+                    >
+                      <div className="flex items-start justify-between">
+                        <span
+                          className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 motion-reduce:group-hover:transform-none sm:h-14 sm:w-14"
+                          style={{ backgroundColor: color }}
+                        >
+                          <IconComponent
+                            size={24}
+                            color={categoryForeground(category.color)}
+                          />
+                        </span>
+                        <span
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                      </div>
 
-                    <div className="min-w-0">
-                      <span className="block text-balance wrap-break-word text-base font-bold leading-snug tracking-tight sm:text-lg">
-                        {category.name}
-                      </span>
-                      <Badge className="mt-2 border-transparent bg-white px-2 py-0.5 text-[11px] text-foreground shadow-sm">
-                        {count} item{count === 1 ? "" : "s"}
-                      </Badge>
-                    </div>
-                  </Link>
-                );
-              })}
+                      <div className="min-w-0">
+                        <span className="block text-balance wrap-break-word text-base font-bold leading-snug tracking-tight sm:text-lg">
+                          {category.name}
+                        </span>
+                        <Badge className="mt-2 border-transparent bg-white px-2 py-0.5 text-[11px] text-foreground shadow-sm">
+                          {count} item{count === 1 ? "" : "s"}
+                        </Badge>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -350,19 +350,23 @@ export function Home() {
                 </p>
               </div>
             </div>
+            <div className="hidden md:flex">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/items">
+                  Browse all items
+                  <ArrowRight style={{ transform: "rotate(-45deg)" }} />
+                </Link>
+              </Button>
+            </div>
           </div>
 
-          {/* Mobile search bar */}
-          <div className="flex md:hidden w-full">
-            <SearchBar className="w-full" />
-          </div>
-
-          {/* Mobile: Browse all items button below the search bar (the only one) */}
-          <div className="flex md:hidden w-full">
-            <Button asChild variant="outline" size="sm" className="w-full">
+          {/* Mobile search bar with All Items button beside it */}
+          <div className="flex md:hidden gap-2 w-full">
+            <SearchBar className="flex-1" />
+            <Button asChild variant="outline" size="sm">
               <Link to="/items">
-                Browse all items
-                <ArrowRight />
+                All Items
+                <ArrowRight style={{ transform: "rotate(-45deg)" }} />
               </Link>
             </Button>
           </div>
