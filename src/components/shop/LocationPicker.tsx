@@ -62,6 +62,12 @@ function formatCoords(lat: number, lng: number): string {
   return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }
 
+function requestPosition(options: PositionOptions): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+  });
+}
+
 export function getGoogleMapsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
@@ -199,7 +205,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
     flyTo(lat, lng);
   }
 
-  function handleLocateMe() {
+  async function handleLocateMe() {
     if (!("geolocation" in navigator)) {
       setError("Location access is not supported on this device.");
       return;
@@ -209,27 +215,45 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
     setError(null);
     setResults([]);
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        setLocating(false);
-        flyTo(latitude, longitude);
-        void placeAt(latitude, longitude);
-      },
-      (geoError) => {
-        setLocating(false);
-        if (geoError.code === geoError.PERMISSION_DENIED) {
-          setError(
-            "Location permission denied. Tap the map or search instead.",
-          );
-        } else if (geoError.code === geoError.TIMEOUT) {
-          setError("Location request timed out. Try again or tap the map.");
-        } else {
-          setError("Could not detect your location. Tap the map or search.");
-        }
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
+    try {
+      let position: GeolocationPosition;
+      try {
+        position = await requestPosition({
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 60000,
+        });
+      } catch (err) {
+        const geoError = err as GeolocationPositionError;
+        // A denied permission is final. A slow or unavailable GPS fix is not,
+        // so fall back to a network-assisted (coarse) position.
+        if (geoError.code === geoError.PERMISSION_DENIED) throw geoError;
+        position = await requestPosition({
+          enableHighAccuracy: false,
+          timeout: 12000,
+          maximumAge: 300000,
+        });
+      }
+
+      const { latitude, longitude } = position.coords;
+      flyTo(latitude, longitude);
+      void placeAt(latitude, longitude);
+    } catch (err) {
+      const geoError = err as GeolocationPositionError;
+      if (geoError.code === geoError.PERMISSION_DENIED) {
+        setError(
+          "Location permission denied. Allow location access in your device or browser settings, or tap the map instead.",
+        );
+      } else if (geoError.code === geoError.TIMEOUT) {
+        setError(
+          "Location request timed out. Try again near a window, or tap the map instead.",
+        );
+      } else {
+        setError("Could not detect your location. Tap the map or search instead.");
+      }
+    } finally {
+      setLocating(false);
+    }
   }
 
   function handleClearPin() {
