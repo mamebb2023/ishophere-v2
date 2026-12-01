@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSeo } from "@/hooks/useSeo";
+import { CHECKOUT_FEE_LABEL } from "@/lib/checkout-fee";
 import { getErrorMessage, formatDate } from "@/lib/format";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Order } from "@/lib/types";
@@ -111,6 +112,10 @@ export function OrderConfirmation() {
   }
 
   const items = order.order_items ?? [];
+  const itemsSubtotalCents = items.reduce(
+    (sum, line) => sum + line.line_total_cents,
+    0,
+  );
   const shortId = order.id.slice(0, 8).toUpperCase();
 
   return (
@@ -170,6 +175,25 @@ export function OrderConfirmation() {
               </div>
             ))}
           </div>
+
+          {order.fee_cents > 0 ? (
+            <div className="space-y-2 pt-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="font-semibold">
+                  <Price cents={itemsSubtotalCents} />
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
+                  {CHECKOUT_FEE_LABEL}
+                </span>
+                <span className="font-semibold">
+                  <Price cents={order.fee_cents} />
+                </span>
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
             <span>Total</span>

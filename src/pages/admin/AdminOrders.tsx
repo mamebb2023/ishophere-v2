@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { notifyOrdersChanged } from '@/lib/events'
+import { CHECKOUT_FEE_LABEL } from '@/lib/checkout-fee'
 import { formatDate, getErrorMessage } from '@/lib/format'
 import { Price } from '@/components/ui/price'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
@@ -183,6 +184,11 @@ export function AdminOrders() {
       initialPageSize: 10,
       resetKey: `${query}|${filter}`,
     })
+
+  const selectedSubtotalCents = (selected?.order_items ?? []).reduce(
+    (sum, line) => sum + line.line_total_cents,
+    0,
+  )
 
   async function updateStatus(order: Order, status: OrderStatus) {
     setBusyId(order.id)
@@ -394,6 +400,25 @@ export function AdminOrders() {
                   <p className="mt-1 whitespace-pre-line">
                     {selected.customer_address}
                   </p>
+                </div>
+              ) : null}
+
+              {selected.fee_cents > 0 ? (
+                <div className="space-y-2 pt-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="font-semibold">
+                      <Price cents={selectedSubtotalCents} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {CHECKOUT_FEE_LABEL}
+                    </span>
+                    <span className="font-semibold">
+                      <Price cents={selected.fee_cents} />
+                    </span>
+                  </div>
                 </div>
               ) : null}
 

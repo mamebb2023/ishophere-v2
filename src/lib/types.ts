@@ -75,6 +75,8 @@ export interface Order {
   customer_phone: string;
   customer_address: string | null;
   status: OrderStatus;
+  /** Amount charged for the flat checkout fee (0 for orders placed before it). */
+  fee_cents: number;
   total_cents: number;
   created_at: string;
   updated_at: string;

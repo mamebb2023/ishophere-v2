@@ -32,6 +32,7 @@ import { OrderSummary } from "@/components/shop/OrderSummary";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useSeo } from "@/hooks/useSeo";
+import { CHECKOUT_FEE_CENTS, CHECKOUT_FEE_LABEL } from "@/lib/checkout-fee";
 import { notifyOrdersChanged } from "@/lib/events";
 import { getErrorMessage } from "@/lib/format";
 import { successFeedback } from "@/lib/native";
@@ -75,6 +76,7 @@ export function Checkout() {
   const accountPhone = getUserPhone(user, profile);
   const hasSavedContact = Boolean(accountName && accountPhone);
   const showContactFields = !hasSavedContact || editingContact;
+  const totalCents = subtotalCents + CHECKOUT_FEE_CENTS;
 
   const {
     register,
@@ -140,6 +142,7 @@ export function Checkout() {
           location,
           values.customer_address,
         ),
+        p_apply_checkout_fee: true,
       });
 
       if (error) throw error;
@@ -391,10 +394,12 @@ export function Checkout() {
               {submitting ? <Spinner /> : <Lock />}
               {submitting
                 ? "Placing order…"
-                : <><span>Place order · </span><Price cents={subtotalCents} /></>}
+                : <><span>Place order · </span><Price cents={totalCents} /></>}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              No payment is taken online. The shop will contact you to confirm.
+              Includes a <Price cents={CHECKOUT_FEE_CENTS} />{" "}
+              {CHECKOUT_FEE_LABEL.toLowerCase()}. No payment is taken online;
+              the shop will contact you to confirm.
             </p>
           </div>
         </form>
@@ -407,6 +412,17 @@ export function Checkout() {
             priceCents: line.item?.price_cents ?? 0,
           }))}
           subtotalCents={subtotalCents}
+          totalCents={totalCents}
+          extraRows={[
+            {
+              label: "Subtotal",
+              value: <Price cents={subtotalCents} />,
+            },
+            {
+              label: CHECKOUT_FEE_LABEL,
+              value: <Price cents={CHECKOUT_FEE_CENTS} />,
+            },
+          ]}
         />
       </div>
     </div>

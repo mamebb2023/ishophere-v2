@@ -16,6 +16,8 @@ interface OrderSummaryRow {
 interface OrderSummaryProps {
   lines: OrderSummaryLine[];
   subtotalCents: number;
+  /** Amount shown in the total row; defaults to the subtotal. */
+  totalCents?: number;
   extraRows?: OrderSummaryRow[];
   cta?: React.ReactNode;
   className?: string;
@@ -24,6 +26,7 @@ interface OrderSummaryProps {
 export function OrderSummary({
   lines,
   subtotalCents,
+  totalCents,
   extraRows,
   cta,
   className,
@@ -66,7 +69,7 @@ export function OrderSummary({
         ) : null}
         <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
           <span>Total</span>
-          <Price cents={subtotalCents} />
+          <Price cents={totalCents ?? subtotalCents} />
         </div>
         {cta}
       </CardContent>
