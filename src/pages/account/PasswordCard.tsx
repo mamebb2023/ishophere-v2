@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { PanelHeader } from "./PanelHeader";
 
-interface SecurityTabProps {
+interface PasswordCardProps {
   currentPassword: string;
   setCurrentPassword: (value: string) => void;
   newPassword: string;
@@ -18,7 +18,7 @@ interface SecurityTabProps {
   cancelPasswordEdit: () => void;
 }
 
-export function SecurityTab({
+export function PasswordCard({
   currentPassword,
   setCurrentPassword,
   newPassword,
@@ -28,7 +28,7 @@ export function SecurityTab({
   changingPassword,
   handleSavePassword,
   cancelPasswordEdit,
-}: SecurityTabProps) {
+}: PasswordCardProps) {
   return (
     <Card>
       <PanelHeader

@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BellRing, KeyRound, LogOut, UserRound } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AccountHeader } from "./AccountHeader";
 import { ProfileSidebar } from "./ProfileSidebar";
 import { DetailsTab } from "./DetailsTab";
-import { SecurityTab } from "./SecurityTab";
-import { DangerZone } from "./DangerZone";
+import { SettingsTab } from "./SettingsTab";
 import { SignOutTab } from "./SignOutTab";
-import { NotificationsTab } from "./NotificationsTab";
 import { useAuth } from "@/hooks/useAuth";
 import { useSeo } from "@/hooks/useSeo";
 import { getErrorMessage } from "@/lib/format";
@@ -21,9 +19,8 @@ import {
   getUserPhone,
 } from "@/lib/user";
 import type { AccountTab } from "@/components/account/AccountTabs";
-import { AppLockSettings } from "@/components/account/AppLockSettings";
 
-type AccountTabId = "details" | "security" | "notifications" | "sign-out";
+type AccountTabId = "details" | "settings" | "sign-out";
 
 const ACCOUNT_TABS: readonly AccountTab<AccountTabId>[] = [
   {
@@ -33,16 +30,10 @@ const ACCOUNT_TABS: readonly AccountTab<AccountTabId>[] = [
     icon: UserRound,
   },
   {
-    id: "security",
-    label: "Security",
-    description: "Password, app lock, and deletion",
-    icon: KeyRound,
-  },
-  {
-    id: "notifications",
-    label: "Notifications",
-    description: "Alerts on this device",
-    icon: BellRing,
+    id: "settings",
+    label: "Settings",
+    description: "Notifications, password, and app lock",
+    icon: Settings,
   },
   {
     id: "sign-out",
@@ -80,10 +71,12 @@ export function Account() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
-  const [deletingAccount, setDeletingAccount] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [deletePassword, setDeletePassword] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteUnlockCount, setDeleteUnlockCount] = useState(0);
+  const [deleteUnlocked, setDeleteUnlocked] = useState(false);
 
   useSeo({
     title: "Your account",
@@ -117,6 +110,25 @@ export function Account() {
       toast.error(getErrorMessage(error));
     } finally {
       setSigningOut(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!deletePassword) {
+      toast.error("Enter your current password");
+      return;
+    }
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(deletePassword);
+      toast.success("Account deleted");
+      navigate("/");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setDeletingAccount(false);
+      setDeletePassword("");
+      setDeleteOpen(false);
     }
   }
 
@@ -214,24 +226,6 @@ export function Account() {
     }
   }
 
-  async function handleDeleteAccount() {
-    if (!deletePassword) {
-      toast.error("Enter your current password");
-      return;
-    }
-    setDeletingAccount(true);
-    try {
-      await deleteAccount(deletePassword);
-      toast.success("Account deleted");
-      navigate("/");
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setDeletingAccount(false);
-      setDeletePassword("");
-    }
-  }
-
   function cancelNameEdit() {
     setEditingName(false);
     setName(accountName);
@@ -260,7 +254,7 @@ export function Account() {
         <div className="min-w-0">
           <AccountHeader />
           <p className="text-sm text-muted-foreground">
-            Manage your details, security, and notifications.
+            Manage your details, app settings, and sign-in.
           </p>
         </div>
       </div>
@@ -318,13 +312,13 @@ export function Account() {
 
           <section
             role="tabpanel"
-            id="account-panel-security"
-            aria-labelledby="account-tab-security"
+            id="account-panel-settings"
+            aria-labelledby="account-tab-settings"
             tabIndex={0}
-            hidden={activeTab !== "security"}
+            hidden={activeTab !== "settings"}
             className="min-w-0 space-y-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:animate-in motion-safe:fade-in-0"
           >
-            <SecurityTab
+            <SettingsTab
               currentPassword={currentPassword}
               setCurrentPassword={setCurrentPassword}
               newPassword={newPassword}
@@ -334,27 +328,17 @@ export function Account() {
               changingPassword={changingPassword}
               handleSavePassword={handleSavePassword}
               cancelPasswordEdit={cancelPasswordEdit}
-            />
-            <AppLockSettings />
-            <DangerZone
               deleteOpen={deleteOpen}
               setDeleteOpen={setDeleteOpen}
               deletePassword={deletePassword}
               setDeletePassword={setDeletePassword}
               deletingAccount={deletingAccount}
               handleDeleteAccount={handleDeleteAccount}
+              deleteUnlockCount={deleteUnlockCount}
+              setDeleteUnlockCount={setDeleteUnlockCount}
+              deleteUnlocked={deleteUnlocked}
+              setDeleteUnlocked={setDeleteUnlocked}
             />
-          </section>
-
-          <section
-            role="tabpanel"
-            id="account-panel-notifications"
-            aria-labelledby="account-tab-notifications"
-            tabIndex={0}
-            hidden={activeTab !== "notifications"}
-            className="min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:animate-in motion-safe:fade-in-0"
-          >
-            <NotificationsTab />
           </section>
 
           <section
