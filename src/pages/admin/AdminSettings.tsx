@@ -212,52 +212,62 @@ export function AdminSettings() {
               <Palette className="h-5 w-5 text-primary" />
               <CardTitle>Brand colors</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {[
-                {
-                  id: 'primary',
-                  label: 'Primary',
-                  value: primary,
-                  set: setPrimary,
-                  hint: 'Buttons, links, and price text.',
-                },
-                {
-                  id: 'secondary',
-                  label: 'Secondary',
-                  value: secondary,
-                  set: setSecondary,
-                  hint: 'Gradient partner and highlights.',
-                },
-                {
-                  id: 'accent',
-                  label: 'Accent',
-                  value: accent,
-                  set: setAccent,
-                  hint: 'Small accents and badges.',
-                },
-              ].map((color) => (
-                <div key={color.id} className="flex flex-col gap-1.5">
-                  <Label htmlFor={`color-${color.id}`}>{color.label}</Label>
-                  <div className="flex items-center gap-2">
+            <CardContent className="flex flex-col gap-5">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                {[
+                  {
+                    id: 'primary',
+                    label: 'Primary',
+                    value: primary,
+                    set: setPrimary,
+                    hint: 'Buttons, links, and price text.',
+                  },
+                  {
+                    id: 'secondary',
+                    label: 'Secondary',
+                    value: secondary,
+                    set: setSecondary,
+                    hint: 'Gradient partner and highlights.',
+                  },
+                  {
+                    id: 'accent',
+                    label: 'Accent',
+                    value: accent,
+                    set: setAccent,
+                    hint: 'Small accents and badges.',
+                  },
+                ].map((color) => (
+                  <div
+                    key={color.id}
+                    className="flex min-w-0 flex-col items-center gap-2 text-center"
+                  >
+                    <Label
+                      htmlFor={`color-${color.id}`}
+                      className="w-full text-center"
+                    >
+                      {color.label}
+                    </Label>
                     <input
                       id={`color-${color.id}`}
                       type="color"
                       value={color.value}
                       onChange={(event) => color.set(event.target.value)}
-                      className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-background p-1"
+                      className="h-16 w-full cursor-pointer rounded-xl border border-input bg-background p-1 sm:h-20"
                       aria-label={`${color.label} color picker`}
                     />
                     <Input
                       value={color.value}
                       onChange={(event) => color.set(event.target.value)}
                       maxLength={7}
-                      className="font-mono"
+                      className="text-center font-mono"
                       aria-label={`${color.label} hex value`}
                     />
+                    <p className="text-xs leading-snug text-muted-foreground">
+                      {color.hint}
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground">{color.hint}</p>
-                </div>
-              ))}
+                ))}
+              </div>
 
               <Button type="submit" size="lg" disabled={saving}>
                 {saving ? <Spinner /> : <Save />}

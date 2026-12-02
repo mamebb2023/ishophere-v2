@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AccountHeader } from "./AccountHeader";
 import { ProfileSidebar } from "./ProfileSidebar";
 import { DetailsTab } from "./DetailsTab";
+import { OrderHistoryCard } from "./OrderHistoryCard";
 import { SettingsTab } from "./SettingsTab";
 import { SignOutTab } from "./SignOutTab";
 import { useAuth } from "@/hooks/useAuth";
@@ -277,7 +278,7 @@ export function Account() {
             aria-labelledby="account-tab-details"
             tabIndex={0}
             hidden={activeTab !== "details"}
-            className="min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:animate-in motion-safe:fade-in-0"
+            className="min-w-0 space-y-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:animate-in motion-safe:fade-in-0"
           >
             <DetailsTab
               profileLoading={profileLoading}
@@ -308,6 +309,7 @@ export function Account() {
               cancelPhoneEdit={cancelPhoneEdit}
               cancelEmailEdit={cancelEmailEdit}
             />
+            <OrderHistoryCard userId={user?.id} />
           </section>
 
           <section

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type ImageUploadControls = {
   displayUrl: string | null;
   busy: boolean;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
   onReplace: () => void;
   onClear: () => void;
 };

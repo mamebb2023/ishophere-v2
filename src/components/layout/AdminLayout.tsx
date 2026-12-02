@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { useRef } from "react";
+import { useRef, type MouseEvent } from "react";
 import {
   FolderTree,
   LayoutDashboard,
@@ -34,6 +34,16 @@ export function AdminLayout() {
   const adminScrollRef = useRef<HTMLDivElement>(null);
   const drag = useDragScroll(adminScrollRef);
 
+  // On mobile the tab row scrolls horizontally. Center the tab the user taps
+  // so the selected destination is always fully visible.
+  function scrollTabIntoView(event: MouseEvent<HTMLAnchorElement>) {
+    const nav = adminScrollRef.current;
+    if (!nav) return;
+    const tab = event.currentTarget;
+    const left = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }
+
   useSeo({
     title: "Admin",
     description: "Tofik Store shop management.",
@@ -56,6 +66,7 @@ export function AdminLayout() {
             key={item.to}
             to={item.to}
             end={item.end}
+            onClick={scrollTabIntoView}
             className={({ isActive }) =>
               cn(
                 "relative flex shrink-0 items-center gap-2 rounded-t-xl border border-b-0 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

@@ -188,12 +188,12 @@ function UserRow({
     ) : (
       <Button
         variant="outline"
-        size="sm"
-        className="w-full"
+        size="icon"
+        className="shrink-0"
+        aria-label={`View ${displayName(user)}`}
         onClick={() => void onView(user)}
       >
         <Eye />
-        View
       </Button>
     );
 
@@ -229,12 +229,12 @@ function UserRow({
   return (
     <Card key={user.id}>
       <CardContent className="flex flex-col gap-3 p-4">
-        <div className="flex items-start gap-3">
-          <UserAvatar user={user} />
-          <div className="min-w-0 flex-1">
-            {nameBlock}
-            {viewButton}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <UserAvatar user={user} />
+            <div className="min-w-0">{nameBlock}</div>
           </div>
+          {viewButton}
         </div>
         <div className="space-y-1 text-sm">
           <p className="flex items-center gap-2 text-muted-foreground">

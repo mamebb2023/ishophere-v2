@@ -12,7 +12,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePagination } from "@/hooks/usePagination";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
+import {
+  categoryColor,
+  categoryForeground,
+  categoryIcon,
+} from "@/lib/category-icons";
 import { getErrorMessage } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   ITEM_SELECT,
   normalizeItem,
@@ -31,16 +37,18 @@ const OPTION_CLASS =
 function FilterSection({
   title,
   children,
+  className = "flex flex-col gap-1",
 }: {
   title: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </h3>
-      <div className="flex flex-col gap-1">{children}</div>
+      <div className={className}>{children}</div>
     </div>
   );
 }
@@ -81,30 +89,58 @@ function FilterPanel({
         <CardTitle>Filter</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <FilterSection title="Categories">
-          <Button
+        <FilterSection title="Categories" className="flex flex-wrap gap-2">
+          <button
             type="button"
-            size="sm"
-            variant={selectedCategoryId === null ? "default" : "outline"}
-            className={OPTION_CLASS}
             onClick={() => onCategoryChange(null)}
+            aria-pressed={selectedCategoryId === null}
+            className={cn(
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              selectedCategoryId === null
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+            )}
           >
+            <Package className="h-3.5 w-3.5 shrink-0" />
             All items
-          </Button>
-          {categories.map((category) => (
-            <Button
-              key={category.id}
-              type="button"
-              size="sm"
-              variant={
-                selectedCategoryId === category.id ? "default" : "outline"
-              }
-              className={OPTION_CLASS}
-              onClick={() => onCategoryChange(category.id)}
-            >
-              {category.name}
-            </Button>
-          ))}
+          </button>
+          {categories.map((category) => {
+            const color = categoryColor(category.color);
+            const IconComponent = categoryIcon(category.icon);
+            const selected = selectedCategoryId === category.id;
+            const foreground = categoryForeground(category.color);
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onCategoryChange(category.id)}
+                aria-pressed={selected}
+                className={cn(
+                  "inline-flex h-8 max-w-full shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  selected ? "shadow-sm" : "hover:brightness-95",
+                )}
+                style={
+                  selected
+                    ? {
+                        backgroundColor: color,
+                        borderColor: color,
+                        color: foreground,
+                      }
+                    : {
+                        backgroundColor: `${color}14`,
+                        borderColor: `${color}33`,
+                      }
+                }
+              >
+                <IconComponent
+                  size={14}
+                  color={selected ? foreground : color}
+                />
+                <span className="truncate">{category.name}</span>
+              </button>
+            );
+          })}
         </FilterSection>
 
         <FilterSection title="Sort">

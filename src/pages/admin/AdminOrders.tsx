@@ -231,7 +231,12 @@ export function AdminOrders() {
         filter={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" aria-label="Filter orders by status">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Filter orders by status"
+                className="shrink-0"
+              >
                 <Sliders />
                 <span className="ml-2 hidden sm:inline">Filter</span>
               </Button>

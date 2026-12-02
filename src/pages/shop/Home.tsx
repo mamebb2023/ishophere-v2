@@ -415,6 +415,16 @@ export function Home() {
               ))}
             </div>
           )}
+
+          {/* Browse all items at the end of Popular picks (desktop + mobile, centered) */}
+          <div className="mt-8 flex justify-center">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/items">
+                Browse all items
+                <ArrowRight />
+              </Link>
+            </Button>
+          </div>
         </section>
       ) : null}
 
