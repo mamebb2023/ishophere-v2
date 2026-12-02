@@ -22,7 +22,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { apkUrlForVersion, WEB_APP_VERSION } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
 
-const APK_SIZE = "9.1 MB";
+const APK_SIZE = "9.11 MB";
 const APK_URL = apkUrlForVersion(WEB_APP_VERSION);
 
 const installSteps = [
