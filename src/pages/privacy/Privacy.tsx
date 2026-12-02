@@ -22,7 +22,7 @@ export function Privacy() {
               Privacy policy
             </CardTitle>
             <p className="text-sm text-muted-foreground">
-              Effective date: November 2026 · Tofik Store
+              Effective date: December 2026 · Tofik Store
             </p>
           </div>
         </CardHeader>
@@ -46,6 +46,14 @@ export function Privacy() {
               <li>
                 <strong>Orders:</strong> items ordered, totals, delivery
                 address, and order status history tied to your account.
+              </li>
+              <li>
+                <strong>Location (optional):</strong> if you tap "Use my
+                location" at checkout, we use your device's precise location to
+                place the delivery pin. The coordinates and a map link are
+                stored with your order as part of the delivery address. You can
+                skip this and search for an address or tap the map instead. The
+                app does not access location in the background.
               </li>
               <li>
                 <strong>Cart:</strong> items you add to your cart while signed
@@ -83,6 +91,7 @@ export function Privacy() {
             <ul className="list-disc pl-6 space-y-2 text-sm text-muted-foreground">
               <li>To let you sign in with your phone number or email.</li>
               <li>To process and confirm your orders and notify you of status changes, including push alerts if you turn them on.</li>
+              <li>To place the optional delivery pin at checkout and include it in your order's delivery address.</li>
               <li>To keep your cart and account details synced across devices.</li>
               <li>To let administrators add product photos from the camera or photo library.</li>
               <li>To lock the app on your device when you choose to enable app lock.</li>
@@ -97,9 +106,13 @@ export function Privacy() {
               data is stored on Supabase, which acts as our data processor. If
               you turn on push notifications in the Android app, the device
               token and the alert text are sent through Google Firebase Cloud
-              Messaging, which acts as a processor for that purpose. We only
-              share information when required to complete an order or as
-              required by law.
+              Messaging, which acts as a processor for that purpose. If you use
+              the map or the optional location picker, map tiles are loaded
+              from OpenStreetMap and the coordinates you choose may be sent to
+              OpenStreetMap's Nominatim service to look up a readable address;
+              OpenStreetMap acts as a processor for that purpose. We only share
+              information when required to complete an order or as required by
+              law.
             </p>
           </section>
 
