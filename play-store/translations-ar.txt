@@ -1,0 +1,17 @@
+# Tofik Store — Google Play store listing translation
+
+Upload this file in Play Console → Store presence → Main store listing →
+Import translations with AI. It should detect Arabic (ar) automatically.
+
+---
+
+## Arabic (ar)
+
+App name:
+Tofik Store
+
+Short description:
+تسوّق الأساسيات اليومية بأسعار محدّثة ومخزون حقيقي وتوصيل سريع إلى موقعك.
+
+Full description:
+متجر توفيق هو متجر إلكتروني للأساسيات اليومية في السعودية. تصفّح المنتجات حسب الفئة، وابحث عمّا تحتاجه، واطّلع على الأسعار المحدّثة وكميات المخزون الحقيقية. اطلب في ثوانٍ وادفع عند تأكيد المتجر لطلبك، مع توصيل إلى الموقع الدقيق الذي تحدده على الخريطة. تابع طلباتك، واستلم إشعارات عند تغيّر حالتها، وأدر حسابك وتفاصيل التوصيل من مكان واحد — على الويب أو في تطبيق أندرويد.

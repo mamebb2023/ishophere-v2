@@ -99,7 +99,7 @@ export function ImageUpload({
     }
   }
 
-  function onReplace() {
+  function onPickImage() {
     if (native) {
       void pickPhoto(CameraSource.Photos);
     } else {
@@ -123,7 +123,7 @@ export function ImageUpload({
     displayUrl,
     busy,
     inputRef,
-    onReplace,
+    onReplace: onPickImage,
     onClear: clearSelection,
   };
 
@@ -164,7 +164,7 @@ export function ImageUpload({
                 variant="outline"
                 size="sm"
                 disabled={busy}
-                onClick={onReplace}
+                onClick={onPickImage}
               >
                 {busy ? <Spinner /> : <RefreshCw />}
                 Replace
@@ -187,7 +187,7 @@ export function ImageUpload({
               variant="outline"
               size="sm"
               disabled={busy}
-              onClick={() => inputRef.current?.click()}
+              onClick={onPickImage}
             >
               <ImagePlus />
               Choose image
