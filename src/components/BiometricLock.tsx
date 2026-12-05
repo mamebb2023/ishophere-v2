@@ -147,7 +147,7 @@ export function BiometricLock() {
             alt=""
             className="h-20 w-20 rounded-2xl shadow-md"
           />
-          <span className="absolute -bottom-2 -end-2 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-primary shadow-sm">
+          <span className="absolute -bottom-2 -inset-e-2 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-primary shadow-sm">
             <LockKeyhole aria-hidden="true" className="h-4 w-4" />
           </span>
         </div>
@@ -177,7 +177,9 @@ export function BiometricLock() {
         </Button>
         {message ? (
           <p role="alert" className="text-sm text-destructive">
-            {message === "failed" ? t("appLock.failed") : t("appLock.signOutFailed")}
+            {message === "failed"
+              ? t("appLock.failed")
+              : t("appLock.signOutFailed")}
           </p>
         ) : null}
         <Button

@@ -85,11 +85,11 @@ export function Download() {
       <section className="relative overflow-hidden rounded-3xl border bg-card p-6 shadow-sm sm:p-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute -end-20 -top-20 size-64 rounded-full bg-primary/5"
+          className="pointer-events-none absolute -inset-e-20 -top-20 size-64 rounded-full bg-primary/5"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-24 start-1/4 size-48 rounded-full bg-primary/5"
+          className="pointer-events-none absolute -bottom-24 inset-s-1/4 size-48 rounded-full bg-primary/5"
         />
         <div className="relative grid gap-8 md:grid-cols-[1.25fr_0.75fr] md:items-center">
           <div>
@@ -198,9 +198,7 @@ export function Download() {
                 values={{ site: "tofik.store" }}
                 components={{
                   site: <span className="font-medium text-foreground" />,
-                  addToHome: (
-                    <span className="font-medium text-foreground" />
-                  ),
+                  addToHome: <span className="font-medium text-foreground" />,
                 }}
               />
             </p>

@@ -129,7 +129,7 @@ export function AccountTabs<T extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "absolute inset-y-2 start-0 hidden w-0.5 rounded-full lg:block",
+                "absolute inset-y-2 inset-s-0 hidden w-0.5 rounded-full lg:block",
                 selected
                   ? tab.id === "sign-out"
                     ? "bg-destructive"

@@ -76,7 +76,7 @@ export function ItemImage({
         </div>
       )}
       {soldOut ? (
-        <Badge className="absolute start-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:start-2 sm:top-2 sm:px-2.5 sm:text-xs">
+        <Badge className="absolute inset-s-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:inset-s-2 sm:top-2 sm:px-2.5 sm:text-xs">
           {t("item.soldOut")}
         </Badge>
       ) : null}

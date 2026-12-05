@@ -100,7 +100,7 @@ export function AppDownloadPromo() {
             size="icon-sm"
             onClick={dismissUpdate}
             aria-label={t("promo.dismissUpdate")}
-            className="absolute end-2 top-1/2 size-6 -translate-y-1/2 text-white"
+            className="absolute inset-e-2 top-1/2 size-6 -translate-y-1/2 text-white"
           >
             <X className="size-3.5" />
           </Button>
@@ -157,7 +157,7 @@ export function AppDownloadPromo() {
           size="icon-sm"
           onClick={dismiss}
           aria-label={t("promo.dismissPromo")}
-          className="absolute end-2 top-1/2 size-6 -translate-y-1/2 text-white"
+          className="absolute inset-e-2 top-1/2 size-6 -translate-y-1/2 text-white"
         >
           <X className="size-3.5" />
         </Button>

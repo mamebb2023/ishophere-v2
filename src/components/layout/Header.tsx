@@ -85,7 +85,7 @@ export function Header({
                 {unreadCount > 0 ? (
                   <span
                     key={unreadCount}
-                    className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background"
+                    className="absolute -inset-e-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background"
                   >
                     {formatCount(unreadCount)}
                   </span>
@@ -93,15 +93,12 @@ export function Header({
               </Link>
             </Button>
             <Button asChild variant="ghost" size="icon" className="relative">
-              <Link
-                to="/cart"
-                aria-label={t("header.cartItems", { count })}
-              >
+              <Link to="/cart" aria-label={t("header.cartItems", { count })}>
                 <ShoppingCart className="h-5 w-5" />
                 {count > 0 ? (
                   <span
                     key={count}
-                    className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
+                    className="absolute -inset-e-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                   >
                     {formatCount(count)}
                   </span>

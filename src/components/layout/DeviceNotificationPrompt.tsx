@@ -75,7 +75,7 @@ export function DeviceNotificationPrompt({
     <aside
       aria-label={t("devicePrompt.requestLabel")}
       className={cn(
-        "fixed inset-x-4 z-30 rounded-2xl border bg-card p-4 shadow-lg sm:start-auto sm:end-6 sm:w-88",
+        "fixed inset-x-4 z-30 rounded-2xl border bg-card p-4 shadow-lg sm:inset-s-auto sm:inset-e-6 sm:w-88",
         admin
           ? "bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-6"
           : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6",

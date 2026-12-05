@@ -47,7 +47,7 @@ export function MobileNav() {
                 <span
                   key={badge}
                   className={cn(
-                    "absolute end-[calc(50%-22px)] top-1.5 flex animate-scale-in h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+                    "absolute inset-e-[calc(50%-22px)] top-1.5 flex animate-scale-in h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
                     item.badge === "notifications"
                       ? "bg-destructive text-destructive-foreground"
                       : active

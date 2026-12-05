@@ -19,11 +19,11 @@ export function Footer() {
         <div className="relative overflow-hidden rounded-t-3xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] px-6 pt-10 pb-20 text-white shadow-lg sm:px-10 md:pb-8">
           <div
             aria-hidden
-            className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/10"
+            className="pointer-events-none absolute -inset-e-16 -top-16 h-56 w-56 rounded-full bg-white/10"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-24 start-1/3 h-44 w-44 rounded-full bg-black/10"
+            className="pointer-events-none absolute -bottom-24 inset-s-1/3 h-44 w-44 rounded-full bg-black/10"
           />
 
           <div className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">

@@ -33,8 +33,11 @@ export function ItemCard({ item }: { item: Item }) {
   const quantity = cartLine?.quantity ?? 0;
   const soldOut = item.stock <= 0;
   const lowStock = item.stock > 0 && item.stock < 5;
-  const categories =
-    item.categories?.length ? item.categories : item.category ? [item.category] : [];
+  const categories = item.categories?.length
+    ? item.categories
+    : item.category
+      ? [item.category]
+      : [];
   const featuredCategory =
     categories.find((category) => isReservedCategory(category)) ?? null;
   const shownCategories = categories
@@ -86,7 +89,7 @@ export function ItemCard({ item }: { item: Item }) {
             />
 
             {soldOut || featuredCategory || lowStock ? (
-              <div className="pointer-events-none absolute start-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:start-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
+              <div className="pointer-events-none absolute inset-s-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:inset-s-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
                 {soldOut ? (
                   <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
                     {t("item.soldOut")}

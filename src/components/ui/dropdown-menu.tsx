@@ -77,10 +77,11 @@ const DropdownMenuSeparator = React.forwardRef<
 ));
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
-type DropdownMenuCheckboxItemProps =
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & {
-    checkAlign?: "start" | "end";
-  };
+type DropdownMenuCheckboxItemProps = React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.CheckboxItem
+> & {
+  checkAlign?: "start" | "end";
+};
 
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
@@ -104,7 +105,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       {...props}
     >
       {checkAlign === "start" ? (
-        <span className="absolute start-2 flex h-4 w-4 items-center justify-center">
+        <span className="absolute inset-s-2 flex h-4 w-4 items-center justify-center">
           {indicator}
         </span>
       ) : null}
@@ -170,7 +171,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     )}
     {...props}
   >
-    <span className="absolute start-2 flex h-4 w-4 items-center justify-center">
+    <span className="absolute inset-s-2 flex h-4 w-4 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
         <Check className="h-4 w-4" />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -178,8 +179,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     {children}
   </DropdownMenuPrimitive.RadioItem>
 ));
-DropdownMenuRadioItem.displayName =
-  DropdownMenuPrimitive.RadioItem.displayName;
+DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 export {
   DropdownMenu,
