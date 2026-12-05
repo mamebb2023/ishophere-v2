@@ -10,6 +10,7 @@ import {
   ShoppingCart,
   Users,
 } from "lucide-react";
+import { AppDownloadPromo } from "@/components/layout/AppDownloadPromo";
 import { Header } from "@/components/layout/Header";
 import { DeviceNotificationPrompt } from "@/components/layout/DeviceNotificationPrompt";
 import { Footer } from "@/components/layout/Footer";
@@ -65,7 +66,11 @@ export function AdminLayout() {
       <DirectionProvider dir="ltr">
         <div className="flex min-h-dvh flex-col bg-muted/30">
           <SkipLink />
-          <Header showLanguage={false} />
+          {/* Same top bar as the shop layout (ShopLayout.tsx) */}
+          <div className="sticky top-0 z-40 bg-background pt-[env(safe-area-inset-top)] has-data-app-promo:bg-[linear-gradient(135deg,var(--brand),var(--brand-2))]">
+            <AppDownloadPromo />
+            <Header withSafeArea={false} />
+          </div>
           <nav
             ref={adminScrollRef}
             onPointerDown={drag.onPointerDown}
