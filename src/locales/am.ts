@@ -5,7 +5,7 @@ const am: typeof en = {
     retry: "እንደገና ይሞክሩ",
     refresh: "አድስ",
     close: "ዝጋ",
-    dismiss: "አትም",
+    dismiss: "አሰናብት",
     notNow: "አሁን አይደለም",
     enable: "አንቃ",
     on: "በርቷል",
@@ -56,7 +56,7 @@ const am: typeof en = {
     tagline:
       "ጥሩ ጥራት ያላቸው ምርቶች እና የዕለት ተዕለት አስፈላጊ ነገሮች — ግልጽ ዋጋ፣ ቀጥታ ክምችት እና ፈጣን ማድረስ።",
     shop: "ሱቅ",
-    allItems: "ሁሉም እቃዎች",
+    allItems: "ሁሉም ምርቶች",
     newArrivals: "አዲስ የገቡ",
     bestValue: "ምርጥ ዋጋ",
     quickLinks: "ፈጣን አገናኞች",
@@ -72,13 +72,13 @@ const am: typeof en = {
   promo: {
     updateAvailable: "አዲሱ ስሪት ይገኛል",
     updateNow: "አሁን ያዘምኑ",
-    dismissUpdate: "የመተግበሪያ ማሻሻያ ማሳወቂያን አትም",
+    dismissUpdate: "የመተግበሪያ ማሻሻያ ማሳወቂያን ዝጋ",
     downloadApp: "የሞባይል መተግበሪያውን ያውርዱ",
     getApp: "መተግበሪያውን ያግኙ",
     getAppFaster: "— ፈጣን ፍለጋ፣ ፈጣን ክፍያ",
     getAppFasterLive: "— ፈጣን ፍለጋ፣ ቀጥታ ክምችት፣ ፈጣን ክፍያ",
     downloadApk: "APK ያውርዱ",
-    dismissPromo: "የመተግበሪያ ማውረድ ማሳወቂያን አትም",
+    dismissPromo: "የመተግበሪያ ማውረድ ማሳወቂያን ዝጋ",
   },
   devicePrompt: {
     requestLabel: "የማሳወቂያ ጥያቄ",
@@ -88,7 +88,7 @@ const am: typeof en = {
     newOrderAlerts: "የአዲስ ትዕዛዝ ማሳወቂያዎች",
     newOrderAlertsDescription:
       "ዳሽቦርዱ ክፍት ሳለ ትዕዛዝ እንዳያመልጥዎ በዚህ መሣሪያ ላይ ማሳወቂያዎችን ያንቁ።",
-    dismiss: "የማሳወቂያ ጥያቄን አትም",
+    dismiss: "የማሳወቂያ ጥያቄን ዝጋ",
     enabled: "በዚህ መሣሪያ ላይ ማሳወቂያዎች በርተዋል",
     blocked:
       "ማሳወቂያዎች ተዘግተዋል። ከመሣሪያ ወይም ከአሳሽ ቅንብሮች ውስጥ ይፍቀዱ።",
@@ -122,7 +122,7 @@ const am: typeof en = {
     summary: "ገጽ {{current}} ከ{{total}}",
   },
   category: {
-    allItems: "ሁሉም እቃዎች",
+    allItems: "ሁሉም ምርቶች",
   },
   quantity: {
     decrease: "ብዛት ቀንስ",
@@ -140,8 +140,8 @@ const am: typeof en = {
     cancelled: "ተሰርዟል",
   },
   item: {
-    soldOut: "አልቀበልም",
-    onlyLeft: "የቀረው {{count}} ብቻ",
+    soldOut: "ተሽጧል",
+    onlyLeft: "{{count}} ብቻ ቀርተዋል",
     inStock: "በክምችት",
     addToCart: "ወደ ጋሪ ጨምር",
     outOfStock: "ከክምችት ውጪ",
@@ -156,7 +156,7 @@ const am: typeof en = {
     heroTitle: "ከ{{shop}} የዕለት ተዕለት አስፈላጊ ነገሮች",
     heroSubtitle:
       "ግልጽ ዋጋ፣ ቀጥታ የክምችት ብዛት እና በሰከንዶች የሚጠናቀቅ ክፍያ።",
-    shopAllItems: "ሁሉንም እቃዎች ይግዙ",
+    shopAllItems: "ሁሉንም ምርቶች ይግዙ",
     browseCategories: "ምድቦችን ይመልከቱ",
     fastDelivery: "ፈጣን ማድረስ",
     fastDeliveryText: "በክፍያ ጊዜ ትክክለኛውን የማድረሻ ቦታ ይምረጡ።",
@@ -168,12 +168,12 @@ const am: typeof en = {
     shopByCategory: "በምድብ ይግዙ",
     categoriesError: "ምድቦችን መጫን አልተቻለም",
     itemsError: "እቃዎችን መጫን አልተቻለም",
-    itemCountOne: "1 እቃ",
-    itemCountOther: "{{count}} እቃዎች",
+    itemCountOne: "1 ምርት",
+    itemCountOther: "{{count}} ምርቶች",
     popularPicks: "ታዋቂ ምርጫዎች",
     popularPicksSubtitle: "በሱቁ ውስጥ አዲስ እና ለማዘዝ ዝግጁ።",
-    browseAllItems: "ሁሉንም እቃዎች ይመልከቱ",
-    allItems: "ሁሉም እቃዎች",
+    browseAllItems: "ሁሉንም ምርቶች ይመልከቱ",
+    allItems: "ሁሉም ምርቶች",
     perkDeliveryTitle: "ወደ እርስዎ ነጥብ ይደርሳል",
     perkDeliveryText:
       "በክፍያ ጊዜ በካርታ ላይ ነጥብ ያስቀምጡ፤ እኛም ወደ በርዎ እናመጣለን።",
@@ -191,7 +191,7 @@ const am: typeof en = {
     seoTitle: "እቃዎችን ይግዙ — {{shop}}",
     seoDescription:
       "በ{{shop}} ውስጥ ያሉትን ሁሉንም ምርቶች ይመልከቱ፣ በምድብ ያጣሩ እና በስም ይፈልጉ።",
-    allItems: "ሁሉም እቃዎች",
+    allItems: "ሁሉም ምርቶች",
     loading: "አዲሶቹን እቃዎች በመጫን ላይ…",
     availableOne: "1 እቃ ይገኛል",
     availableOther: "{{count}} እቃዎች ይገኛሉ",
@@ -213,7 +213,7 @@ const am: typeof en = {
     clearFilters: "ማጣሪያዎችን አጽዳ",
   },
   itemDetail: {
-    seoShopItems: "እቃዎችን ይግዙ",
+    seoShopItems: "ምርቶችን ይግዙ",
     seoNotFound: "እቃው አልተገኘም",
     backToShop: "ወደ ሱቁ ተመለስ",
     notFoundTitle: "እቃው አልተገኘም",
@@ -255,7 +255,7 @@ const am: typeof en = {
     removeItem: "{{name}}ን አስወግድ",
     removed: "{{name}} ተወግዷል",
     onlyLeft:
-      "የቀረው {{count}} ብቻ — ከክፍያ በፊት ብዛቱን ይቀንሱ።",
+      "{{count}} ብቻ ቀርተዋል — ከክፍያ በፊት ብዛቱን ይቀንሱ።",
     subtotal: "ንዑስ ድምር",
     payment: "ክፍያ",
     payOnConfirmation: "በማረጋገጫ ጊዜ ይክፈሉ",
@@ -263,7 +263,7 @@ const am: typeof en = {
     checkout: "ክፍያ",
     emptyTitle: "ጋሪዎ ባዶ ነው",
     emptyDescription: "ሱቁን ይመልከቱ እና ለመጀመር ጥቂት እቃዎችን ያክሉ።",
-    browseItems: "እቃዎችን ይመልከቱ",
+    browseItems: "ምርቶችን ይመልከቱ",
     added: "{{quantity}} × {{name}} ወደ ጋሪ ተጨምሯል",
     signInToAdd: "ወደ ጋሪዎ ለመጨመር ይግቡ",
   },
@@ -277,7 +277,7 @@ const am: typeof en = {
     notPlaced: "ትዕዛዝ አልተሰጠም",
     contactDetails: "የእውቂያ ዝርዝሮች",
     fullName: "ሙሉ ስም",
-    fullNamePlaceholder: "ሙሉ ስም",
+    fullNamePlaceholder: "አበበ ከበደ",
     phoneNumber: "ስልክ ቁጥር",
     saveDetails:
       "እነዚህን ዝርዝሮች በመለያዎ ውስጥ እናስቀምጣለን ስለዚህ ቀጣዩ ክፍያ ፈጣን ይሆናል።",
@@ -301,7 +301,7 @@ const am: typeof en = {
     emptyTitle: "የሚከፈል ነገር የለም",
     emptyDescription:
       "ጋሪዎ ባዶ ነው። ትዕዛዝ ከማስገባትዎ በፊት እቃዎችን ያክሉ።",
-    browseItems: "እቃዎችን ይመልከቱ",
+    browseItems: "ምርቶችን ይመልከቱ",
     unavailableItem: "የማይገኝ እቃ",
     addressTooLong: "አድራሻው በጣም ረጅም ነው",
     orderCreateFailed: "ትዕዛዙን መፍጠር አልተቻለም።",

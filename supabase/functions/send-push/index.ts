@@ -77,34 +77,34 @@ interface OrderStatusData {
 
 const ORDER_STATUS_TITLES: Record<AppLanguage, string> = {
   en: "Order #{{id}} is {{status}}",
-  ar: "طلب #{{id}} أصبح حالته: {{status}}",
-  am: "ዋናው #{{id}} ሁሉም ሁኔታ: {{status}}",
+  ar: "الطلب #{{id}} {{status}}",
+  am: "ትዕዛዝ #{{id}} {{status}}",
 }
 
 const ORDER_STATUS_BODIES: Record<AppLanguage, string> = {
   en: "Your order status changed from {{previous}} to {{status}}.",
-  ar: "تغير حالة طلبك من {{previous}} إلى {{status}}.",
-  am: "ዋንውዎ ሁኔታ ከ {{previous}} ወደ {{status}} ቀረረ።",
+  ar: "تغيّرت حالة طلبك من {{previous}} إلى {{status}}.",
+  am: "የትዕዛዝዎ ሁኔታ ከ{{previous}} ወደ {{status}} ተቀይሯል።",
 }
 
 const ORDER_STATUSES: Record<AppLanguage, Record<string, string>> = {
   en: {
-    new: "New",
-    confirmed: "Confirmed",
-    shipped: "Shipped",
+    new: "New Order",
+    confirmed: "To Be Delivered",
+    shipped: "Delivered",
     cancelled: "Cancelled",
   },
   ar: {
-    new: "جديد",
-    confirmed: "تم التأكيد",
-    shipped: "تم الشحن",
-    cancelled: "تم الإلغاء",
+    new: "طلب جديد",
+    confirmed: "قيد التوصيل",
+    shipped: "تم التوصيل",
+    cancelled: "ملغي",
   },
   am: {
-    new: "አዲስ",
-    confirmed: "ተረክቷል",
-    shipped: "ተሸጥመዋል",
-    cancelled: "ተሰክሞአል",
+    new: "አዲስ ትዕዛዝ",
+    confirmed: "ለመድረስ ተዘጋጅቷል",
+    shipped: "ደርሷል",
+    cancelled: "ተሰርዟል",
   },
 }
 
@@ -220,7 +220,10 @@ Deno.serve(async (req) => {
     typeof body.body === 'string' && body.body.trim() ? body.body.trim() : null
   const orderId = typeof body.orderId === 'string' ? body.orderId : null
   const type = typeof body.type === 'string' ? body.type : null
-  const data = body.data as OrderStatusData | null
+  const rawData = body.data as OrderStatusData | null
+  const data = rawData
+    ? { ...rawData, order_id: rawData.order_id ?? orderId ?? undefined }
+    : null
 
   if (!userId || !storedTitle) {
     return json({ error: 'userId and title are required.' }, 400)
