@@ -56,7 +56,21 @@ const itemSchema = z.object({
     .trim()
     .min(2, "Name must be at least 2 characters")
     .max(120, "Name is too long"),
+  name_ar: z.string().trim().max(120, "Name is too long").optional().or(z.literal("")),
+  name_am: z.string().trim().max(120, "Name is too long").optional().or(z.literal("")),
   description: z
+    .string()
+    .trim()
+    .max(2000, "Description is too long")
+    .optional()
+    .or(z.literal("")),
+  description_ar: z
+    .string()
+    .trim()
+    .max(2000, "Description is too long")
+    .optional()
+    .or(z.literal("")),
+  description_am: z
     .string()
     .trim()
     .max(2000, "Description is too long")
@@ -101,7 +115,11 @@ export function AdminItemForm() {
     resolver: zodResolver(itemSchema),
     defaultValues: {
       name: "",
+      name_ar: "",
+      name_am: "",
       description: "",
+      description_ar: "",
+      description_am: "",
       price: "",
       stock: 0,
       category_ids: [],
@@ -168,7 +186,11 @@ export function AdminItemForm() {
         setImageUrl(item.image_url);
         reset({
           name: item.name,
+          name_ar: item.name_ar ?? "",
+          name_am: item.name_am ?? "",
           description: item.description ?? "",
+          description_ar: item.description_ar ?? "",
+          description_am: item.description_am ?? "",
           price: centsToPrice(item.price_cents),
           stock: item.stock,
           category_ids: categoryIds,
@@ -196,7 +218,11 @@ export function AdminItemForm() {
       const categoryIds = values.category_ids;
       const payload = {
         name: values.name.trim(),
+        name_ar: values.name_ar?.trim() || null,
+        name_am: values.name_am?.trim() || null,
         description: values.description?.trim() || null,
+        description_ar: values.description_ar?.trim() || null,
+        description_am: values.description_am?.trim() || null,
         price_cents: priceToCents(values.price),
         stock: values.stock,
         category_id: categoryIds[0] ?? null,
@@ -326,6 +352,34 @@ export function AdminItemForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
+              <Label htmlFor="name-ar">Name (Arabic)</Label>
+              <Input
+                id="name-ar"
+                placeholder="Arabic name"
+                {...register("name_ar")}
+              />
+              {errors.name_ar ? (
+                <p className="text-sm text-destructive">
+                  {errors.name_ar.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="name-am">Name (Amharic)</Label>
+              <Input
+                id="name-am"
+                placeholder="Amharic name"
+                {...register("name_am")}
+              />
+              {errors.name_am ? (
+                <p className="text-sm text-destructive">
+                  {errors.name_am.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
@@ -336,6 +390,36 @@ export function AdminItemForm() {
               {errors.description ? (
                 <p className="text-sm text-destructive">
                   {errors.description.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="description-ar">Description (Arabic)</Label>
+              <Textarea
+                id="description-ar"
+                rows={4}
+                placeholder="Arabic description"
+                {...register("description_ar")}
+              />
+              {errors.description_ar ? (
+                <p className="text-sm text-destructive">
+                  {errors.description_ar.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="description-am">Description (Amharic)</Label>
+              <Textarea
+                id="description-am"
+                rows={4}
+                placeholder="Amharic description"
+                {...register("description_am")}
+              />
+              {errors.description_am ? (
+                <p className="text-sm text-destructive">
+                  {errors.description_am.message}
                 </p>
               ) : null}
             </div>

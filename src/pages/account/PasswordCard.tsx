@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,12 +30,14 @@ export function PasswordCard({
   handleSavePassword,
   cancelPasswordEdit,
 }: PasswordCardProps) {
+  const { t } = useTranslation();
+
   return (
     <Card>
       <PanelHeader
         icon={KeyRound}
-        title="Password"
-        description="Use at least 6 characters. You'll stay signed in on this device."
+        title={t("account.password.title")}
+        description={t("account.password.description")}
       />
       <CardContent>
         <form
@@ -45,7 +48,9 @@ export function PasswordCard({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="account-current-password">Current password</Label>
+            <Label htmlFor="account-current-password">
+              {t("account.password.current")}
+            </Label>
             <Input
               id="account-current-password"
               type="password"
@@ -56,7 +61,9 @@ export function PasswordCard({
           </div>
           <div className="grid grid-cols-2 items-end gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="account-new-password">New password</Label>
+              <Label htmlFor="account-new-password">
+                {t("account.password.new")}
+              </Label>
               <Input
                 id="account-new-password"
                 type="password"
@@ -67,7 +74,7 @@ export function PasswordCard({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="account-confirm-new-password">
-                Confirm password
+                {t("account.password.confirm")}
               </Label>
               <Input
                 id="account-confirm-new-password"
@@ -88,11 +95,11 @@ export function PasswordCard({
                 (!currentPassword && !newPassword && !confirmNewPassword)
               }
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={changingPassword}>
               {changingPassword ? <Spinner /> : null}
-              Change password
+              {t("account.password.change")}
             </Button>
           </div>
         </form>

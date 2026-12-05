@@ -1,4 +1,5 @@
 import { Trash2, TriangleAlert } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -31,38 +32,36 @@ export function DangerZone({
   deletingAccount,
   handleDeleteAccount,
 }: DangerZoneProps) {
+  const { t } = useTranslation();
+
   return (
     <Card className="border-destructive/40 bg-destructive/5">
       <PanelHeader
         icon={TriangleAlert}
-        title="Danger zone"
-        description="Permanently delete your account and personal details."
+        title={t("account.danger.title")}
+        description={t("account.danger.description")}
         tone="danger"
       />
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-          Your name, phone, email, address, and profile are removed. Your order
-          history stays in the shop with personal details anonymized. This
-          cannot be undone.
+          {t("account.danger.text")}
         </p>
         <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
           <DialogTrigger asChild>
             <Button
               variant="destructive"
-              className="ml-auto"
+              className="ms-auto"
               disabled={deletingAccount}
             >
               {deletingAccount ? <Spinner /> : <Trash2 />}
-              Delete My Account
+              {t("account.danger.deleteAccount")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Delete your account</DialogTitle>
+              <DialogTitle>{t("account.danger.dialogTitle")}</DialogTitle>
               <DialogDescription>
-                This permanently removes your name, phone, email, and profile.
-                Your order history is kept with personal details removed. This
-                cannot be undone.
+                {t("account.danger.dialogDescription")}
               </DialogDescription>
             </DialogHeader>
             <DeleteAccountForm
@@ -73,7 +72,7 @@ export function DangerZone({
                 event.preventDefault();
                 void handleDeleteAccount();
               }}
-              submitLabel="Delete"
+              submitLabel={t("account.danger.submit")}
             />
             <DialogFooter>
               <Button
@@ -82,7 +81,7 @@ export function DangerZone({
                 onClick={() => setDeleteOpen(false)}
                 disabled={deletingAccount}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
             </DialogFooter>
           </DialogContent>

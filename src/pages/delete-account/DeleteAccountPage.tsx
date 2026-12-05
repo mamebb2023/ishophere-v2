@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,14 +18,15 @@ import { DeleteAccountForm } from "@/components/account/DeleteAccountForm";
 import { useState } from "react";
 
 export function DeleteAccountPage() {
+  const { t } = useTranslation();
   const { deleteAccount } = useAuth();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState("");
 
   useSeo({
-    title: "Delete your account — Tofik Store",
-    description: "Request deletion of your Tofik Store account.",
+    title: t("deleteAccount.seoTitle"),
+    description: t("deleteAccount.seoDescription"),
     path: "/delete-account",
     noIndex: true,
   });
@@ -32,16 +34,16 @@ export function DeleteAccountPage() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!password) {
-      toast.error("Enter your current password");
+      toast.error(t("deleteAccount.enterCurrentPassword"));
       return;
     }
     setDeleting(true);
     try {
       await deleteAccount(password);
-      toast.success("Account deleted");
+      toast.success(t("deleteAccount.deleted"));
       navigate("/");
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setDeleting(false);
     }
@@ -51,10 +53,10 @@ export function DeleteAccountPage() {
     <RequireAuth>
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-4 sm:py-10">
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Button asChild variant="ghost" size="sm" className="-ms-2">
             <Link to="/account">
-              <ArrowLeft />
-              Back to account
+              <ArrowLeft className="rtl:-scale-x-100" />
+              {t("deleteAccount.backToAccount")}
             </Link>
           </Button>
         </div>
@@ -63,25 +65,22 @@ export function DeleteAccountPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Trash2 className="h-5 w-5 text-destructive" aria-hidden="true" />
-              Delete your account
+              {t("deleteAccount.title")}
             </CardTitle>
             <CardDescription>
-              This permanently removes your name, phone number, email address,
-              and profile. Your order history is kept with personal details
-              removed so the shop can retain sales records. This cannot be
-              undone.
+              {t("deleteAccount.description")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground mb-4">
-              Deleting your account also signs you out everywhere.
+              {t("deleteAccount.signsOut")}
             </p>
             <DeleteAccountForm
               value={password}
               onChange={(value) => setPassword(value)}
               deleting={deleting}
               onSubmit={handleSubmit}
-              submitLabel="Delete account"
+              submitLabel={t("deleteAccount.submit")}
             />
           </CardContent>
         </Card>

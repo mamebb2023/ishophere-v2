@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 
@@ -31,10 +32,12 @@ export function OrderSummary({
   cta,
   className,
 }: OrderSummaryProps) {
+  const { t } = useTranslation();
+
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Order summary</CardTitle>
+        <CardTitle>{t("summary.title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {lines.length > 0 && (
@@ -47,7 +50,8 @@ export function OrderSummary({
                 <div className="min-w-0">
                   <p className="line-clamp-1 font-medium">{line.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    Qty {line.quantity} · <Price cents={line.priceCents} />
+                    {t("summary.qty", { count: line.quantity })} ·{" "}
+                    <Price cents={line.priceCents} />
                   </p>
                 </div>
                 <span className="shrink-0 font-semibold">
@@ -68,7 +72,7 @@ export function OrderSummary({
           </div>
         ) : null}
         <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
-          <span>Total</span>
+          <span>{t("summary.total")}</span>
           <Price cents={totalCents ?? subtotalCents} />
         </div>
         {cta}

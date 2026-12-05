@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 
 export interface AccountTab<T extends string = string> {
@@ -20,6 +22,8 @@ export function AccountTabs<T extends string>({
   active,
   onChange,
 }: AccountTabsProps<T>) {
+  const { t } = useTranslation();
+  const { direction } = useLanguage();
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<T, HTMLButtonElement>());
   const [isDesktop, setIsDesktop] = useState(
@@ -37,20 +41,12 @@ export function AccountTabs<T extends string>({
   }, []);
 
   useEffect(() => {
-    const list = listRef.current;
     const button = tabRefs.current.get(active);
-    if (!list || !button || list.scrollWidth <= list.clientWidth) return;
+    if (!button) return;
 
-    const listRect = list.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    const left =
-      list.scrollLeft +
-      buttonRect.left -
-      listRect.left -
-      (listRect.width - buttonRect.width) / 2;
-
-    list.scrollTo({
-      left: Math.max(0, left),
+    button.scrollIntoView({
+      inline: "center",
+      block: "nearest",
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
@@ -59,25 +55,31 @@ export function AccountTabs<T extends string>({
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const currentIndex = tabs.findIndex((tab) => tab.id === active);
+    const forward =
+      direction === "rtl"
+        ? event.key === "ArrowLeft" || event.key === "ArrowDown"
+        : event.key === "ArrowRight" || event.key === "ArrowDown";
+    const backward =
+      direction === "rtl"
+        ? event.key === "ArrowRight" || event.key === "ArrowUp"
+        : event.key === "ArrowLeft" || event.key === "ArrowUp";
     let nextIndex = currentIndex;
 
-    switch (event.key) {
-      case "ArrowRight":
-      case "ArrowDown":
-        nextIndex = (currentIndex + 1) % tabs.length;
-        break;
-      case "ArrowLeft":
-      case "ArrowUp":
-        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-        break;
-      case "Home":
-        nextIndex = 0;
-        break;
-      case "End":
-        nextIndex = tabs.length - 1;
-        break;
-      default:
-        return;
+    if (forward) {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (backward) {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else {
+      switch (event.key) {
+        case "Home":
+          nextIndex = 0;
+          break;
+        case "End":
+          nextIndex = tabs.length - 1;
+          break;
+        default:
+          return;
+      }
     }
 
     event.preventDefault();
@@ -90,7 +92,7 @@ export function AccountTabs<T extends string>({
     <div
       ref={listRef}
       role="tablist"
-      aria-label="Account sections"
+      aria-label={t("account.sections")}
       aria-orientation={isDesktop ? "vertical" : "horizontal"}
       onKeyDown={handleKeyDown}
       className="relative z-10 -mb-0.5 flex min-w-0 gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden lg:mb-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:border lg:bg-card lg:p-2"
@@ -114,7 +116,7 @@ export function AccountTabs<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "relative flex shrink-0 items-center gap-2 rounded-t-xl border border-b-0 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:w-full lg:items-start lg:gap-3 lg:rounded-xl lg:border-0 lg:px-2 lg:py-2 lg:text-left",
+              "relative flex shrink-0 items-center gap-2 rounded-t-xl border border-b-0 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:w-full lg:items-start lg:gap-3 lg:rounded-xl lg:border-0 lg:px-2 lg:py-2 lg:text-start",
               selected
                 ? tab.id === "sign-out"
                   ? "border-destructive bg-destructive text-destructive-foreground lg:bg-destructive/10 lg:text-destructive"
@@ -127,7 +129,7 @@ export function AccountTabs<T extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "absolute inset-y-2 left-0 hidden w-0.5 rounded-full lg:block",
+                "absolute inset-y-2 start-0 hidden w-0.5 rounded-full lg:block",
                 selected
                   ? tab.id === "sign-out"
                     ? "bg-destructive"

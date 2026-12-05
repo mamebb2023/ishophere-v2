@@ -4,11 +4,11 @@ export type { ItemCategory };
 
 /** Supabase select string for an item and all of its categories. */
 export const ITEM_SELECT =
-  "*, item_categories(position, category:categories(id, name, slug, icon, color, sort_order))";
+  "*, item_categories(position, category:categories(id, name, name_ar, name_am, slug, icon, color, sort_order))";
 
 /** Inner-join variant used when filtering items by category. */
 export const ITEM_SELECT_INNER =
-  "*, item_categories!inner(position, category:categories!inner(id, name, slug, icon, color, sort_order))";
+  "*, item_categories!inner(position, category:categories!inner(id, name, name_ar, name_am, slug, icon, color, sort_order))";
 
 /** Raw Supabase row before the nested category rows are flattened. */
 export type RawItem = Item & {

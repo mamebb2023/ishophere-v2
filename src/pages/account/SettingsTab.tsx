@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppLockSettings } from "@/components/account/AppLockSettings";
 import { NotificationsCard } from "./NotificationsCard";
 import { PasswordCard } from "./PasswordCard";
@@ -51,6 +52,7 @@ export function SettingsTab({
   deleteUnlocked,
   setDeleteUnlocked,
 }: SettingsTabProps) {
+  const { t } = useTranslation();
   const [exiting, setExiting] = useState(false);
   const remaining = Math.max(0, UNLOCK_CLICKS - deleteUnlockCount);
   const showOverlay = !deleteUnlocked || exiting;
@@ -119,7 +121,7 @@ export function SettingsTab({
             onClick={handleUnlockClick}
             role="button"
             tabIndex={0}
-            aria-label={`Unlock account deletion: ${remaining} clicks remaining`}
+            aria-label={t("account.danger.unlockLabel", { count: remaining })}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
@@ -137,8 +139,9 @@ export function SettingsTab({
                 fontSize: "0.875rem",
               }}
             >
-              Click {remaining} more time{remaining === 1 ? "" : "s"} to unlock
-              account deletion
+              {remaining === 1
+                ? t("account.danger.unlockTextOne")
+                : t("account.danger.unlockTextOther", { count: remaining })}
             </span>
           </div>
         )}

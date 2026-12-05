@@ -33,7 +33,7 @@ interface AccountAuthResponse {
   email?: string;
 }
 
-const PROFILE_COLUMNS = "id, name, email, phone";
+const PROFILE_COLUMNS = "id, name, email, phone, language";
 
 function profileErrorMessage(error: PostgrestError): string {
   if (error.code === "42P01") {
@@ -363,6 +363,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (update.name !== undefined) patch.name = update.name?.trim() || null;
       if (update.phone !== undefined)
         patch.phone = update.phone?.trim() || null;
+      if (update.language !== undefined) patch.language = update.language;
       if (Object.keys(patch).length === 0) return;
 
       // Use update-then-insert instead of upsert: PostgREST upserts need

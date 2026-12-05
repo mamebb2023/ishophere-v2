@@ -67,6 +67,81 @@ interface FcmMessage {
 
 type FcmResult = 'sent' | 'invalid-token' | 'error'
 
+type AppLanguage = 'en' | 'ar' | 'am'
+
+interface OrderStatusData {
+  status?: string
+  previousStatus?: string
+  order_id?: string
+}
+
+const ORDER_STATUS_TITLES: Record<AppLanguage, string> = {
+  en: "Order #{{id}} is {{status}}",
+  ar: "طلب #{{id}} أصبح حالته: {{status}}",
+  am: "ዋናው #{{id}} ሁሉም ሁኔታ: {{status}}",
+}
+
+const ORDER_STATUS_BODIES: Record<AppLanguage, string> = {
+  en: "Your order status changed from {{previous}} to {{status}}.",
+  ar: "تغير حالة طلبك من {{previous}} إلى {{status}}.",
+  am: "ዋንውዎ ሁኔታ ከ {{previous}} ወደ {{status}} ቀረረ።",
+}
+
+const ORDER_STATUSES: Record<AppLanguage, Record<string, string>> = {
+  en: {
+    new: "New",
+    confirmed: "Confirmed",
+    shipped: "Shipped",
+    cancelled: "Cancelled",
+  },
+  ar: {
+    new: "جديد",
+    confirmed: "تم التأكيد",
+    shipped: "تم الشحن",
+    cancelled: "تم الإلغاء",
+  },
+  am: {
+    new: "አዲስ",
+    confirmed: "ተረክቷል",
+    shipped: "ተሸጥመዋል",
+    cancelled: "ተሰክሞአል",
+  },
+}
+
+function shortOrderId(id: string): string {
+  return id.slice(0, 8).toUpperCase()
+}
+
+function interpolate(template: string, values: Record<string, string>): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] ?? `{{${key}}}`)
+}
+
+function statusLabel(status: string, language: AppLanguage): string {
+  return ORDER_STATUSES[language][status] ?? status
+}
+
+function localizeOrderStatus(
+  data: OrderStatusData | null,
+  language: AppLanguage,
+): { title: string; body?: string } {
+  const status = data?.status
+  if (!status) return { title: "", body: undefined }
+
+  const id = data?.order_id ? shortOrderId(data.order_id) : ""
+
+  const title = interpolate(ORDER_STATUS_TITLES[language], { id, status: statusLabel(status, language) })
+
+  let body: string | undefined
+  if (data?.previousStatus) {
+    body = interpolate(ORDER_STATUS_BODIES[language], {
+      previous: statusLabel(data.previousStatus, language),
+      status: statusLabel(status, language),
+    })
+  }
+
+  return { title, body }
+}
+
 async function sendFcm(message: FcmMessage): Promise<FcmResult> {
   if (!FCM_PROJECT_ID || !FCM_CLIENT_EMAIL || !FCM_PRIVATE_KEY) {
     console.error('send-push: FCM credentials are not configured')
@@ -139,19 +214,42 @@ Deno.serve(async (req) => {
   }
 
   const userId = typeof body.userId === 'string' ? body.userId : ''
-  const title = typeof body.title === 'string' ? body.title.trim() : ''
-  const notifBody =
+  const storedTitle =
+    typeof body.title === 'string' ? body.title.trim() : ''
+  const storedBody =
     typeof body.body === 'string' && body.body.trim() ? body.body.trim() : null
   const orderId = typeof body.orderId === 'string' ? body.orderId : null
   const type = typeof body.type === 'string' ? body.type : null
+  const data = body.data as OrderStatusData | null
 
-  if (!userId || !title) {
+  if (!userId || !storedTitle) {
     return json({ error: 'userId and title are required.' }, 400)
   }
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
+
+  // Look up the customer's language preference for localized push text.
+  let language: AppLanguage = 'en'
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('language')
+    .eq('id', userId)
+    .maybeSingle()
+  if (profile?.language === 'en' || profile?.language === 'ar' || profile?.language === 'am') {
+    language = profile.language
+  }
+
+  // Localize order status notifications from structured data, falling back to
+  // the stored English text when no template applies.
+  let title = storedTitle
+  let pushBody = storedBody
+  if (type === 'order_status' && data) {
+    const localized = localizeOrderStatus(data, language)
+    title = localized.title || storedTitle
+    pushBody = localized.body ?? storedBody
+  }
 
   // Look up the current registration tokens for this user.
   const { data: devices, error } = await admin
@@ -175,9 +273,9 @@ Deno.serve(async (req) => {
         ? `https://tofik.store/order/${orderId}`
         : 'https://tofik.store/account'
 
-  const data: Record<string, string> = {
+  const fcmData: Record<string, string> = {
     title,
-    ...(notifBody ? { body: notifBody } : {}),
+    ...(pushBody ? { body: pushBody } : {}),
     ...(orderId ? { orderId } : {}),
     ...(type ? { type } : {}),
     link,
@@ -187,8 +285,8 @@ Deno.serve(async (req) => {
     devices.map(async (device) => {
       const result = await sendFcm({
         token: device.token,
-        notification: { title, ...(notifBody ? { body: notifBody } : {}) },
-        data,
+        notification: { title, ...(pushBody ? { body: pushBody } : {}) },
+        data: fcmData,
         android: {
           notification: { channel_id: 'orders' },
           priority: 'high',

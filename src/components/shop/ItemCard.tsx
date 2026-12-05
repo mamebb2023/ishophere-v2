@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { QuantityStepper } from "@/components/shop/QuantityStepper";
 import { FeaturedBadge } from "@/components/shop/FeaturedBadge";
@@ -12,16 +13,22 @@ import { Spinner } from "@/components/ui/spinner";
 import { isReservedCategory } from "@/lib/category-keywords";
 import { useCart } from "@/hooks/useCart";
 import { useAddToCart } from "@/hooks/useAddToCart";
+import { useLanguage } from "@/hooks/useLanguage";
 import { getErrorMessage } from "@/lib/format";
+import { itemDescription, itemName } from "@/lib/localize";
 import { tapFeedback } from "@/lib/native";
 import type { Item } from "@/lib/types";
 import { Price } from "@/components/ui/price";
 
 export function ItemCard({ item }: { item: Item }) {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const [busy, setBusy] = useState(false);
   const { lines, setQuantity } = useCart();
   const addToCart = useAddToCart();
 
+  const name = itemName(item, language);
+  const description = itemDescription(item, language);
   const cartLine = lines.find((line) => line.item_id === item.id);
   const quantity = cartLine?.quantity ?? 0;
   const soldOut = item.stock <= 0;
@@ -42,7 +49,7 @@ export function ItemCard({ item }: { item: Item }) {
 
     setBusy(true);
     try {
-      await addToCart(item.id, item.name, 1);
+      await addToCart(item.id, name, 1);
     } finally {
       setBusy(false);
     }
@@ -55,7 +62,7 @@ export function ItemCard({ item }: { item: Item }) {
       await setQuantity(item.id, nextQuantity);
       void tapFeedback();
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setBusy(false);
     }
@@ -71,18 +78,18 @@ export function ItemCard({ item }: { item: Item }) {
           <div className="relative">
             <ItemImage
               src={item.image_url}
-              alt={item.name}
+              alt={name}
               size="card"
               fill
               className="border border-border sm:rounded-[14px]"
-              label="No image"
+              label={t("item.noImage")}
             />
 
             {soldOut || featuredCategory || lowStock ? (
-              <div className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:left-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
+              <div className="pointer-events-none absolute start-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:start-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
                 {soldOut ? (
                   <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
-                    Sold out
+                    {t("item.soldOut")}
                   </Badge>
                 ) : null}
                 {featuredCategory ? (
@@ -93,7 +100,7 @@ export function ItemCard({ item }: { item: Item }) {
                     variant="warning"
                     className="px-2 text-[10px] shadow-sm sm:px-2.5 sm:text-xs"
                   >
-                    Only {item.stock} left
+                    {t("item.onlyLeft", { count: item.stock })}
                   </Badge>
                 ) : null}
               </div>
@@ -115,11 +122,11 @@ export function ItemCard({ item }: { item: Item }) {
             </div>
           ) : null}
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
-            {item.name}
+            {name}
           </h3>
-          {item.description ? (
+          {description ? (
             <p className="hidden line-clamp-2 text-xs text-muted-foreground sm:block">
-              {item.description}
+              {description}
             </p>
           ) : null}
           <div className="mt-auto flex items-center justify-between gap-2 pt-2">
@@ -130,7 +137,7 @@ export function ItemCard({ item }: { item: Item }) {
             {item.stock >= 5 ? (
               <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                In stock
+                {t("item.inStock")}
               </span>
             ) : null}
           </div>
@@ -160,7 +167,7 @@ export function ItemCard({ item }: { item: Item }) {
             }}
           >
             {busy ? <Spinner /> : <ShoppingCart />}
-            {soldOut ? "Out of stock" : "Add to cart"}
+            {soldOut ? t("item.outOfStock") : t("item.addToCart")}
           </Button>
         )}
       </div>

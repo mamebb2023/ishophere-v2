@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "./currencies";
+import type { AppLanguage } from "./languages";
 
 export type OrderStatus = "new" | "confirmed" | "shipped" | "cancelled";
 
@@ -7,6 +8,8 @@ export interface Profile {
   name: string | null;
   email: string | null;
   phone: string | null;
+  /** Null until the customer chooses a language. */
+  language: AppLanguage | null;
 }
 
 export interface AdminUser extends Profile {
@@ -20,6 +23,8 @@ export interface AdminUser extends Profile {
 export interface Category {
   id: string;
   name: string;
+  name_ar?: string | null;
+  name_am?: string | null;
   slug: string;
   sort_order: number;
   created_at: string;
@@ -29,14 +34,18 @@ export interface Category {
 
 export type ItemCategory = Pick<
   Category,
-  "id" | "name" | "slug" | "icon" | "color" | "sort_order"
+  "id" | "name" | "name_ar" | "name_am" | "slug" | "icon" | "color" | "sort_order"
 >;
 
 export interface Item {
   id: string;
   category_id: string | null;
   name: string;
+  name_ar?: string | null;
+  name_am?: string | null;
   description: string | null;
+  description_ar?: string | null;
+  description_am?: string | null;
   price_cents: number;
   stock: number;
   image_url: string | null;
@@ -65,7 +74,10 @@ export interface OrderItem {
   quantity: number;
   unit_price_cents: number;
   line_total_cents: number;
-  item?: Pick<Item, "id" | "name" | "image_url"> | null;
+  item?: Pick<
+    Item,
+    "id" | "name" | "name_ar" | "name_am" | "image_url"
+  > | null;
 }
 
 export interface Order {
@@ -85,6 +97,11 @@ export interface Order {
 
 export type NotificationType = "order_placed" | "order_status";
 
+export interface NotificationData {
+  previousStatus?: OrderStatus | null;
+  status?: OrderStatus | null;
+}
+
 export interface Notification {
   id: string;
   user_id: string;
@@ -92,6 +109,8 @@ export interface Notification {
   type: NotificationType;
   title: string;
   body: string | null;
+  /** Structured fields used to render localized notification copy. */
+  data?: NotificationData | null;
   read_at: string | null;
   created_at: string;
 }

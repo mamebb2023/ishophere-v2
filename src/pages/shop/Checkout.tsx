@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,10 +33,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { OrderSummary } from "@/components/shop/OrderSummary";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useSeo } from "@/hooks/useSeo";
-import { CHECKOUT_FEE_CENTS, CHECKOUT_FEE_LABEL } from "@/lib/checkout-fee";
+import { CHECKOUT_FEE_CENTS } from "@/lib/checkout-fee";
 import { notifyOrdersChanged } from "@/lib/events";
 import { getErrorMessage } from "@/lib/format";
+import { itemName } from "@/lib/localize";
 import { successFeedback } from "@/lib/native";
 import { formatPhoneNumber } from "@/lib/phone";
 import { supabase } from "@/lib/supabase";
@@ -42,20 +46,23 @@ import { getUserName, getUserPhone } from "@/lib/user";
 import { nameField, phoneField } from "@/lib/validation";
 import { Price } from "@/components/ui/price";
 
-const schema = z.object({
-  customer_name: nameField,
-  customer_phone: phoneField,
-  customer_address: z
-    .string()
-    .trim()
-    .max(500, "Address is too long")
-    .optional()
-    .or(z.literal("")),
-});
+const createCheckoutSchema = (t: TFunction<"translation", undefined>) =>
+  z.object({
+    customer_name: nameField(t),
+    customer_phone: phoneField(t),
+    customer_address: z
+      .string()
+      .trim()
+      .max(500, t("checkout.addressTooLong"))
+      .optional()
+      .or(z.literal("")),
+  });
 
-type CheckoutValues = z.infer<typeof schema>;
+type CheckoutValues = z.infer<ReturnType<typeof createCheckoutSchema>>;
 
 export function Checkout() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const { user, profile, profileLoading, updateProfile } = useAuth();
   const { lines, subtotalCents, loading, refresh } = useCart();
   const navigate = useNavigate();
@@ -64,10 +71,11 @@ export function Checkout() {
   const [editingContact, setEditingContact] = useState(false);
   const [location, setLocation] = useState<SelectedLocation | null>(null);
 
+  const schema = useMemo(() => createCheckoutSchema(t), [t]);
+
   useSeo({
-    title: "Checkout",
-    description:
-      "Confirm your contact and delivery details, then place your Tofik Store order.",
+    title: t("checkout.seoTitle"),
+    description: t("checkout.seoDescription"),
     path: "/checkout",
     noIndex: true,
   });
@@ -147,7 +155,7 @@ export function Checkout() {
 
       if (error) throw error;
       const orderId = typeof data === "string" ? data : null;
-      if (!orderId) throw new Error("The order could not be created.");
+      if (!orderId) throw new Error(t("checkout.orderCreateFailed"));
 
       notifyOrdersChanged();
 
@@ -155,7 +163,9 @@ export function Checkout() {
         void updateProfile({ name: customerName, phone: customerPhone }).catch(
           (error: unknown) => {
             toast.error(
-              `Order placed, but your account details could not be saved: ${getErrorMessage(error)}`,
+              t("checkout.detailsSaveFailed", {
+                error: getErrorMessage(error, t("common.error")),
+              }),
             );
           },
         );
@@ -163,10 +173,10 @@ export function Checkout() {
 
       await refresh();
       void successFeedback();
-      toast.success("Order placed");
+      toast.success(t("checkout.orderPlaced"));
       navigate(`/order/${orderId}`, { replace: true });
     } catch (error) {
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("common.error"));
       setSubmitError(message);
       toast.error(message);
     } finally {
@@ -184,13 +194,13 @@ export function Checkout() {
     return (
       <EmptyState
         icon={ShoppingCart}
-        title="Nothing to check out"
-        description="Your cart is empty. Add items before placing an order."
+        title={t("checkout.emptyTitle")}
+        description={t("checkout.emptyDescription")}
         action={
           <Button asChild>
             <Link to="/">
               <ShoppingBag />
-              Browse items
+              {t("checkout.browseItems")}
             </Link>
           </Button>
         }
@@ -205,24 +215,24 @@ export function Checkout() {
           to="/cart"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to cart
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+          {t("checkout.backToCart")}
         </Link>
         <div className="mt-3 flex items-center gap-2 py-1">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <ShoppingCart className="h-5 w-5" />
           </span>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Checkout
+            {t("checkout.title")}
           </h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Add your contact details so the shop can confirm your order.
+          {t("checkout.intro")}
         </p>
       </div>
 
       {submitError ? (
-        <Alert variant="error" title="Order not placed">
+        <Alert variant="error" title={t("checkout.notPlaced")}>
           <p>{submitError}</p>
         </Alert>
       ) : null}
@@ -237,7 +247,7 @@ export function Checkout() {
         >
           <Card className="min-w-0">
             <CardHeader>
-              <CardTitle>Contact details</CardTitle>
+              <CardTitle>{t("checkout.contactDetails")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {profileLoading ? (
@@ -248,11 +258,13 @@ export function Checkout() {
               ) : showContactFields ? (
                 <>
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="customer_name">Full name</Label>
+                    <Label htmlFor="customer_name">
+                      {t("checkout.fullName")}
+                    </Label>
                     <Input
                       id="customer_name"
                       autoComplete="name"
-                      placeholder="Jane Doe"
+                      placeholder={t("checkout.fullNamePlaceholder")}
                       {...register("customer_name")}
                     />
                     {errors.customer_name ? (
@@ -263,7 +275,9 @@ export function Checkout() {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="customer_phone">Phone number</Label>
+                    <Label htmlFor="customer_phone">
+                      {t("checkout.phoneNumber")}
+                    </Label>
                     <Controller
                       control={control}
                       name="customer_phone"
@@ -293,8 +307,7 @@ export function Checkout() {
                   </div>
 
                   <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                    We save these details to your account so next checkout is
-                    quicker.
+                    {t("checkout.saveDetails")}
                   </p>
 
                   {editingContact && hasSavedContact ? (
@@ -305,7 +318,7 @@ export function Checkout() {
                       className="self-start"
                       onClick={cancelContactEdit}
                     >
-                      Cancel changes
+                      {t("checkout.cancelChanges")}
                     </Button>
                   ) : null}
                 </>
@@ -317,7 +330,7 @@ export function Checkout() {
                         <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-muted-foreground">
-                            Name
+                            {t("checkout.name")}
                           </p>
                           <p className="truncate text-sm font-semibold">
                             {accountName}
@@ -332,14 +345,14 @@ export function Checkout() {
                         onClick={() => setEditingContact(true)}
                       >
                         <Pencil />
-                        Edit
+                        {t("checkout.edit")}
                       </Button>
                     </div>
                     <div className="mt-3 flex min-w-0 items-start gap-3 border-t pt-3">
                       <Phone className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-muted-foreground">
-                          Phone
+                          {t("checkout.phone")}
                         </p>
                         <p className="truncate text-sm font-semibold">
                           {formatPhoneNumber(accountPhone)}
@@ -348,7 +361,7 @@ export function Checkout() {
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Using the contact details saved in your account.
+                    {t("checkout.usingSaved")}
                   </p>
                 </>
               )}
@@ -357,22 +370,22 @@ export function Checkout() {
 
           <Card className="min-w-0">
             <CardHeader>
-              <CardTitle>Delivery</CardTitle>
+              <CardTitle>{t("checkout.delivery")}</CardTitle>
             </CardHeader>
             <CardContent className="flex min-w-0 flex-col gap-4">
               <LocationPicker value={location} onChange={setLocation} />
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="customer_address">
-                  Address details or pickup note{" "}
+                  {t("checkout.addressLabel")}{" "}
                   <span className="font-normal text-muted-foreground">
-                    (optional)
+                    ({t("common.optional")})
                   </span>
                 </Label>
                 <Textarea
                   id="customer_address"
                   autoComplete="street-address"
-                  placeholder="Building, floor, landmark, or pickup preference"
+                  placeholder={t("checkout.addressPlaceholder")}
                   {...register("customer_address")}
                 />
                 {errors.customer_address ? (
@@ -392,14 +405,20 @@ export function Checkout() {
               disabled={submitting || profileLoading}
             >
               {submitting ? <Spinner /> : <Lock />}
-              {submitting
-                ? "Placing order…"
-                : <><span>Place order · </span><Price cents={totalCents} /></>}
+              {submitting ? (
+                t("checkout.placingOrder")
+              ) : (
+                <>
+                  <span>{t("checkout.placeOrder")} · </span>
+                  <Price cents={totalCents} />
+                </>
+              )}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              Includes a <Price cents={CHECKOUT_FEE_CENTS} />{" "}
-              {CHECKOUT_FEE_LABEL.toLowerCase()}. No payment is taken online;
-              the shop will contact you to confirm.
+              <Trans
+                i18nKey="checkout.includesFee"
+                components={{ fee: <Price cents={CHECKOUT_FEE_CENTS} /> }}
+              />
             </p>
           </div>
         </form>
@@ -407,7 +426,9 @@ export function Checkout() {
         <OrderSummary
           lines={lines.map((line) => ({
             id: line.id,
-            name: line.item?.name ?? "Unavailable item",
+            name: line.item
+              ? itemName(line.item, language)
+              : t("checkout.unavailableItem"),
             quantity: line.quantity,
             priceCents: line.item?.price_cents ?? 0,
           }))}
@@ -415,11 +436,11 @@ export function Checkout() {
           totalCents={totalCents}
           extraRows={[
             {
-              label: "Subtotal",
+              label: t("cart.subtotal"),
               value: <Price cents={subtotalCents} />,
             },
             {
-              label: CHECKOUT_FEE_LABEL,
+              label: t("checkout.serviceFee"),
               value: <Price cents={CHECKOUT_FEE_CENTS} />,
             },
           ]}

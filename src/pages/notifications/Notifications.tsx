@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -7,23 +8,26 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useFormat } from "@/hooks/useFormat";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatRelativeTime } from "@/lib/format";
+import { notificationCopy } from "@/lib/notification-copy";
 import { cn } from "@/lib/utils";
 import { useSeo } from "@/hooks/useSeo";
 import type { Notification } from "@/lib/types";
 
 export function NotificationsPage() {
+  const { t } = useTranslation();
+  const { formatRelativeTime } = useFormat();
   const { user, isAdmin } = useAuth();
   const { notifications, unreadCount, loading, markRead, markAllRead } =
     useNotifications();
   const navigate = useNavigate();
 
   useSeo({
-    title: "Notifications",
-    description: "Order updates and alerts for your Tofik Store account.",
+    title: t("notifications.seoTitle"),
+    description: t("notifications.seoDescription"),
     path: "/notifications",
     noIndex: true,
   });
@@ -46,13 +50,15 @@ export function NotificationsPage() {
               <BellRing className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Notifications
+              {t("notifications.title")}
             </h1>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {unreadCount > 0
-              ? `${unreadCount} unread update${unreadCount === 1 ? "" : "s"}`
-              : "You’re all caught up."}
+              ? unreadCount === 1
+                ? t("notifications.unreadOne")
+                : t("notifications.unreadOther", { count: unreadCount })
+              : t("notifications.allCaughtUp")}
           </p>
         </div>
         {unreadCount > 0 ? (
@@ -63,7 +69,7 @@ export function NotificationsPage() {
             disabled={loading}
           >
             <CheckCheck />
-            Mark all read
+            {t("notifications.markAllRead")}
           </Button>
         ) : null}
       </div>
@@ -71,22 +77,25 @@ export function NotificationsPage() {
       <Card className="overflow-hidden">
         {loading && notifications.length === 0 ? (
           <div className="px-4 py-12 text-center text-sm text-muted-foreground">
-            Loading notifications…
+            {t("notifications.loading")}
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <BellRing className="h-6 w-6" />
             </span>
-            <p className="text-sm font-medium">No notifications yet</p>
+            <p className="text-sm font-medium">
+              {t("notifications.emptyTitle")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Order updates will appear here.
+              {t("notifications.emptyDescription")}
             </p>
           </div>
         ) : (
           <ul className="divide-y">
             {notifications.map((notification, index) => {
               const isOrderPlaced = notification.type === "order_placed";
+              const copy = notificationCopy(notification, t);
 
               return (
                 <li
@@ -98,7 +107,7 @@ export function NotificationsPage() {
                     type="button"
                     onClick={() => openNotification(notification)}
                     className={cn(
-                      "flex w-full items-start gap-3 px-3 py-3.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none sm:px-4",
+                      "flex w-full items-start gap-3 px-3 py-3.5 text-start transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none sm:px-4",
                       !notification.read_at && "bg-primary/3",
                     )}
                   >
@@ -126,17 +135,19 @@ export function NotificationsPage() {
                               : "font-semibold text-foreground",
                           )}
                         >
-                          {notification.title}
+                          {copy.title}
                         </span>
                         {!notification.read_at ? (
                           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive">
-                            <span className="sr-only">Unread</span>
+                            <span className="sr-only">
+                              {t("notifications.unread")}
+                            </span>
                           </span>
                         ) : null}
                       </span>
-                      {notification.body ? (
+                      {copy.body ? (
                         <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
-                          {notification.body}
+                          {copy.body}
                         </span>
                       ) : null}
                       <span className="mt-1.5 flex items-center justify-between gap-2">
@@ -145,8 +156,8 @@ export function NotificationsPage() {
                         </span>
                         {notification.order_id ? (
                           <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                            View order
-                            <ArrowUpRight className="h-3.5 w-3.5" />
+                            {t("common.viewOrder")}
+                            <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                           </span>
                         ) : null}
                       </span>

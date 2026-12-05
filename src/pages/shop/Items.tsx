@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Package, PackageSearch, RefreshCw, Sliders } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/hooks/useLanguage";
 import { usePagination } from "@/hooks/usePagination";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
@@ -18,6 +20,11 @@ import {
   categoryIcon,
 } from "@/lib/category-icons";
 import { getErrorMessage } from "@/lib/format";
+import {
+  categoryName,
+  itemDescription,
+  itemName,
+} from "@/lib/localize";
 import { cn } from "@/lib/utils";
 import {
   ITEM_SELECT,
@@ -32,7 +39,7 @@ type SortOption = "featured" | "newest" | "price-asc" | "price-desc";
 const SEARCH_DEBOUNCE_MS = 300;
 
 const OPTION_CLASS =
-  "h-auto w-full shrink-0 justify-start rounded-full px-3 py-1.5 text-left";
+  "h-auto w-full shrink-0 justify-start rounded-full px-3 py-1.5 text-start";
 
 function FilterSection({
   title,
@@ -70,6 +77,9 @@ function FilterPanel({
   onSortChange,
   className,
 }: FilterPanelProps) {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+
   const sortButton = (value: SortOption, label: string) => (
     <Button
       type="button"
@@ -86,10 +96,13 @@ function FilterPanel({
     <Card className={className}>
       <CardHeader className="flex-row items-center gap-2 space-y-0">
         <Sliders className="h-5 w-5 text-primary" />
-        <CardTitle>Filter</CardTitle>
+        <CardTitle>{t("items.filter")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <FilterSection title="Categories" className="flex flex-wrap gap-2">
+        <FilterSection
+          title={t("items.categories")}
+          className="flex flex-wrap gap-2"
+        >
           <button
             type="button"
             onClick={() => onCategoryChange(null)}
@@ -102,7 +115,7 @@ function FilterPanel({
             )}
           >
             <Package className="h-3.5 w-3.5 shrink-0" />
-            All items
+            {t("items.allItems")}
           </button>
           {categories.map((category) => {
             const color = categoryColor(category.color);
@@ -137,20 +150,22 @@ function FilterPanel({
                   size={14}
                   color={selected ? foreground : color}
                 />
-                <span className="truncate">{category.name}</span>
+                <span className="truncate">
+                  {categoryName(category, language)}
+                </span>
               </button>
             );
           })}
         </FilterSection>
 
-        <FilterSection title="Sort">
-          {sortButton("newest", "Newest")}
-          {sortButton("featured", "Featured")}
+        <FilterSection title={t("items.sort")}>
+          {sortButton("newest", t("items.newest"))}
+          {sortButton("featured", t("items.featured"))}
         </FilterSection>
 
-        <FilterSection title="Price">
-          {sortButton("price-desc", "High to low")}
-          {sortButton("price-asc", "Low to high")}
+        <FilterSection title={t("items.price")}>
+          {sortButton("price-desc", t("items.highToLow"))}
+          {sortButton("price-asc", t("items.lowToHigh"))}
         </FilterSection>
       </CardContent>
     </Card>
@@ -158,6 +173,8 @@ function FilterPanel({
 }
 
 export function Items() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const { settings } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -174,8 +191,8 @@ export function Items() {
     (searchParams.get("sort") as SortOption | null) ?? "featured";
 
   useSeo({
-    title: `Shop items — ${settings.shop_name}`,
-    description: `Browse all available products at ${settings.shop_name}, filter by category, and search by name.`,
+    title: t("items.seoTitle", { shop: settings.shop_name }),
+    description: t("items.seoDescription", { shop: settings.shop_name }),
     path: "/items",
   });
 
@@ -203,13 +220,18 @@ export function Items() {
     ]);
 
     if (categoriesResult.error || itemsResult.error) {
-      setError(getErrorMessage(categoriesResult.error || itemsResult.error));
+      setError(
+        getErrorMessage(
+          categoriesResult.error || itemsResult.error,
+          t("common.error"),
+        ),
+      );
     } else {
       setCategories((categoriesResult.data ?? []) as Category[]);
       setItems(((itemsResult.data ?? []) as RawItem[]).map(normalizeItem));
     }
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -280,10 +302,10 @@ export function Items() {
       }
       if (!needle) return true;
       return (
-        item.name.toLowerCase().includes(needle) ||
-        (item.description ?? "").toLowerCase().includes(needle) ||
+        itemName(item, language).toLowerCase().includes(needle) ||
+        (itemDescription(item, language) ?? "").toLowerCase().includes(needle) ||
         (item.categories ?? []).some((category) =>
-          category.name.toLowerCase().includes(needle),
+          categoryName(category, language).toLowerCase().includes(needle),
         )
       );
     });
@@ -301,7 +323,7 @@ export function Items() {
       );
     }
     return matched;
-  }, [items, selectedCategoryId, query, sortParam]);
+  }, [items, selectedCategoryId, query, sortParam, language]);
 
   const { page, setPage, pageSize, setPageSize, totalPages, pageItems } =
     usePagination(filteredItems, {
@@ -311,8 +333,9 @@ export function Items() {
 
   const activeCategoryName = useMemo(() => {
     if (!selectedCategoryId) return null;
-    return categories.find((c) => c.id === selectedCategoryId)?.name ?? null;
-  }, [categories, selectedCategoryId]);
+    const category = categories.find((c) => c.id === selectedCategoryId);
+    return category ? categoryName(category, language) : null;
+  }, [categories, selectedCategoryId, language]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -323,13 +346,15 @@ export function Items() {
             <Package className="h-5 w-5" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {activeCategoryName ?? "All items"}
+            {activeCategoryName ?? t("items.allItems")}
           </h1>
         </div>
         <p className="text-sm text-muted-foreground">
           {loading
-            ? "Loading the latest items…"
-            : `${filteredItems.length} item${filteredItems.length === 1 ? "" : "s"} available`}
+            ? t("items.loading")
+            : filteredItems.length === 1
+              ? t("items.availableOne")
+              : t("items.availableOther", { count: filteredItems.length })}
         </p>
       </div>
 
@@ -358,7 +383,7 @@ export function Items() {
                 variant={filterOpen ? "default" : "outline"}
                 size="icon"
                 className="shrink-0 lg:hidden"
-                aria-label="Toggle filters"
+                aria-label={t("items.toggleFilters")}
                 aria-expanded={filterOpen}
                 onClick={() => setFilterOpen((prev) => !prev)}
               >
@@ -368,7 +393,7 @@ export function Items() {
 
             {/* Mobile: absolute panel directly below the search row */}
             {filterOpen ? (
-              <div className="absolute left-0 right-0 top-full z-30 mt-2 lg:hidden">
+              <div className="absolute start-0 end-0 top-full z-30 mt-2 lg:hidden">
                 <FilterPanel
                   className="shadow-lg"
                   categories={categories}
@@ -390,7 +415,7 @@ export function Items() {
           {/* Results */}
           <div className="flex flex-col gap-4">
             {error ? (
-              <Alert variant="error" title="Could not load items">
+              <Alert variant="error" title={t("items.loadError")}>
                 <p>{error}</p>
                 <Button
                   variant="outline"
@@ -401,7 +426,7 @@ export function Items() {
                   }}
                 >
                   <RefreshCw />
-                  Try again
+                  {t("common.retry")}
                 </Button>
               </Alert>
             ) : null}
@@ -428,12 +453,14 @@ export function Items() {
               <EmptyState
                 icon={PackageSearch}
                 title={
-                  items.length === 0 ? "No items yet" : "No matching items"
+                  items.length === 0
+                    ? t("items.noItemsTitle")
+                    : t("items.noMatchTitle")
                 }
                 description={
                   items.length === 0
-                    ? "The shop owner has not added any items yet. Check back soon."
-                    : "Try a different search, sort, or category."
+                    ? t("items.noItemsDescription")
+                    : t("items.noMatchDescription")
                 }
                 action={
                   items.length === 0 ? null : (
@@ -444,7 +471,7 @@ export function Items() {
                         setSearchParams({}, { replace: true });
                       }}
                     >
-                      Clear filters
+                      {t("items.clearFilters")}
                     </Button>
                   )
                 }

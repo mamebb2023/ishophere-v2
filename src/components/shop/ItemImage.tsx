@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,7 @@ export function ItemImage({
   soldOut,
   fill,
 }: ItemImageProps) {
+  const { t } = useTranslation();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(src) && !imageFailed;
   const sizeClass = SIZES[size] ?? size;
@@ -74,8 +76,8 @@ export function ItemImage({
         </div>
       )}
       {soldOut ? (
-        <Badge className="absolute left-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs">
-          Sold out
+        <Badge className="absolute start-1.5 top-1.5 border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:start-2 sm:top-2 sm:px-2.5 sm:text-xs">
+          {t("item.soldOut")}
         </Badge>
       ) : null}
     </div>

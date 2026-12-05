@@ -1,5 +1,6 @@
 import { createContext } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import type { AppLanguage } from "@/lib/languages";
 import type { Profile } from "@/lib/types";
 
 export type SignInCredentials = { email: string } | { phone: string };
@@ -13,6 +14,7 @@ export type SignUpParams = {
 export type ProfileUpdate = {
   name?: string | null;
   phone?: string | null;
+  language?: AppLanguage | null;
 };
 
 export interface AuthContextValue {

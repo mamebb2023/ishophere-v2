@@ -5,10 +5,12 @@ import App from "@/App";
 import { BiometricLock } from "@/components/BiometricLock";
 import { AuthProvider } from "@/contexts/AuthProvider";
 import { CartProvider } from "@/contexts/CartProvider";
+import { LanguageProvider } from "@/contexts/LanguageProvider";
 import { NotificationsProvider } from "@/contexts/NotificationsProvider";
 import { SettingsProvider } from "@/contexts/SettingsProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuth } from "@/hooks/useAuth";
+import "@/i18n";
 import { registerServiceWorkerOnLoad } from "@/lib/service-worker";
 import { isNativeApp } from "@/lib/platform";
 import {
@@ -62,10 +64,12 @@ createRoot(document.getElementById("root")!).render(
         <SettingsProvider>
           <CartProvider>
             <BrowserRouter>
-              <NativePushHandlers />
-              <App />
-              <BiometricLock />
-              <Toaster />
+              <LanguageProvider>
+                <NativePushHandlers />
+                <App />
+                <BiometricLock />
+                <Toaster />
+              </LanguageProvider>
             </BrowserRouter>
           </CartProvider>
         </SettingsProvider>

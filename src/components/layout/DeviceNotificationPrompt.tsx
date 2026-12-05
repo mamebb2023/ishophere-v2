@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { BellRing, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export function DeviceNotificationPrompt({
 }: {
   admin?: boolean;
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { pathname } = useLocation();
   const { state, busy, enable } = useDeviceNotifications();
@@ -57,25 +59,23 @@ export function DeviceNotificationPrompt({
     dismiss();
 
     if (result.ok) {
-      toast.success("Notifications enabled for this device");
+      toast.success(t("devicePrompt.enabled"));
     } else if (result.reason === "denied") {
-      toast.error(
-        "Notifications are blocked. Allow them in your device or browser settings.",
-      );
+      toast.error(t("devicePrompt.blocked"));
     } else if (result.reason === "ios-install") {
-      toast.info("Add Tofik Store to your Home Screen first.");
+      toast.info(t("devicePrompt.iosInstall"));
     } else if (result.reason === "insecure") {
-      toast.error("Notifications need a secure connection.");
+      toast.error(t("devicePrompt.insecure"));
     } else if (result.reason !== "dismissed") {
-      toast.error("This device does not support notifications.");
+      toast.error(t("devicePrompt.unsupported"));
     }
   }
 
   return (
     <aside
-      aria-label="Notification request"
+      aria-label={t("devicePrompt.requestLabel")}
       className={cn(
-        "fixed inset-x-4 z-30 rounded-2xl border bg-card p-4 shadow-lg sm:left-auto sm:right-6 sm:w-88",
+        "fixed inset-x-4 z-30 rounded-2xl border bg-card p-4 shadow-lg sm:start-auto sm:end-6 sm:w-88",
         admin
           ? "bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-6"
           : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6",
@@ -87,28 +87,30 @@ export function DeviceNotificationPrompt({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">
-            {admin ? "New order alerts" : "Order updates"}
+            {admin
+              ? t("devicePrompt.newOrderAlerts")
+              : t("devicePrompt.orderUpdates")}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {admin
-              ? "Turn on notifications on this device so you do not miss an order while the dashboard is open."
-              : "Turn on notifications on this device to hear when your order status changes."}
+              ? t("devicePrompt.newOrderAlertsDescription")
+              : t("devicePrompt.orderUpdatesDescription")}
           </p>
         </div>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="-mr-2 -mt-2"
+          className="-me-2 -mt-2"
           onClick={dismiss}
-          aria-label="Dismiss notification request"
+          aria-label={t("devicePrompt.dismiss")}
         >
           <X />
         </Button>
       </div>
       <div className="mt-3 flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={dismiss}>
-          Not now
+          {t("common.notNow")}
         </Button>
         <Button
           type="button"
@@ -117,7 +119,7 @@ export function DeviceNotificationPrompt({
           disabled={busy}
         >
           {busy ? <Spinner /> : <BellRing />}
-          Enable
+          {t("common.enable")}
         </Button>
       </div>
     </aside>

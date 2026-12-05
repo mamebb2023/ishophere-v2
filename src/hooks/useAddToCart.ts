@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,6 +9,7 @@ import { successFeedback } from "@/lib/native";
 import { setPendingCartAction } from "@/lib/pendingCart";
 
 export function useAddToCart() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { add } = useCart();
   const navigate = useNavigate();
@@ -17,7 +19,7 @@ export function useAddToCart() {
     async (itemId: string, itemName: string, quantity: number) => {
       if (!user) {
         setPendingCartAction(itemId, quantity);
-        toast.info("Sign in to add items to your cart");
+        toast.info(t("cart.signInToAdd"));
         const next = `${location.pathname}${location.search}`;
         navigate(`/auth?next=${encodeURIComponent(next)}`);
         return;
@@ -26,11 +28,11 @@ export function useAddToCart() {
       try {
         await add(itemId, quantity);
         void successFeedback();
-        toast.success(`Added ${quantity} × ${itemName} to cart`);
+        toast.success(t("cart.added", { quantity, name: itemName }));
       } catch (error) {
-        toast.error(getErrorMessage(error));
+        toast.error(getErrorMessage(error, t("common.error")));
       }
     },
-    [user, add, navigate, location],
+    [t, user, add, navigate, location],
   );
 }

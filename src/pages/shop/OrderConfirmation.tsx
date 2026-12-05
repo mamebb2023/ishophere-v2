@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -15,15 +16,20 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFormat } from "@/hooks/useFormat";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSeo } from "@/hooks/useSeo";
-import { CHECKOUT_FEE_LABEL } from "@/lib/checkout-fee";
-import { getErrorMessage, formatDate } from "@/lib/format";
+import { getErrorMessage } from "@/lib/format";
+import { itemName, shortOrderId } from "@/lib/localize";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Order } from "@/lib/types";
 import { Price } from "@/components/ui/price";
 
 export function OrderConfirmation() {
+  const { t } = useTranslation();
+  const { formatDate } = useFormat();
+  const { language } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const { markOrderRead } = useNotifications();
   const [order, setOrder] = useState<Order | null>(null);
@@ -32,8 +38,8 @@ export function OrderConfirmation() {
   const markedOrderRef = useRef<string | null>(null);
 
   useSeo({
-    title: "Order confirmation",
-    description: "Review your Tofik Store order summary and current status.",
+    title: t("order.seoTitle"),
+    description: t("order.seoDescription"),
     path: id ? `/order/${id}` : "/order",
     noIndex: true,
   });
@@ -48,17 +54,19 @@ export function OrderConfirmation() {
     setError(null);
     const { data, error: fetchError } = await supabase
       .from("orders")
-      .select("*, order_items(*, item:items(id, name, image_url))")
+      .select(
+        "*, order_items(*, item:items(id, name, name_ar, name_am, image_url))",
+      )
       .eq("id", id)
       .maybeSingle();
 
     if (fetchError) {
-      setError(getErrorMessage(fetchError));
+      setError(getErrorMessage(fetchError, t("common.error")));
     } else {
       setOrder(data as unknown as Order | null);
     }
     setLoading(false);
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     void load();
@@ -84,15 +92,12 @@ export function OrderConfirmation() {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="Order not found"
-        description={
-          error ??
-          "This order does not exist, or it belongs to a different account."
-        }
+        title={t("order.notFoundTitle")}
+        description={error ?? t("order.notFoundDescription")}
         action={
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button asChild>
-              <Link to="/">Back to shop</Link>
+              <Link to="/">{t("order.backToShop")}</Link>
             </Button>
             {error ? (
               <Button
@@ -102,7 +107,7 @@ export function OrderConfirmation() {
                 }}
               >
                 <RefreshCw />
-                Retry
+                {t("order.retry")}
               </Button>
             ) : null}
           </div>
@@ -116,7 +121,7 @@ export function OrderConfirmation() {
     (sum, line) => sum + line.line_total_cents,
     0,
   );
-  const shortId = order.id.slice(0, 8).toUpperCase();
+  const shortId = shortOrderId(order.id);
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -125,10 +130,10 @@ export function OrderConfirmation() {
           <CheckCircle2 className="h-8 w-8" />
         </span>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Order placed
+          {t("order.placedTitle")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Thanks, {order.customer_name}. The shop will contact you to confirm.
+          {t("order.thanks", { name: order.customer_name })}
         </p>
         <div className="mt-1 flex items-center gap-2 text-sm">
           <span className="font-mono font-semibold">#{shortId}</span>
@@ -137,14 +142,14 @@ export function OrderConfirmation() {
       </div>
 
       {error ? (
-        <Alert variant="error" title="Could not refresh order">
+        <Alert variant="error" title={t("order.refreshError")}>
           <p>{error}</p>
         </Alert>
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle>Order details</CardTitle>
+          <CardTitle>{t("order.details")}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {formatDate(order.created_at)}
           </p>
@@ -155,18 +160,24 @@ export function OrderConfirmation() {
               <div key={line.id} className="flex items-center gap-3 py-3">
                 <ItemImage
                   src={line.item?.image_url ?? null}
-                  alt={line.item?.name ?? "Item"}
+                  alt={
+                    line.item
+                      ? itemName(line.item, language)
+                      : t("order.itemFallback")
+                  }
                   size="h-14 w-14"
                   icon={ShoppingBag}
                   className="shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-sm font-semibold">
-                    {line.item?.name ?? "Item"}
+                    {line.item
+                      ? itemName(line.item, language)
+                      : t("order.itemFallback")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Qty {line.quantity} · <Price cents={line.unit_price_cents} />
-                    each
+                    {t("order.qtyEach", { count: line.quantity })} ·{" "}
+                    <Price cents={line.unit_price_cents} /> {t("order.each")}
                   </p>
                 </div>
                 <span className="text-sm font-bold">
@@ -179,14 +190,16 @@ export function OrderConfirmation() {
           {order.fee_cents > 0 ? (
             <div className="space-y-2 pt-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-muted-foreground">
+                  {t("order.subtotal")}
+                </span>
                 <span className="font-semibold">
                   <Price cents={itemsSubtotalCents} />
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">
-                  {CHECKOUT_FEE_LABEL}
+                  {t("checkout.serviceFee")}
                 </span>
                 <span className="font-semibold">
                   <Price cents={order.fee_cents} />
@@ -196,7 +209,7 @@ export function OrderConfirmation() {
           ) : null}
 
           <div className="flex items-center justify-between border-t pt-3 text-base font-bold">
-            <span>Total</span>
+            <span>{t("order.total")}</span>
             <Price cents={order.total_cents} />
           </div>
         </CardContent>
@@ -204,7 +217,7 @@ export function OrderConfirmation() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Contact</CardTitle>
+          <CardTitle>{t("order.contact")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <p className="flex items-center gap-2">
@@ -225,12 +238,12 @@ export function OrderConfirmation() {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button asChild className="flex-1">
           <Link to="/">
-            Continue shopping
-            <ArrowRight />
+            {t("order.continueShopping")}
+            <ArrowRight className="rtl:-scale-x-100" />
           </Link>
         </Button>
         <Button asChild variant="outline" className="flex-1">
-          <Link to="/account">View my orders</Link>
+          <Link to="/account">{t("order.viewOrders")}</Link>
         </Button>
       </div>
     </div>

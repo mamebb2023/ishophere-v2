@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -23,28 +24,14 @@ import type { AccountTab } from "@/components/account/AccountTabs";
 
 type AccountTabId = "details" | "settings" | "sign-out";
 
-const ACCOUNT_TABS: readonly AccountTab<AccountTabId>[] = [
-  {
-    id: "details",
-    label: "Details",
-    description: "Name, phone, and email",
-    icon: UserRound,
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    description: "Notifications, password, and app lock",
-    icon: Settings,
-  },
-  {
-    id: "sign-out",
-    label: "Sign out",
-    description: "Log out of your account.",
-    icon: LogOut,
-  },
-];
+const ACCOUNT_TAB_ICONS: Record<AccountTabId, typeof UserRound> = {
+  details: UserRound,
+  settings: Settings,
+  "sign-out": LogOut,
+};
 
 export function Account() {
+  const { t } = useTranslation();
   const {
     user,
     profile,
@@ -80,8 +67,8 @@ export function Account() {
   const [deleteUnlocked, setDeleteUnlocked] = useState(false);
 
   useSeo({
-    title: "Your account",
-    description: "Manage your Tofik Store name, email, and phone number.",
+    title: t("account.seoTitle"),
+    description: t("account.seoDescription"),
     path: "/account",
     noIndex: true,
   });
@@ -91,7 +78,27 @@ export function Account() {
   const accountName = getUserName(user, profile);
   const accountPhone = getUserPhone(user, profile);
   const accountEmail = getUserEmail(user, profile);
-  const accountTabs = ACCOUNT_TABS;
+  const accountTabs: readonly AccountTab<AccountTabId>[] = (
+    ["details", "settings", "sign-out"] as const
+  ).map((id) => {
+    const labelKey =
+      id === "sign-out" ? "account.tabs.signOut" : `account.tabs.${id}`;
+    const descriptionKey =
+      id === "sign-out"
+        ? "account.tabs.signOutDescription"
+        : `account.tabs.${id}Description`;
+    return {
+      id,
+      label: t(labelKey as "account.tabs.details" | "account.tabs.settings" | "account.tabs.signOut"),
+      description: t(
+        descriptionKey as
+          | "account.tabs.detailsDescription"
+          | "account.tabs.settingsDescription"
+          | "account.tabs.signOutDescription",
+      ),
+      icon: ACCOUNT_TAB_ICONS[id],
+    };
+  });
 
   useEffect(() => {
     setName(accountName);
@@ -105,10 +112,10 @@ export function Account() {
     try {
       setSigningOut(true);
       await signOut();
-      toast.success("Signed out");
+      toast.success(t("account.toasts.signedOut"));
       navigate("/");
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSigningOut(false);
     }
@@ -116,16 +123,16 @@ export function Account() {
 
   async function handleDeleteAccount() {
     if (!deletePassword) {
-      toast.error("Enter your current password");
+      toast.error(t("account.toasts.enterCurrentPassword"));
       return;
     }
     setDeletingAccount(true);
     try {
       await deleteAccount(deletePassword);
-      toast.success("Account deleted");
+      toast.success(t("account.toasts.accountDeleted"));
       navigate("/");
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setDeletingAccount(false);
       setDeletePassword("");
@@ -136,20 +143,20 @@ export function Account() {
   async function handleSaveName() {
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      toast.error("Name must be at least 2 characters");
+      toast.error(t("account.toasts.nameMin"));
       return;
     }
     if (trimmed.length > 120) {
-      toast.error("Name is too long");
+      toast.error(t("account.toasts.nameMax"));
       return;
     }
     setSavingName(true);
     try {
       await updateProfile({ name: trimmed });
       setEditingName(false);
-      toast.success("Name updated");
+      toast.success(t("account.toasts.nameUpdated"));
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSavingName(false);
     }
@@ -157,16 +164,16 @@ export function Account() {
 
   async function handleSavePhone() {
     if (!isValidPhone(phone)) {
-      toast.error("Enter a valid phone number");
+      toast.error(t("account.toasts.validPhone"));
       return;
     }
     setSavingPhone(true);
     try {
       await updateProfile({ phone });
       setEditingPhone(false);
-      toast.success("Phone number saved");
+      toast.success(t("account.toasts.phoneSaved"));
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSavingPhone(false);
     }
@@ -175,11 +182,11 @@ export function Account() {
   async function handleSaveEmail() {
     const trimmed = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      toast.error("Enter a valid email address");
+      toast.error(t("account.toasts.validEmail"));
       return;
     }
     if (emailPassword.length < 6) {
-      toast.error("Enter your current password");
+      toast.error(t("account.toasts.enterCurrentPassword"));
       return;
     }
     setSavingEmail(true);
@@ -188,9 +195,9 @@ export function Account() {
       setEditingEmail(false);
       setEmail("");
       setEmailPassword("");
-      toast.success("Email saved");
+      toast.success(t("account.toasts.emailSaved"));
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSavingEmail(false);
     }
@@ -198,19 +205,19 @@ export function Account() {
 
   async function handleSavePassword() {
     if (currentPassword.length < 6) {
-      toast.error("Enter your current password");
+      toast.error(t("account.toasts.enterCurrentPassword"));
       return;
     }
     if (newPassword.length < 6) {
-      toast.error("New password must be at least 6 characters");
+      toast.error(t("account.toasts.newPasswordMin"));
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      toast.error("New passwords do not match");
+      toast.error(t("account.toasts.passwordsMismatch"));
       return;
     }
     if (currentPassword === newPassword) {
-      toast.error("New password must be different from current password");
+      toast.error(t("account.toasts.passwordSame"));
       return;
     }
     setChangingPassword(true);
@@ -219,9 +226,9 @@ export function Account() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmNewPassword("");
-      toast.success("Password updated");
+      toast.success(t("account.toasts.passwordUpdated"));
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setChangingPassword(false);
     }
@@ -255,7 +262,7 @@ export function Account() {
         <div className="min-w-0">
           <AccountHeader />
           <p className="text-sm text-muted-foreground">
-            Manage your details, app settings, and sign-in.
+            {t("account.subtitle")}
           </p>
         </div>
       </div>

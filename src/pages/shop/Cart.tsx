@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -18,11 +19,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/hooks/useCart";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useSeo } from "@/hooks/useSeo";
 import { getErrorMessage } from "@/lib/format";
+import { itemName } from "@/lib/localize";
 import { Price } from "@/components/ui/price";
 
 export function Cart() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const {
     lines,
     count,
@@ -36,9 +41,8 @@ export function Cart() {
   const [busyItem, setBusyItem] = useState<string | null>(null);
 
   useSeo({
-    title: "Your cart",
-    description:
-      "Review the items in your Tofik Store cart, update quantities, and continue to checkout.",
+    title: t("cart.seoTitle"),
+    description: t("cart.seoDescription"),
     path: "/cart",
     noIndex: true,
   });
@@ -48,7 +52,7 @@ export function Cart() {
     try {
       await setQuantity(itemId, quantity);
     } catch (updateError) {
-      toast.error(getErrorMessage(updateError));
+      toast.error(getErrorMessage(updateError, t("common.error")));
     } finally {
       setBusyItem(null);
     }
@@ -58,9 +62,9 @@ export function Cart() {
     setBusyItem(itemId);
     try {
       await remove(itemId);
-      toast.success(`Removed ${name}`);
+      toast.success(t("cart.removed", { name }));
     } catch (removeError) {
-      toast.error(getErrorMessage(removeError));
+      toast.error(getErrorMessage(removeError, t("common.error")));
     } finally {
       setBusyItem(null);
     }
@@ -85,13 +89,13 @@ export function Cart() {
     return (
       <EmptyState
         icon={ShoppingCart}
-        title="Your cart is empty"
-        description="Browse the shop and add a few items to get started."
+        title={t("cart.emptyTitle")}
+        description={t("cart.emptyDescription")}
         action={
           <Button asChild>
             <Link to="/">
               <ShoppingBag />
-              Browse items
+              {t("cart.browseItems")}
             </Link>
           </Button>
         }
@@ -108,20 +112,22 @@ export function Cart() {
               <ShoppingCart className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Your cart
+              {t("cart.title")}
             </h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            {count} item{count === 1 ? "" : "s"} ready for checkout
+            {count === 1
+              ? t("cart.readyOne")
+              : t("cart.readyOther", { count })}
           </p>
         </div>
         <Button asChild variant="ghost" size="sm">
-          <Link to="/">Keep shopping</Link>
+          <Link to="/">{t("cart.keepShopping")}</Link>
         </Button>
       </div>
 
       {error ? (
-        <Alert variant="error" title="Cart could not be refreshed">
+        <Alert variant="error" title={t("cart.refreshError")}>
           <p>{error}</p>
           <Button
             variant="outline"
@@ -132,7 +138,7 @@ export function Cart() {
             }}
           >
             <RefreshCw />
-            Retry
+            {t("common.retry")}
           </Button>
         </Alert>
       ) : null}
@@ -148,17 +154,22 @@ export function Cart() {
                       <PackageX className="h-6 w-6" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold">Item unavailable</p>
+                      <p className="text-sm font-semibold">
+                        {t("cart.unavailableTitle")}
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        This item was removed from the shop.
+                        {t("cart.unavailableDescription")}
                       </p>
                     </div>
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Remove unavailable item"
+                      aria-label={t("cart.removeUnavailable")}
                       onClick={() => {
-                        void handleRemove(line.item_id, "unavailable item");
+                        void handleRemove(
+                          line.item_id,
+                          t("cart.unavailableItem"),
+                        );
                       }}
                     >
                       <Trash2 />
@@ -170,6 +181,7 @@ export function Cart() {
 
             const item = line.item;
             const busy = busyItem === line.item_id;
+            const name = itemName(item, language);
             return (
               <Card
                 key={line.id}
@@ -179,7 +191,7 @@ export function Cart() {
                   <Link to={`/item/${item.id}`} className="block">
                     <ItemImage
                       src={item.image_url}
-                      alt={item.name}
+                      alt={name}
                       size="h-20 w-20 sm:h-24 sm:w-24"
                     />
                   </Link>
@@ -191,19 +203,19 @@ export function Cart() {
                           to={`/item/${item.id}`}
                           className="line-clamp-2 text-sm font-semibold hover:underline sm:text-base"
                         >
-                          {item.name}
+                          {name}
                         </Link>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          <Price cents={item.price_cents} /> each
+                          <Price cents={item.price_cents} /> {t("cart.each")}
                         </p>
                       </div>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove ${item.name}`}
+                        aria-label={t("cart.removeItem", { name })}
                         disabled={busy}
                         onClick={() => {
-                          void handleRemove(item.id, item.name);
+                          void handleRemove(item.id, name);
                         }}
                       >
                         <Trash2 />
@@ -225,8 +237,7 @@ export function Cart() {
                     </div>
                     {line.quantity > item.stock ? (
                       <p className="text-xs text-destructive">
-                        Only {item.stock} left — reduce the quantity before
-                        checkout.
+                        {t("cart.onlyLeft", { count: item.stock })}
                       </p>
                     ) : null}
                   </div>
@@ -242,21 +253,21 @@ export function Cart() {
             subtotalCents={subtotalCents}
             extraRows={[
               {
-                label: "Subtotal",
+                label: t("cart.subtotal"),
                 value: <Price cents={subtotalCents} />,
               },
-              { label: "Payment", value: "Pay on confirmation" },
+              { label: t("cart.payment"), value: t("cart.payOnConfirmation") },
             ]}
             cta={
               hasOverstock ? (
                 <Button size="lg" className="w-full" disabled>
-                  Reduce quantities to continue
+                  {t("cart.reduceQuantities")}
                 </Button>
               ) : (
                 <Button asChild size="lg" className="w-full">
                   <Link to="/checkout">
-                    Checkout
-                    <ArrowRight />
+                    {t("cart.checkout")}
+                    <ArrowRight className="rtl:-scale-x-100" />
                   </Link>
                 </Button>
               )

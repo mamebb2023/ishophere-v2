@@ -1,8 +1,8 @@
 import { createElement } from "react";
 
+import { useFormat } from "@/hooks/useFormat";
 import { useSettings } from "@/hooks/useSettings";
 import { getCurrency, type CurrencyCode } from "@/lib/currencies";
-import { formatAmount, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 interface PriceProps {
@@ -21,6 +21,7 @@ export function Price({
   iconClassName,
 }: PriceProps) {
   const { settings } = useSettings();
+  const { formatAmount, formatMoney } = useFormat();
   const option = getCurrency(currency ?? settings.currency);
 
   return (

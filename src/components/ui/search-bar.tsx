@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,9 +20,10 @@ export function SearchBar({
   value,
   onChange,
   onSearch,
-  placeholder = "Search products…",
+  placeholder,
   className,
 }: SearchBarProps = {}) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [internal, setInternal] = useState("");
   const controlled = value !== undefined;
@@ -56,8 +58,8 @@ export function SearchBar({
         type="search"
         value={query}
         onChange={(event) => update(event.target.value)}
-        placeholder={placeholder}
-        aria-label="Search"
+        placeholder={placeholder ?? t("searchBar.placeholder")}
+        aria-label={t("searchBar.search")}
         className="h-9 min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&::-webkit-search-cancel-button]:appearance-none"
       />
       <div className="flex shrink-0 items-center gap-1">
@@ -67,7 +69,7 @@ export function SearchBar({
             variant="ghost"
             size="icon"
             className="h-9 w-9"
-            aria-label="Clear search"
+            aria-label={t("searchBar.clear")}
             onClick={() => update("")}
           >
             <X />
@@ -77,7 +79,7 @@ export function SearchBar({
           type="submit"
           size="icon"
           className="h-9 w-9"
-          aria-label="Search"
+          aria-label={t("searchBar.search")}
         >
           <Search />
         </Button>

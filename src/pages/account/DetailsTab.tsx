@@ -1,4 +1,5 @@
 import { UserRound, Pencil, Phone, Mail } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,12 +69,14 @@ export function DetailsTab({
   handleSaveEmail,
   cancelEmailEdit,
 }: DetailsTabProps) {
+  const { t } = useTranslation();
+
   return (
     <Card>
       <PanelHeader
         icon={UserRound}
-        title="Contact details"
-        description="How we reach you and how you sign in."
+        title={t("account.contact.title")}
+        description={t("account.contact.description")}
       />
       <CardContent className="flex flex-col">
         {profileLoading ? (
@@ -93,10 +96,10 @@ export function DetailsTab({
                   />
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Name
+                      {t("account.contact.name")}
                     </p>
                     <p className="truncate text-sm font-semibold">
-                      {accountName || "Not added"}
+                      {accountName || t("account.notAdded")}
                     </p>
                   </div>
                 </div>
@@ -108,7 +111,7 @@ export function DetailsTab({
                     onClick={() => setEditingName(true)}
                   >
                     <Pencil />
-                    {accountName ? "Edit" : "Add"}
+                    {accountName ? t("common.edit") : t("common.add")}
                   </Button>
                 ) : null}
               </div>
@@ -121,18 +124,18 @@ export function DetailsTab({
                     handleSaveName();
                   }}
                 >
-                  <Label htmlFor="account-name">Name</Label>
+                  <Label htmlFor="account-name">{t("account.contact.name")}</Label>
                   <div className="flex gap-2">
                     <Input
                       id="account-name"
                       value={name}
                       onChange={(event) => setName(event.target.value)}
-                      placeholder="Your name"
+                      placeholder={t("account.contact.namePlaceholder")}
                       autoComplete="name"
                     />
                     <Button type="submit" disabled={savingName}>
                       {savingName ? <Spinner /> : null}
-                      Save
+                      {t("common.save")}
                     </Button>
                     <Button
                       type="button"
@@ -140,7 +143,7 @@ export function DetailsTab({
                       onClick={cancelNameEdit}
                       disabled={savingName}
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   </div>
                 </form>
@@ -156,12 +159,12 @@ export function DetailsTab({
                   />
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Phone
+                      {t("account.contact.phone")}
                     </p>
                     <p className="truncate text-sm font-semibold">
                       {accountPhone
                         ? formatPhoneNumber(accountPhone)
-                        : "Not added"}
+                        : t("account.notAdded")}
                     </p>
                   </div>
                 </div>
@@ -173,7 +176,7 @@ export function DetailsTab({
                     onClick={() => setEditingPhone(true)}
                   >
                     <Pencil />
-                    {accountPhone ? "Edit" : "Add"}
+                    {accountPhone ? t("common.edit") : t("common.add")}
                   </Button>
                 ) : null}
               </div>
@@ -186,7 +189,9 @@ export function DetailsTab({
                     handleSavePhone();
                   }}
                 >
-                  <Label htmlFor="account-phone">Phone number</Label>
+                  <Label htmlFor="account-phone">
+                    {t("account.contact.phoneNumber")}
+                  </Label>
                   <PhoneInput
                     id="account-phone"
                     value={phone}
@@ -194,7 +199,7 @@ export function DetailsTab({
                     invalid={phone.length > 0 && !isValidPhone(phone)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    You can sign in with this phone number and your password.
+                    {t("account.contact.phoneHint")}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -202,7 +207,7 @@ export function DetailsTab({
                       disabled={savingPhone || !isValidPhone(phone)}
                     >
                       {savingPhone ? <Spinner /> : null}
-                      Save phone
+                      {t("account.contact.savePhone")}
                     </Button>
                     <Button
                       type="button"
@@ -210,7 +215,7 @@ export function DetailsTab({
                       onClick={cancelPhoneEdit}
                       disabled={savingPhone}
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   </div>
                 </form>
@@ -226,10 +231,10 @@ export function DetailsTab({
                   />
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Email
+                      {t("account.contact.email")}
                     </p>
                     <p className="truncate text-sm font-semibold">
-                      {accountEmail || "Not added"}
+                      {accountEmail || t("account.notAdded")}
                     </p>
                   </div>
                 </div>
@@ -241,7 +246,7 @@ export function DetailsTab({
                     onClick={() => setEditingEmail(true)}
                   >
                     <Pencil />
-                    {accountEmail ? "Change" : "Add"}
+                    {accountEmail ? t("common.change") : t("common.add")}
                   </Button>
                 ) : null}
               </div>
@@ -255,7 +260,9 @@ export function DetailsTab({
                   }}
                 >
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="account-email">Email</Label>
+                    <Label htmlFor="account-email">
+                      {t("account.contact.email")}
+                    </Label>
                     <Input
                       id="account-email"
                       type="email"
@@ -268,26 +275,26 @@ export function DetailsTab({
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="account-email-password">
-                      Current password
+                      {t("account.contact.currentPassword")}
                     </Label>
                     <Input
                       id="account-email-password"
                       type="password"
                       autoComplete="current-password"
-                      placeholder="Confirm it's you"
+                      placeholder={t("account.contact.currentPasswordPlaceholder")}
                       value={emailPassword}
                       onChange={(event) => setEmailPassword(event.target.value)}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {accountEmail
-                      ? "Your email changes immediately. Use it next time you sign in."
-                      : "Add an email to sign in with it as well as your phone."}
+                      ? t("account.contact.emailHintChange")
+                      : t("account.contact.emailHintAdd")}
                   </p>
                   <div className="flex gap-2">
                     <Button type="submit" disabled={savingEmail}>
                       {savingEmail ? <Spinner /> : null}
-                      Save email
+                      {t("account.contact.saveEmail")}
                     </Button>
                     <Button
                       type="button"
@@ -295,13 +302,13 @@ export function DetailsTab({
                       onClick={cancelEmailEdit}
                       disabled={savingEmail}
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   </div>
                 </form>
               ) : !accountEmail ? (
-                <p className="mt-1 pl-7 text-xs text-muted-foreground">
-                  Optional. Add one later to sign in with your email too.
+                <p className="mt-1 ps-7 text-xs text-muted-foreground">
+                  {t("account.contact.emailOptional")}
                 </p>
               ) : null}
             </div>

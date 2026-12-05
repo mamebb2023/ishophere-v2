@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Bell, LayoutDashboard, ShoppingCart, User } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LanguageMenu, LanguageMenuItems } from "./LanguageMenu";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -19,7 +21,14 @@ import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SearchBar } from "@/components/ui/search-bar";
 
-export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
+export function Header({
+  withSafeArea = true,
+  showLanguage = true,
+}: {
+  withSafeArea?: boolean;
+  showLanguage?: boolean;
+}) {
+  const { t } = useTranslation();
   const { user, profile, isAdmin } = useAuth();
   const { count } = useCart();
   const { unreadCount } = useNotifications();
@@ -56,21 +65,27 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
         </div>
 
         <div className="flex items-center gap-1">
+          {showLanguage ? (
+            <div className="hidden md:flex">
+              <LanguageMenu />
+            </div>
+          ) : null}
+
           <div className="hidden md:flex items-center gap-1">
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link
                 to="/notifications"
                 aria-label={
                   unreadCount > 0
-                    ? `Notifications, ${unreadCount} unread`
-                    : "Notifications"
+                    ? t("header.notificationsUnread", { count: unreadCount })
+                    : t("header.notifications")
                 }
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 ? (
                   <span
                     key={unreadCount}
-                    className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background"
+                    className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background"
                   >
                     {formatCount(unreadCount)}
                   </span>
@@ -78,12 +93,15 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
               </Link>
             </Button>
             <Button asChild variant="ghost" size="icon" className="relative">
-              <Link to="/cart" aria-label={`Cart, ${count} items`}>
+              <Link
+                to="/cart"
+                aria-label={t("header.cartItems", { count })}
+              >
                 <ShoppingCart className="h-5 w-5" />
                 {count > 0 ? (
                   <span
                     key={count}
-                    className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
+                    className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 animate-scale-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                   >
                     {formatCount(count)}
                   </span>
@@ -92,12 +110,18 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
             </Button>
           </div>
 
+          {!user && showLanguage ? (
+            <div className="md:hidden">
+              <LanguageMenu compact />
+            </div>
+          ) : null}
+
           {user ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Account menu"
+                  aria-label={t("header.accountMenu")}
                   className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg transition-[background-color,scale] duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-expanded:bg-accent motion-reduce:active:scale-100"
                 >
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -114,7 +138,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                     {identifier && identifier !== displayName
                       ? `${identifier} · `
                       : ""}
-                    {isAdmin ? "Shop owner" : "Customer"}
+                    {isAdmin ? t("header.shopOwner") : t("header.customer")}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -142,11 +166,11 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                         aria-current={active ? "page" : undefined}
                       >
                         <item.icon />
-                        <span>{item.label}</span>
+                        <span>{t(item.labelKey)}</span>
                         {badge > 0 ? (
                           <span
                             className={cn(
-                              "ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+                              "ms-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold",
                               active
                                 ? "bg-primary-foreground text-primary"
                                 : item.badge === "notifications"
@@ -161,6 +185,12 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                     </DropdownMenuItem>
                   );
                 })}
+                {showLanguage ? (
+                  <div className="md:hidden">
+                    <DropdownMenuSeparator />
+                    <LanguageMenuItems />
+                  </div>
+                ) : null}
                 {isAdmin ? (
                   <div className="mt-1 border-t border-border pt-1">
                     <DropdownMenuItem
@@ -169,7 +199,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
                     >
                       <Link to="/admin">
                         <LayoutDashboard />
-                        Admin dashboard
+                        {t("header.adminDashboard")}
                       </Link>
                     </DropdownMenuItem>
                   </div>
@@ -178,7 +208,7 @@ export function Header({ withSafeArea = true }: { withSafeArea?: boolean }) {
             </DropdownMenu>
           ) : (
             <Button asChild size="sm" className="h-10">
-              <Link to="/auth">Sign in</Link>
+              <Link to="/auth">{t("header.signIn")}</Link>
             </Button>
           )}
         </div>

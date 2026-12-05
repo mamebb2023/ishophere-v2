@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Download, X } from "lucide-react";
 import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { useSettings } from "@/hooks/useSettings";
@@ -32,6 +33,7 @@ function readDismissedUpdateVersion(): string | null {
 }
 
 export function AppDownloadPromo() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { settings } = useSettings();
   const { latestRelease, updateAvailable } = useAppUpdate();
@@ -68,7 +70,7 @@ export function AppDownloadPromo() {
     return (
       <div
         role="banner"
-        aria-label="New app version available"
+        aria-label={t("promo.updateAvailable")}
         data-app-promo
         data-app-update
         className="relative bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] text-white"
@@ -77,7 +79,7 @@ export function AppDownloadPromo() {
           <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
           <span className="min-w-0 truncate text-xs font-medium text-white sm:text-sm">
-            Latest version available
+            {t("promo.updateAvailable")}
             {latestRelease ? (
               <span className="font-normal opacity-90">
                 {" "}
@@ -90,15 +92,15 @@ export function AppDownloadPromo() {
             to="/download"
             className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
           >
-            Update now
+            {t("promo.updateNow")}
           </Link>
 
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={dismissUpdate}
-            aria-label="Dismiss app update notice"
-            className="absolute right-2 top-1/2 size-6 -translate-y-1/2 text-white"
+            aria-label={t("promo.dismissUpdate")}
+            className="absolute end-2 top-1/2 size-6 -translate-y-1/2 text-white"
           >
             <X className="size-3.5" />
           </Button>
@@ -112,7 +114,7 @@ export function AppDownloadPromo() {
   return (
     <div
       role="banner"
-      aria-label="Download the mobile app"
+      aria-label={t("promo.downloadApp")}
       data-app-promo
       className="relative bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] text-white"
     >
@@ -120,12 +122,12 @@ export function AppDownloadPromo() {
         <Download className="size-3.5 shrink-0 sm:size-4" aria-hidden />
 
         <span className="min-w-0 truncate text-xs font-medium text-white sm:text-sm">
-          Get the app{" "}
+          {t("promo.getApp")}{" "}
           <span className="hidden font-medium text-white sm:inline md:hidden">
-            — faster browsing, quick checkout
+            {t("promo.getAppFaster")}
           </span>
           <span className="hidden font-medium text-white md:inline">
-            — faster browsing, live stock, quick checkout
+            {t("promo.getAppFasterLive")}
           </span>
         </span>
 
@@ -147,15 +149,15 @@ export function AppDownloadPromo() {
           to="/download"
           className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
         >
-          Download APK
+          {t("promo.downloadApk")}
         </Link>
 
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={dismiss}
-          aria-label="Dismiss app download promo"
-          className="absolute right-2 top-1/2 size-6 -translate-y-1/2 text-white"
+          aria-label={t("promo.dismissPromo")}
+          className="absolute end-2 top-1/2 size-6 -translate-y-1/2 text-white"
         >
           <X className="size-3.5" />
         </Button>

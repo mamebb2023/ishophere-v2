@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ export function Pagination({
   itemsPerPageOptions = [6, 9, 12, 24, 48],
   className,
 }: PaginationProps) {
+  const { t } = useTranslation();
   const displayTotalPages = Math.max(1, totalPages);
 
   // Mobile: 3 pages · Desktop: 5
@@ -71,16 +73,20 @@ export function Pagination({
       type="button"
       onClick={onClick}
       disabled={disabled || isLoading}
-      aria-label={direction === "prev" ? "Previous page" : "Next page"}
+      aria-label={
+        direction === "prev"
+          ? t("pagination.previous")
+          : t("pagination.next")
+      }
       className={cn(
         btnBase,
         "size-8 text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       {direction === "prev" ? (
-        <ChevronLeft className="size-4" />
+        <ChevronLeft className="size-4 rtl:-scale-x-100" />
       ) : (
-        <ChevronRight className="size-4" />
+        <ChevronRight className="size-4 rtl:-scale-x-100" />
       )}
     </button>
   );
@@ -92,7 +98,7 @@ export function Pagination({
       onClick={() => onPageChange(page)}
       disabled={isLoading}
       aria-current={isActive ? "page" : undefined}
-      aria-label={`Page ${page}`}
+      aria-label={t("pagination.page", { page })}
       className={cn(
         btnBase,
         "h-8 min-w-8 px-2",
@@ -107,7 +113,7 @@ export function Pagination({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("pagination.label")}
       className={cn(
         "flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-sm",
         className,
@@ -116,9 +122,9 @@ export function Pagination({
       {/* Left: per-page + indicator */}
       <div className="flex min-w-0 items-center gap-2">
         {showItemsPerPageSelector && onItemsPerPageChange ? (
-          <div className="flex items-center gap-1.5 border-r border-border pr-2">
+          <div className="flex items-center gap-1.5 border-e border-border pe-2">
             <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:inline">
-              Per page
+              {t("pagination.perPage")}
             </span>
             <Select
               value={itemsPerPage}
@@ -127,7 +133,7 @@ export function Pagination({
               }
               disabled={isLoading}
               className="h-8 w-auto py-0 text-xs sm:text-xs"
-              aria-label="Items per page"
+              aria-label={t("pagination.itemsPerPage")}
             >
               {itemsPerPageOptions.map((size) => (
                 <option key={size} value={size}>
@@ -139,7 +145,10 @@ export function Pagination({
         ) : null}
 
         <p className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-          Page {currentPage} of {displayTotalPages}
+          {t("pagination.summary", {
+            current: currentPage,
+            total: displayTotalPages,
+          })}
         </p>
       </div>
 

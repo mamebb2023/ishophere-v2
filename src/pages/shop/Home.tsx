@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -17,9 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SearchBar } from "@/components/ui/search-bar";
 import { useDragScroll } from "@/hooks/useDragScroll";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
 import { getErrorMessage } from "@/lib/format";
+import { categoryName } from "@/lib/localize";
 import {
   ITEM_SELECT,
   normalizeItem,
@@ -33,25 +36,9 @@ import {
 } from "@/lib/category-icons";
 import type { Category, Item } from "@/lib/types";
 
-const PERKS = [
-  {
-    icon: Truck,
-    title: "Delivered to your pin",
-    text: "Drop a map pin at checkout and we bring it to your door.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Live prices and stock",
-    text: "What you see is what is on the shelf right now.",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Pay when confirmed",
-    text: "No card needed. The shop confirms your order, then you pay.",
-  },
-];
-
 export function Home() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const { settings } = useSettings();
   const categoryScrollRef = useRef<HTMLDivElement>(null);
   const drag = useDragScroll(categoryScrollRef);
@@ -68,8 +55,8 @@ export function Home() {
   const [itemsError, setItemsError] = useState<string | null>(null);
 
   useSeo({
-    title: `${settings.shop_name} — Online Shopping`,
-    description: `Shop everyday essentials at ${settings.shop_name}. Browse categories, see live prices and stock, and check out quickly.`,
+    title: t("home.seoTitle", { shop: settings.shop_name }),
+    description: t("home.seoDescription", { shop: settings.shop_name }),
     path: "/",
   });
 
@@ -105,7 +92,7 @@ export function Home() {
     // failed category list rather than silently showing "0 items".
     const categoriesFailure = categoriesResult.error ?? countsResult.error;
     if (categoriesFailure) {
-      setCategoriesError(getErrorMessage(categoriesFailure));
+      setCategoriesError(getErrorMessage(categoriesFailure, t("common.error")));
     } else {
       setCategories((categoriesResult.data ?? []) as Category[]);
       const counts: Record<string, number> = {};
@@ -119,12 +106,12 @@ export function Home() {
       setCategoryCounts(counts);
     }
     if (itemsResult.error) {
-      setItemsError(getErrorMessage(itemsResult.error));
+      setItemsError(getErrorMessage(itemsResult.error, t("common.error")));
     } else {
       setItems(((itemsResult.data ?? []) as RawItem[]).map(normalizeItem));
     }
     setLoading(false);
-  }, []);
+  }, [t]);
 
   const handleCategoryScroll = useCallback(() => {
     const el = categoryScrollRef.current;
@@ -171,14 +158,13 @@ export function Home() {
           <div className="animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
               <MapPin className="h-3.5 w-3.5 text-brand-accent" />
-              Delivery to your exact location
+              {t("home.heroBadge")}
             </p>
             <h1 className="mt-5 max-w-xl text-balance text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-              Everyday essentials from {settings.shop_name}
+              {t("home.heroTitle", { shop: settings.shop_name })}
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
-              Clear prices, live stock counts, and a checkout that takes
-              seconds.
+              {t("home.heroSubtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
@@ -188,8 +174,8 @@ export function Home() {
                 className="font-bold shadow-sm"
               >
                 <Link to="/items">
-                  Shop all items
-                  <ArrowRight />
+                  {t("home.shopAllItems")}
+                  <ArrowRight className="rtl:-scale-x-100" />
                 </Link>
               </Button>
               <Button
@@ -198,7 +184,7 @@ export function Home() {
                 variant="outline"
                 className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
               >
-                <a href="#categories">Browse categories</a>
+                <a href="#categories">{t("home.browseCategories")}</a>
               </Button>
             </div>
           </div>
@@ -209,23 +195,27 @@ export function Home() {
           >
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <Truck className="h-6 w-6 text-brand-accent" />
-              <p className="mt-3 text-sm font-semibold">Fast Delivery</p>
+              <p className="mt-3 text-sm font-semibold">
+                {t("home.fastDelivery")}
+              </p>
               <p className="mt-1 text-xs text-white/80">
-                Pin your exact delivery location at checkout.
+                {t("home.fastDeliveryText")}
               </p>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <ShieldCheck className="h-6 w-6 text-brand-accent" />
-              <p className="mt-3 text-sm font-semibold">Live Stock</p>
+              <p className="mt-3 text-sm font-semibold">{t("home.liveStock")}</p>
               <p className="mt-1 text-xs text-white/80">
-                Real-time availability on every item.
+                {t("home.liveStockText")}
               </p>
             </div>
             <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
               <CheckCircle2 className="h-6 w-6 text-brand-accent" />
-              <p className="mt-2 text-sm font-semibold">Pay on Confirmation</p>
+              <p className="mt-2 text-sm font-semibold">
+                {t("home.payOnConfirmation")}
+              </p>
               <p className="mt-1 text-xs text-white/80">
-                Place your order in seconds and pay when the shop confirms.
+                {t("home.payOnConfirmationText")}
               </p>
             </div>
           </div>
@@ -235,7 +225,7 @@ export function Home() {
       {/* Categories */}
       {loading || categoriesError || categories.length > 0 ? (
         <section id="categories" className="-my-2 scroll-mt-24 sm:-my-3">
-          <h2 className="sr-only">Shop by category</h2>
+          <h2 className="sr-only">{t("home.shopByCategory")}</h2>
 
           {loading ? (
             <div className="mx-auto flex max-w-5xl justify-center-safe gap-3 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-4">
@@ -247,7 +237,7 @@ export function Home() {
               ))}
             </div>
           ) : categoriesError ? (
-            <Alert variant="error" title="Could not load categories">
+            <Alert variant="error" title={t("home.categoriesError")}>
               <p>{categoriesError}</p>
               <Button
                 variant="outline"
@@ -258,7 +248,7 @@ export function Home() {
                 }}
               >
                 <RefreshCw />
-                Try again
+                {t("common.retry")}
               </Button>
             </Alert>
           ) : (
@@ -266,13 +256,13 @@ export function Home() {
               {scrollLeft > 0 && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-8 bg-linear-to-r from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
+                  className="absolute inset-y-0 start-0 w-8 bg-linear-to-r from-background via-background to-transparent pointer-events-none z-10 rtl:bg-linear-to-l sm:w-10"
                 />
               )}
               {scrollLeft + clientWidth < scrollWidth && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 right-0 w-8 bg-linear-to-l from-background via-background to-transparent pointer-events-none z-10 sm:w-10"
+                  className="absolute inset-y-0 end-0 w-8 bg-linear-to-l from-background via-background to-transparent pointer-events-none z-10 rtl:bg-linear-to-r sm:w-10"
                 />
               )}
               <div
@@ -312,16 +302,18 @@ export function Home() {
                           className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           aria-hidden
                         >
-                          <ArrowUpRight className="h-4 w-4" />
+                          <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
                         </span>
                       </div>
 
                       <div className="min-w-0">
                         <span className="block text-balance wrap-break-word text-base font-bold leading-snug tracking-tight sm:text-lg">
-                          {category.name}
+                          {categoryName(category, language)}
                         </span>
                         <Badge className="mt-2 border-transparent bg-white px-2 py-0.5 text-[11px] text-foreground shadow-sm">
-                          {count} item{count === 1 ? "" : "s"}
+                          {count === 1
+                            ? t("home.itemCountOne")
+                            : t("home.itemCountOther", { count })}
                         </Badge>
                       </div>
                     </Link>
@@ -343,18 +335,18 @@ export function Home() {
               </span>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  Popular picks
+                  {t("home.popularPicks")}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Fresh in the shop and ready to order.
+                  {t("home.popularPicksSubtitle")}
                 </p>
               </div>
             </div>
             <div className="hidden md:flex">
               <Button asChild variant="outline" size="sm">
                 <Link to="/items">
-                  Browse all items
-                  <ArrowRight style={{ transform: "rotate(-45deg)" }} />
+                  {t("home.browseAllItems")}
+                  <ArrowRight className="rotate-[-45deg] rtl:-scale-x-100" />
                 </Link>
               </Button>
             </div>
@@ -365,8 +357,8 @@ export function Home() {
             <SearchBar className="flex-1" />
             <Button asChild variant="outline" size="sm">
               <Link to="/items">
-                All Items
-                <ArrowRight style={{ transform: "rotate(-45deg)" }} />
+                {t("home.allItems")}
+                <ArrowRight className="rotate-[-45deg] rtl:-scale-x-100" />
               </Link>
             </Button>
           </div>
@@ -388,7 +380,7 @@ export function Home() {
               ))}
             </div>
           ) : itemsError ? (
-            <Alert variant="error" title="Could not load items">
+            <Alert variant="error" title={t("home.itemsError")}>
               <p>{itemsError}</p>
               <Button
                 variant="outline"
@@ -399,7 +391,7 @@ export function Home() {
                 }}
               >
                 <RefreshCw />
-                Try again
+                {t("common.retry")}
               </Button>
             </Alert>
           ) : (
@@ -420,8 +412,8 @@ export function Home() {
           <div className="mt-8 flex justify-center">
             <Button asChild variant="outline" size="sm">
               <Link to="/items">
-                Browse all items
-                <ArrowRight />
+                {t("home.browseAllItems")}
+                <ArrowRight className="rtl:-scale-x-100" />
               </Link>
             </Button>
           </div>
@@ -431,7 +423,23 @@ export function Home() {
       {/* How shopping works: one band, divided, not three separate cards */}
       <section className="overflow-hidden rounded-3xl border bg-muted/40">
         <div className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {PERKS.map(({ icon: Icon, title, text }) => (
+          {[
+            {
+              icon: Truck,
+              title: t("home.perkDeliveryTitle"),
+              text: t("home.perkDeliveryText"),
+            },
+            {
+              icon: ShieldCheck,
+              title: t("home.perkPricesTitle"),
+              text: t("home.perkPricesText"),
+            },
+            {
+              icon: CheckCircle2,
+              title: t("home.perkPaymentTitle"),
+              text: t("home.perkPaymentText"),
+            },
+          ].map(({ icon: Icon, title, text }) => (
             <div
               key={title}
               className="group flex items-start gap-4 p-6 transition-colors duration-200 hover:bg-muted sm:p-8"
@@ -454,17 +462,16 @@ export function Home() {
       <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-foreground px-6 py-10 text-background sm:flex-row sm:items-center sm:px-12">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Ready to fill your basket?
+            {t("home.readyTitle")}
           </h2>
           <p className="mt-2 max-w-md text-sm text-background/70">
-            Pick your items, pin your location, and the shop takes it from
-            there.
+            {t("home.readySubtitle")}
           </p>
         </div>
         <Button asChild size="lg" variant="secondary" className="font-bold">
           <Link to="/items">
-            Start shopping
-            <ArrowRight />
+            {t("home.startShopping")}
+            <ArrowRight className="rtl:-scale-x-100" />
           </Link>
         </Button>
       </section>

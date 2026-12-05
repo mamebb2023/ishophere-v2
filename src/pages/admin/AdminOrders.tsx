@@ -150,7 +150,7 @@ export function AdminOrders() {
     setError(null)
     const { data, error: fetchError } = await supabase
       .from('orders')
-      .select('*, order_items(*, item:items(id, name, image_url))')
+      .select('*, order_items(*, item:items(id, name, name_ar, name_am, image_url))')
       .order('created_at', { ascending: false })
       .limit(200)
 

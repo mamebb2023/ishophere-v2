@@ -47,6 +47,8 @@ export function AdminCategories() {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [nameAr, setNameAr] = useState("");
+  const [nameAm, setNameAm] = useState("");
   const [icon, setIcon] = useState("FolderTree");
   const [color, setColor] = useState("#1e5b3a");
   const [sortOrder, setSortOrder] = useState(0);
@@ -85,6 +87,8 @@ export function AdminCategories() {
 
   function resetForm() {
     setName("");
+    setNameAr("");
+    setNameAm("");
     setIcon("FolderTree");
     setColor("#1e5b3a");
     setSortOrder(0);
@@ -99,6 +103,8 @@ export function AdminCategories() {
   function startEdit(category: Category) {
     setEditingId(category.id);
     setName(category.name);
+    setNameAr(category.name_ar ?? "");
+    setNameAm(category.name_am ?? "");
     setIcon(category.icon || "FolderTree");
     setColor(category.color || "#1e5b3a");
     setSortOrder(category.sort_order);
@@ -119,6 +125,8 @@ export function AdminCategories() {
     try {
       const payload = {
         name: trimmed,
+        name_ar: nameAr.trim() || null,
+        name_am: nameAm.trim() || null,
         slug: slugify(trimmed),
         icon,
         color,
@@ -321,6 +329,28 @@ export function AdminCategories() {
                   <span>{reservedNotice}</span>
                 </p>
               ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="category-name-ar">Name (Arabic)</Label>
+              <Input
+                id="category-name-ar"
+                value={nameAr}
+                onChange={(event) => setNameAr(event.target.value)}
+                placeholder="Arabic name"
+                maxLength={80}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="category-name-am">Name (Amharic)</Label>
+              <Input
+                id="category-name-am"
+                value={nameAm}
+                onChange={(event) => setNameAm(event.target.value)}
+                placeholder="Amharic name"
+                maxLength={80}
+              />
             </div>
 
             <div className="grid items-start gap-4 sm:grid-cols-2">

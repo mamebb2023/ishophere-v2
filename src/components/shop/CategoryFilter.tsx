@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { useDragScroll } from "@/hooks/useDragScroll";
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
+import { categoryName } from "@/lib/localize";
 import type { Category } from "@/lib/types";
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 export function CategoryFilter({
   categories,
@@ -13,6 +16,8 @@ export function CategoryFilter({
   selected: string | null;
   onSelect: (categoryId: string | null) => void;
 }) {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const categoryScrollRef = useRef<HTMLDivElement>(null);
   const drag = useDragScroll(categoryScrollRef);
 
@@ -31,7 +36,7 @@ export function CategoryFilter({
         className={cn("h-auto shrink-0 rounded-full px-3 py-1.5")}
         onClick={() => onSelect(null)}
       >
-        All items
+        {t("category.allItems")}
       </Button>
       {categories.map((category) => (
         <Button
@@ -42,7 +47,7 @@ export function CategoryFilter({
           className="h-auto shrink-0 rounded-full px-3 py-1.5"
           onClick={() => onSelect(category.id)}
         >
-          {category.name}
+          <span dir="auto">{categoryName(category, language)}</span>
         </Button>
       ))}
     </div>

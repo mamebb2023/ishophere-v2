@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Price } from "@/components/ui/price";
 import { useAuth } from "@/hooks/useAuth";
 import { useAddToCart } from "@/hooks/useAddToCart";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   absoluteUrl,
   metaDescription,
@@ -29,6 +31,11 @@ import {
   useSeo,
 } from "@/hooks/useSeo";
 import { getErrorMessage } from "@/lib/format";
+import {
+  categoryName,
+  itemDescription,
+  itemName,
+} from "@/lib/localize";
 import { shareLink, tapFeedback } from "@/lib/native";
 import { fetchItem } from "@/lib/catalog";
 import { isReservedCategory } from "@/lib/category-keywords";
@@ -36,6 +43,8 @@ import type { Item } from "@/lib/types";
 import { CategoryChip } from "@/components/shop/CategoryChip";
 
 export function ItemDetail() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const addToCart = useAddToCart();
@@ -58,11 +67,11 @@ export function ItemDetail() {
       const itemData = await fetchItem(id);
       setItem(itemData);
     } catch (fetchError) {
-      setError(getErrorMessage(fetchError));
+      setError(getErrorMessage(fetchError, t("common.error")));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     void load();
@@ -72,26 +81,32 @@ export function ItemDetail() {
     setQuantity(1);
   }, [id]);
 
+  const name = item ? itemName(item, language) : "";
+  const description = item ? itemDescription(item, language) : null;
   const fallbackDescription = item
-    ? `Buy ${item.name} at ${SITE_NAME}. ${Math.floor(item.price_cents / 100)}. ${
+    ? `${t("itemDetail.metaBuy", { name, shop: SITE_NAME })} ${
         item.stock > 0
-          ? "In stock and ready to order."
-          : "Currently out of stock."
+          ? t("itemDetail.metaInStock")
+          : t("itemDetail.metaOutOfStock")
       }`
-    : "Shop everyday essentials at Tofik Store. Browse products, see live prices and stock, and check out quickly with your phone or email.";
+    : t("itemDetail.fallbackDescription");
 
   const productJsonLd = item
     ? {
         "@context": "https://schema.org",
         "@type": "Product",
-        name: item.name,
-        description: item.description ?? fallbackDescription,
+        name,
+        description: description ?? fallbackDescription,
         sku: item.id,
         ...(item.image_url ? { image: [absoluteUrl(item.image_url)] } : {}),
         ...(item?.categories?.length
-          ? { category: item.categories.map((category) => category.name) }
+          ? {
+              category: item.categories.map((category) =>
+                categoryName(category, language),
+              ),
+            }
           : item?.category?.name
-            ? { category: [item.category.name] }
+            ? { category: [categoryName(item.category, language)] }
             : {}),
         brand: { "@type": "Brand", name: SITE_NAME },
         offers: {
@@ -117,13 +132,13 @@ export function ItemDetail() {
           {
             "@type": "ListItem",
             position: 1,
-            name: "Home",
+            name: t("nav.home"),
             item: absoluteUrl("/"),
           },
           {
             "@type": "ListItem",
             position: 2,
-            name: item.name,
+            name,
             item: absoluteUrl(`/item/${item.id}`),
           },
         ],
@@ -131,8 +146,12 @@ export function ItemDetail() {
     : null;
 
   useSeo({
-    title: item ? item.name : loading ? "Shop items" : "Item not found",
-    description: metaDescription(item?.description, fallbackDescription),
+    title: item
+      ? name
+      : loading
+        ? t("itemDetail.seoShopItems")
+        : t("itemDetail.seoNotFound"),
+    description: metaDescription(description, fallbackDescription),
     path: id ? `/item/${id}` : "/",
     image: item?.image_url,
     type: item ? "product" : "website",
@@ -148,7 +167,7 @@ export function ItemDetail() {
 
     setAdding(true);
     try {
-      await addToCart(item.id, item.name, quantity);
+      await addToCart(item.id, name, quantity);
       setQuantity(1);
     } finally {
       setAdding(false);
@@ -159,12 +178,13 @@ export function ItemDetail() {
     if (!item) return;
     void tapFeedback();
     const result = await shareLink({
-      title: item.name,
-      text: `Check out ${item.name} at ${SITE_NAME}`,
+      title: name,
+      text: t("itemDetail.shareText", { name, shop: SITE_NAME }),
       url: absoluteUrl(`/item/${item.id}`),
     });
-    if (result === "copied") toast.success("Link copied to clipboard");
-    else if (result === "unavailable") toast.error("Could not share this item");
+    if (result === "copied") toast.success(t("itemDetail.shareCopied"));
+    else if (result === "unavailable")
+      toast.error(t("itemDetail.shareUnavailable"));
   }
 
   if (loading) {
@@ -186,14 +206,12 @@ export function ItemDetail() {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="Item not found"
-        description={
-          error ?? "This item may have been removed or is no longer available."
-        }
+        title={t("itemDetail.notFoundTitle")}
+        description={error ?? t("itemDetail.notFoundDescription")}
         action={
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button asChild>
-              <Link to="/">Back to shop</Link>
+              <Link to="/">{t("itemDetail.backToShop")}</Link>
             </Button>
             {error ? (
               <Button
@@ -203,7 +221,7 @@ export function ItemDetail() {
                 }}
               >
                 <RefreshCw />
-                Try again
+                {t("common.retry")}
               </Button>
             ) : null}
           </div>
@@ -225,12 +243,12 @@ export function ItemDetail() {
         to="/"
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
-        Back to shop
+        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+        {t("itemDetail.backToShop")}
       </Link>
 
       {error ? (
-        <Alert variant="error" title="Could not refresh item">
+        <Alert variant="error" title={t("itemDetail.refreshError")}>
           <p>{error}</p>
         </Alert>
       ) : null}
@@ -239,13 +257,13 @@ export function ItemDetail() {
         <div className="relative overflow-hidden rounded-3xl border bg-muted shadow-sm">
           <ItemImage
             src={item.image_url}
-            alt={item.name}
+            alt={name}
             size="card"
             fill
-            label="No image available"
+            label={t("item.noImageAvailable")}
           />
           {featuredCategory ? (
-            <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] items-start sm:left-4 sm:top-4 sm:max-w-[calc(100%-2rem)]">
+            <div className="pointer-events-none absolute start-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] items-start sm:start-4 sm:top-4 sm:max-w-[calc(100%-2rem)]">
               <FeaturedBadge category={featuredCategory} />
             </div>
           ) : null}
@@ -259,47 +277,49 @@ export function ItemDetail() {
                 <CategoryChip key={category.id} category={category} />
               ))}
             {soldOut ? (
-              <Badge variant="destructive">Out of stock</Badge>
+              <Badge variant="destructive">{t("item.outOfStock")}</Badge>
             ) : item.stock < 5 ? (
               <Badge variant="warning">
                 <MinusCircle className="h-3 w-3" />
-                Only {item.stock} left
+                {t("item.onlyLeft", { count: item.stock })}
               </Badge>
             ) : (
               <Badge variant="success">
                 <Check className="h-3 w-3" />
-                In stock
+                {t("item.inStock")}
               </Badge>
             )}
           </div>
 
           <div>
             <h1 className="text-balance text-2xl font-semibold leading-tight sm:text-3xl">
-              {item.name}
+              {name}
             </h1>
             <p className="mt-2 text-3xl font-semibold text-primary">
               <Price cents={item.price_cents} />
             </p>
           </div>
 
-          {item.description ? (
+          {description ? (
             <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {item.description}
+              {description}
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No description provided for this item.
+              {t("itemDetail.noDescription")}
             </p>
           )}
 
           <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold">Quantity</p>
+                <p className="text-sm font-semibold">
+                  {t("itemDetail.quantity")}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {soldOut
-                    ? "This item is currently unavailable."
-                    : `${item.stock} available`}
+                    ? t("itemDetail.unavailable")
+                    : t("itemDetail.available", { count: item.stock })}
                 </p>
               </div>
               <QuantityStepper
@@ -320,14 +340,14 @@ export function ItemDetail() {
             >
               {adding ? <Spinner /> : <ShoppingCart />}
               {soldOut ? (
-                "Out of stock"
+                t("item.outOfStock")
               ) : user ? (
                 <>
-                  Add to cart ·{" "}
+                  {t("itemDetail.addToCart")} ·{" "}
                   <Price cents={item.price_cents * quantity} />
                 </>
               ) : (
-                "Sign in to add to cart"
+                t("itemDetail.signInToAdd")
               )}
             </Button>
 
@@ -340,11 +360,11 @@ export function ItemDetail() {
               }}
             >
               <Share2 />
-              Share this item
+              {t("itemDetail.share")}
             </Button>
 
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              No online payment required — the shop confirms your order.
+              {t("itemDetail.noPayment")}
             </p>
           </div>
         </div>

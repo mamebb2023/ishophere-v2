@@ -8,6 +8,7 @@ import {
 import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { Fingerprint, LockKeyhole, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/hooks/useAuth";
@@ -27,6 +28,7 @@ const UNLOCK_GRACE_MS = 10_000;
  * lock and the app was reopened after being in the background.
  */
 export function BiometricLock() {
+  const { t } = useTranslation();
   const { user, loading, signOut } = useAuth();
   const enabled = useSyncExternalStore(
     subscribeToAppLock,
@@ -35,7 +37,9 @@ export function BiometricLock() {
   );
   const [locked, setLocked] = useState(isAppLockEnabled);
   const [unlocking, setUnlocking] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<"failed" | "signOutFailed" | null>(
+    null,
+  );
   const prompted = useRef(false);
   const hiddenAt = useRef<number | null>(null);
   const lastUnlockedAt = useRef(0);
@@ -53,9 +57,7 @@ export function BiometricLock() {
         lastUnlockedAt.current = Date.now();
         setLocked(false);
       } else if (result === "failed") {
-        setMessage(
-          "Could not confirm it’s you. Try again, or use your device PIN.",
-        );
+        setMessage("failed");
       }
     } finally {
       inFlight.current = false;
@@ -125,7 +127,7 @@ export function BiometricLock() {
       prompted.current = false;
       setLocked(false);
     } catch {
-      setMessage("Could not sign out. Check your connection and try again.");
+      setMessage("signOutFailed");
     }
   }
 
@@ -145,7 +147,7 @@ export function BiometricLock() {
             alt=""
             className="h-20 w-20 rounded-2xl shadow-md"
           />
-          <span className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-primary shadow-sm">
+          <span className="absolute -bottom-2 -end-2 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-primary shadow-sm">
             <LockKeyhole aria-hidden="true" className="h-4 w-4" />
           </span>
         </div>
@@ -154,10 +156,10 @@ export function BiometricLock() {
             id="app-lock-title"
             className="text-2xl font-semibold tracking-tight"
           >
-            Tofik Store is locked
+            {t("appLock.title")}
           </h1>
           <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Unlock with your fingerprint, face, or device PIN to continue.
+            {t("appLock.description")}
           </p>
         </div>
       </div>
@@ -171,11 +173,11 @@ export function BiometricLock() {
           disabled={unlocking}
         >
           {unlocking ? <Spinner /> : <Fingerprint />}
-          {unlocking ? "Waiting for unlock…" : "Unlock"}
+          {unlocking ? t("appLock.unlocking") : t("appLock.unlock")}
         </Button>
         {message ? (
           <p role="alert" className="text-sm text-destructive">
-            {message}
+            {message === "failed" ? t("appLock.failed") : t("appLock.signOutFailed")}
           </p>
         ) : null}
         <Button
@@ -185,7 +187,7 @@ export function BiometricLock() {
           }}
         >
           <LogOut />
-          Sign out instead
+          {t("appLock.signOutInstead")}
         </Button>
       </div>
     </div>

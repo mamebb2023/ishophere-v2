@@ -1,35 +1,105 @@
-export function getErrorMessage(error: unknown): string {
-  if (!error) return "Something went wrong. Please try again.";
+import { DEFAULT_LANGUAGE, formatLocale, type AppLanguage } from "./languages";
+
+const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
+
+export function getErrorMessage(
+  error: unknown,
+  fallback = DEFAULT_ERROR_MESSAGE,
+): string {
+  if (!error) return fallback;
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;
   if (typeof error === "object" && "message" in error) {
     const message = (error as { message?: unknown }).message;
     if (typeof message === "string" && message.length > 0) return message;
   }
-  return "Something went wrong. Please try again.";
+  return fallback;
 }
 
-export function formatDate(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+const dateTimeFormatters = new Map<string, Intl.DateTimeFormat>();
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+function dateTimeFormatter(language: AppLanguage): Intl.DateTimeFormat {
+  const locale = formatLocale(language);
+  const cached = dateTimeFormatters.get(locale);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+    calendar: "gregory",
+    numberingSystem: "latn",
+  });
+  dateTimeFormatters.set(locale, formatter);
+  return formatter;
 }
 
-export function formatRelativeTime(value: string): string {
+function dateFormatter(language: AppLanguage): Intl.DateTimeFormat {
+  const locale = formatLocale(language);
+  const cached = dateFormatters.get(locale);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    calendar: "gregory",
+    numberingSystem: "latn",
+  });
+  dateFormatters.set(locale, formatter);
+  return formatter;
+}
+
+function relativeFormatter(language: AppLanguage): Intl.RelativeTimeFormat {
+  const locale = formatLocale(language);
+  const cached = relativeFormatters.get(locale);
+  if (cached) return cached;
+
+  const formatter = new Intl.RelativeTimeFormat(locale, {
+    numeric: "auto",
+    style: "short",
+  });
+  relativeFormatters.set(locale, formatter);
+  return formatter;
+}
+
+export function formatDate(
+  value: string,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): string {
+  return dateTimeFormatter(language).format(new Date(value));
+}
+
+export function formatShortDate(
+  value: string,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): string {
+  return dateFormatter(language).format(new Date(value));
+}
+
+export function formatRelativeTime(
+  value: string,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): string {
   const elapsed = Date.now() - new Date(value).getTime();
   const minute = 60_000;
   const hour = 60 * minute;
   const day = 24 * hour;
+  const formatter = relativeFormatter(language);
 
-  if (!Number.isFinite(elapsed) || elapsed < minute) return "Just now";
-  if (elapsed < hour) return `${Math.floor(elapsed / minute)}m ago`;
-  if (elapsed < day) return `${Math.floor(elapsed / hour)}h ago`;
-  if (elapsed < 7 * day) return `${Math.floor(elapsed / day)}d ago`;
+  if (!Number.isFinite(elapsed) || elapsed < minute) {
+    return formatter.format(0, "second");
+  }
+  if (elapsed < hour) {
+    return formatter.format(-Math.floor(elapsed / minute), "minute");
+  }
+  if (elapsed < day) {
+    return formatter.format(-Math.floor(elapsed / hour), "hour");
+  }
+  if (elapsed < 7 * day) {
+    return formatter.format(-Math.floor(elapsed / day), "day");
+  }
 
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-    new Date(value),
-  );
+  return formatShortDate(value, language);
 }
 
 export function formatCount(value: number): string {

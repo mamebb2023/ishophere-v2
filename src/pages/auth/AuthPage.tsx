@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import type { FieldErrors, Resolver, ResolverResult } from "react-hook-form";
@@ -26,10 +27,10 @@ import { useSeo } from "@/hooks/useSeo";
 import { getErrorMessage } from "@/lib/format";
 import { takePendingCartAction } from "@/lib/pendingCart";
 import {
-  phoneSignInSchema,
-  phoneSignUpSchema,
-  signInSchema,
-  signUpSchema,
+  createPhoneSignInSchema,
+  createPhoneSignUpSchema,
+  createSignInSchema,
+  createSignUpSchema,
 } from "@/lib/validation";
 
 type Mode = "signin" | "signup";
@@ -60,12 +61,17 @@ function PasswordVisibilityToggle({
   onToggle: () => void;
   label: string;
 }) {
+  const { t } = useTranslation();
+
   return (
     <button
       type="button"
       onClick={onToggle}
-      className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={`${visible ? "Hide" : "Show"} ${label}`}
+      className="absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={t(
+        visible ? "auth.hidePassword" : "auth.showPassword",
+        { label },
+      )}
       aria-pressed={visible}
     >
       {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -74,6 +80,7 @@ function PasswordVisibilityToggle({
 }
 
 export function AuthPage() {
+  const { t } = useTranslation();
   const { user, signIn, signUp } = useAuth();
   const { add } = useCart();
   const navigate = useNavigate();
@@ -87,9 +94,8 @@ export function AuthPage() {
   const completedRef = useRef(false);
 
   useSeo({
-    title: "Login or create an account",
-    description:
-      "Sign in to Tofik Store with your email or phone to save your cart, check out faster, and track your orders.",
+    title: t("auth.seoTitle"),
+    description: t("auth.seoDescription"),
     path: "/auth",
     noIndex: true,
   });
@@ -105,11 +111,11 @@ export function AuthPage() {
       const schema =
         mode === "signup"
           ? identifier === "phone"
-            ? phoneSignUpSchema
-            : signUpSchema
+            ? createPhoneSignUpSchema(t)
+            : createSignUpSchema(t)
           : identifier === "phone"
-            ? phoneSignInSchema
-            : signInSchema;
+            ? createPhoneSignInSchema(t)
+            : createSignInSchema(t);
 
       const result = schema.safeParse(values);
       if (result.success) {
@@ -129,7 +135,7 @@ export function AuthPage() {
         errors: errors as FieldErrors<AuthValues>,
       };
     },
-    [mode, identifier],
+    [mode, identifier, t],
   );
 
   const {
@@ -152,14 +158,14 @@ export function AuthPage() {
       if (pending) {
         try {
           await add(pending.itemId, pending.quantity);
-          toast.success("Your cart is ready");
+          toast.success(t("auth.cartReady"));
         } catch (error) {
-          toast.error(getErrorMessage(error));
+          toast.error(getErrorMessage(error, t("common.error")));
         }
       }
       navigate(next, { replace: true });
     })();
-  }, [user, add, navigate, next]);
+  }, [user, add, navigate, next, t]);
 
   async function onSubmit(values: AuthValues) {
     setSubmitting(true);
@@ -183,10 +189,7 @@ export function AuthPage() {
           redirectPath: "/auth",
         });
         if (needsConfirmation) {
-          toast.error(
-            "Account created, but it is not ready to sign in yet. Contact the shop.",
-            { duration: 8000 },
-          );
+          toast.error(t("auth.phoneNotReady"), { duration: 8000 });
         }
         return;
       }
@@ -202,7 +205,7 @@ export function AuthPage() {
         reset(EMPTY_VALUES);
       }
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSubmitting(false);
     }
@@ -233,12 +236,12 @@ export function AuthPage() {
           className="mx-auto mb-3 h-12 w-12 rounded-sm object-cover shadow-sm"
         />
         <h1 className="text-2xl font-semibold tracking-tight">
-          {mode === "signin" ? "Welcome back" : "Create your account"}
+          {mode === "signin" ? t("auth.welcomeBack") : t("auth.createAccount")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "signin"
-            ? "Sign in with your email or phone to add items and check out."
-            : "A free account keeps your cart saved across devices."}
+            ? t("auth.signInSubtitle")
+            : t("auth.signUpSubtitle")}
         </p>
       </div>
 
@@ -254,7 +257,7 @@ export function AuthPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Login
+              {t("auth.loginTab")}
             </button>
             <button
               type="button"
@@ -265,13 +268,13 @@ export function AuthPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Create Account
+              {t("auth.createTab")}
             </button>
           </div>
 
           <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-3 py-2">
             <span className="text-xs font-medium text-muted-foreground">
-              {mode === "signin" ? "Sign in with" : "Sign up with"}
+              {mode === "signin" ? t("auth.signInWith") : t("auth.signUpWith")}
             </span>
             <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-0.5">
               <button
@@ -285,7 +288,7 @@ export function AuthPage() {
                 }`}
               >
                 <Phone className="h-3.5 w-3.5" />
-                Phone
+                {t("auth.phone")}
               </button>
               <button
                 type="button"
@@ -298,15 +301,14 @@ export function AuthPage() {
                 }`}
               >
                 <Mail className="h-3.5 w-3.5" />
-                Email
+                {t("auth.email")}
               </button>
             </div>
           </div>
 
           {confirmationSent ? (
-            <Alert variant="success" title="Check your email">
-              We sent a confirmation link to your inbox. Confirm your email,
-              then sign in here.
+            <Alert variant="success" title={t("auth.confirmationTitle")}>
+              {t("auth.confirmationBody")}
             </Alert>
           ) : (
             <form
@@ -315,15 +317,15 @@ export function AuthPage() {
             >
               {mode === "signup" ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="name">Name</Label>
+                  <Label htmlFor="name">{t("auth.name")}</Label>
                   <div className="relative">
-                    <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <UserRound className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       id="name"
                       type="text"
                       autoComplete="name"
-                      placeholder="Your name"
-                      className="pl-9"
+                      placeholder={t("auth.namePlaceholder")}
+                      className="ps-9"
                       {...register("name")}
                     />
                   </div>
@@ -337,7 +339,7 @@ export function AuthPage() {
 
               {identifier === "phone" ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="phone">Phone number</Label>
+                  <Label htmlFor="phone">{t("auth.phoneNumber")}</Label>
                   <Controller
                     control={control}
                     name="phone"
@@ -362,16 +364,16 @@ export function AuthPage() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{t("auth.email")}</Label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Mail className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       id="email"
                       type="email"
                       autoComplete="email"
                       inputMode="email"
                       placeholder="you@example.com"
-                      className="pl-9"
+                      className="ps-9"
                       {...register("email")}
                     />
                   </div>
@@ -384,23 +386,23 @@ export function AuthPage() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Lock className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete={
                       mode === "signin" ? "current-password" : "new-password"
                     }
-                    placeholder="At least 6 characters"
-                    className="pl-9 pr-11"
+                    placeholder={t("auth.passwordPlaceholder")}
+                    className="ps-9 pe-11"
                     {...register("password")}
                   />
                   <PasswordVisibilityToggle
                     visible={showPassword}
                     onToggle={() => setShowPassword((value) => !value)}
-                    label="password"
+                    label={t("auth.passwordLabel")}
                   />
                 </div>
                 {errors.password ? (
@@ -412,21 +414,23 @@ export function AuthPage() {
 
               {mode === "signup" ? (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="confirmPassword">Confirm password</Label>
+                  <Label htmlFor="confirmPassword">
+                    {t("auth.confirmPassword")}
+                  </Label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Lock className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
                       autoComplete="new-password"
-                      placeholder="Re-enter your password"
-                      className="pl-9 pr-11"
+                      placeholder={t("auth.confirmPasswordPlaceholder")}
+                      className="ps-9 pe-11"
                       {...register("confirmPassword")}
                     />
                     <PasswordVisibilityToggle
                       visible={showConfirmPassword}
                       onToggle={() => setShowConfirmPassword((value) => !value)}
-                      label="confirm password"
+                      label={t("auth.confirmPasswordLabel")}
                     />
                   </div>
                   {errors.confirmPassword ? (
@@ -439,8 +443,12 @@ export function AuthPage() {
 
               <Button type="submit" size="lg" disabled={submitting}>
                 {submitting ? <Spinner /> : null}
-                {mode === "signin" ? "Sign in" : "Create account"}
-                {!submitting ? <ArrowRight /> : null}
+                {mode === "signin"
+                  ? t("auth.signIn")
+                  : t("auth.createAccountButton")}
+                {!submitting ? (
+                  <ArrowRight className="rtl:-scale-x-100" />
+                ) : null}
               </Button>
             </form>
           )}
@@ -452,8 +460,8 @@ export function AuthPage() {
           to="/"
           className="inline-flex items-center justify-center gap-1.5 font-medium text-primary hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to store
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+          {t("auth.backToStore")}
         </Link>
       </div>
     </div>

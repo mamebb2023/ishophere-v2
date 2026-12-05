@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { LayoutDashboard, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate } from "@/lib/format";
+import { useFormat } from "@/hooks/useFormat";
 import { AccountTabs } from "@/components/account/AccountTabs";
 import type { AccountTab } from "@/components/account/AccountTabs";
 
@@ -25,6 +26,9 @@ export function ProfileSidebar({
   activeTab,
   setActiveTab,
 }: ProfileSidebarProps) {
+  const { t } = useTranslation();
+  const { formatDate } = useFormat();
+
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
       <Card>
@@ -43,14 +47,18 @@ export function ProfileSidebar({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            {isAdmin ? "Shop owner" : "Customer"}
-            {user?.created_at ? ` · Joined ${formatDate(user.created_at)}` : ""}
+            {isAdmin ? t("account.shopOwner") : t("account.customer")}
+            {user?.created_at
+              ? ` · ${t("account.joined", {
+                  date: formatDate(user.created_at),
+                })}`
+              : ""}
           </p>
           {isAdmin ? (
             <Button asChild size="sm" variant="outline" className="w-full">
               <Link to="/admin">
-                <LayoutDashboard />
-                Admin dashboard
+                <LayoutDashboard className="rtl:-scale-x-100" />
+                {t("account.adminDashboard")}
               </Link>
             </Button>
           ) : null}

@@ -9,9 +9,16 @@ import {
 
 export type NavBadge = "cart" | "notifications";
 
+export type NavLabelKey =
+  | "nav.home"
+  | "nav.shop"
+  | "nav.cart"
+  | "nav.notifications"
+  | "nav.account";
+
 export interface NavItem {
   to: string;
-  label: string;
+  labelKey: NavLabelKey;
   icon: LucideIcon;
   /** Highlight only on an exact path match (used for the home route). */
   end?: boolean;
@@ -19,16 +26,16 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { to: "/", label: "Home", icon: House, end: true },
-  { to: "/items", label: "Shop", icon: Store },
-  { to: "/cart", label: "Cart", icon: ShoppingCart, badge: "cart" },
+  { to: "/", labelKey: "nav.home", icon: House, end: true },
+  { to: "/items", labelKey: "nav.shop", icon: Store },
+  { to: "/cart", labelKey: "nav.cart", icon: ShoppingCart, badge: "cart" },
   {
     to: "/notifications",
-    label: "Notifications",
+    labelKey: "nav.notifications",
     icon: Bell,
     badge: "notifications",
   },
-  { to: "/account", label: "Account", icon: UserRound },
+  { to: "/account", labelKey: "nav.account", icon: UserRound },
 ];
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ChevronRight, ReceiptText } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -6,7 +7,9 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, getErrorMessage } from "@/lib/format";
+import { useFormat } from "@/hooks/useFormat";
+import { getErrorMessage } from "@/lib/format";
+import { shortOrderId } from "@/lib/localize";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { OrderStatus } from "@/lib/types";
 import { PanelHeader } from "./PanelHeader";
@@ -19,6 +22,8 @@ interface OrderSummary {
 }
 
 export function OrderHistoryCard({ userId }: { userId?: string }) {
+  const { t } = useTranslation();
+  const { formatDate } = useFormat();
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [loading, setLoading] = useState(
     isSupabaseConfigured && Boolean(userId),
@@ -45,7 +50,7 @@ export function OrderHistoryCard({ userId }: { userId?: string }) {
 
       if (!active) return;
       if (fetchError) {
-        setError(getErrorMessage(fetchError));
+        setError(getErrorMessage(fetchError, t("common.error")));
       } else {
         setOrders((data ?? []) as OrderSummary[]);
       }
@@ -55,14 +60,14 @@ export function OrderHistoryCard({ userId }: { userId?: string }) {
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, t]);
 
   return (
     <Card>
       <PanelHeader
         icon={ReceiptText}
-        title="Order history"
-        description="Every order you've placed with this account."
+        title={t("account.orders.title")}
+        description={t("account.orders.description")}
       />
       <CardContent>
         {loading ? (
@@ -72,12 +77,12 @@ export function OrderHistoryCard({ userId }: { userId?: string }) {
             ))}
           </div>
         ) : error ? (
-          <Alert variant="error" title="Could not load orders">
+          <Alert variant="error" title={t("account.orders.loadError")}>
             <p>{error}</p>
           </Alert>
         ) : orders.length === 0 ? (
           <p className="rounded-xl border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
-            No orders yet. Items you order will show up here.
+            {t("account.orders.empty")}
           </p>
         ) : (
           <ul className="divide-y overflow-hidden rounded-xl border">
@@ -89,7 +94,7 @@ export function OrderHistoryCard({ userId }: { userId?: string }) {
                 >
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-semibold">
-                      #{order.id.slice(0, 8).toUpperCase()}
+                      #{shortOrderId(order.id)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {formatDate(order.created_at)}
@@ -101,7 +106,7 @@ export function OrderHistoryCard({ userId }: { userId?: string }) {
                   </span>
                   <ChevronRight
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    className="h-4 w-4 shrink-0 text-muted-foreground rtl:-scale-x-100"
                   />
                 </Link>
               </li>
