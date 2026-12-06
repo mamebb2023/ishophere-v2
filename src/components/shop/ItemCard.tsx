@@ -15,10 +15,21 @@ import { useCart } from "@/hooks/useCart";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getErrorMessage } from "@/lib/format";
+import { compareAtPriceCents } from "@/lib/money";
 import { itemDescription, itemName } from "@/lib/localize";
 import { tapFeedback } from "@/lib/native";
 import type { Item } from "@/lib/types";
 import { Price } from "@/components/ui/price";
+
+const NEW_ITEM_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+
+function isNewItem(createdAt: string): boolean {
+  const createdTime = new Date(createdAt).getTime();
+  return (
+    Number.isFinite(createdTime) &&
+    Date.now() - createdTime < NEW_ITEM_WINDOW_MS
+  );
+}
 
 export function ItemCard({ item }: { item: Item }) {
   const { t } = useTranslation();
@@ -33,6 +44,11 @@ export function ItemCard({ item }: { item: Item }) {
   const quantity = cartLine?.quantity ?? 0;
   const soldOut = item.stock <= 0;
   const lowStock = item.stock > 0 && item.stock < 5;
+  const isNew = isNewItem(item.created_at);
+  const compareAtCents = compareAtPriceCents(
+    item.price_cents,
+    item.discount_percent,
+  );
   const categories = item.categories?.length
     ? item.categories
     : item.category
@@ -88,22 +104,29 @@ export function ItemCard({ item }: { item: Item }) {
               label={t("item.noImage")}
             />
 
-            {soldOut || featuredCategory || lowStock ? (
-              <div className="pointer-events-none absolute inset-s-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1 sm:inset-s-2 sm:top-2 sm:max-w-[calc(100%-1rem)]">
-                {soldOut ? (
-                  <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
-                    {t("item.soldOut")}
-                  </Badge>
-                ) : null}
-                {featuredCategory ? (
-                  <FeaturedBadge category={featuredCategory} />
-                ) : null}
-                {lowStock ? (
-                  <Badge
-                    variant="warning"
-                    className="px-2 text-[10px] shadow-sm sm:px-2.5 sm:text-xs"
-                  >
-                    {t("item.onlyLeft", { count: item.stock })}
+            {soldOut || featuredCategory || lowStock || isNew ? (
+              <div className="pointer-events-none absolute inset-x-1.5 top-1.5 z-10 flex items-start justify-between gap-1 sm:inset-x-2 sm:top-2">
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  {soldOut ? (
+                    <Badge className="border-transparent bg-foreground px-2 text-[10px] text-background shadow-sm sm:px-2.5 sm:text-xs">
+                      {t("item.soldOut")}
+                    </Badge>
+                  ) : null}
+                  {featuredCategory ? (
+                    <FeaturedBadge category={featuredCategory} />
+                  ) : null}
+                  {lowStock ? (
+                    <Badge
+                      variant="warning"
+                      className="px-2 text-[10px] shadow-sm sm:px-2.5 sm:text-xs"
+                    >
+                      {t("item.onlyLeft", { count: item.stock })}
+                    </Badge>
+                  ) : null}
+                </div>
+                {isNew ? (
+                  <Badge className="shrink-0 border-transparent bg-success px-2 text-[10px] text-success-foreground shadow-sm sm:px-2.5 sm:text-xs">
+                    {t("item.new")}
                   </Badge>
                 ) : null}
               </div>
@@ -133,10 +156,22 @@ export function ItemCard({ item }: { item: Item }) {
             </p>
           ) : null}
           <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-            <Price
-              cents={item.price_cents}
-              className="text-base font-bold text-primary sm:text-xl"
-            />
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              {compareAtCents !== null ? (
+                <span className="inline-flex items-baseline">
+                  <span className="sr-only">{t("item.originalPrice")}: </span>
+                  <Price
+                    cents={compareAtCents}
+                    strike
+                    className="text-xs font-medium text-destructive sm:text-sm"
+                  />
+                </span>
+              ) : null}
+              <Price
+                cents={item.price_cents}
+                className="text-base font-bold text-primary sm:text-xl"
+              />
+            </div>
             {item.stock >= 5 ? (
               <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

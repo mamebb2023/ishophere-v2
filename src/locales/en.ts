@@ -143,6 +143,8 @@ const en = {
     addToCart: "Add to cart",
     outOfStock: "Out of stock",
     noImage: "No image",
+    new: "New",
+    originalPrice: "Original price",
     noImageAvailable: "No image available",
   },
   home: {

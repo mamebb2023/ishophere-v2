@@ -85,6 +85,11 @@ const itemSchema = z.object({
       "Use a valid price, e.g. 12.99",
     )
     .refine((value) => Number(value) > 0, "Price must be greater than zero"),
+  discount_percent: z
+    .number()
+    .int("Use a whole percentage")
+    .min(0, "Percentage cannot be negative")
+    .max(100, "Percentage cannot exceed 100"),
   stock: z.number().int().min(0, "Stock cannot be negative").max(100000),
   category_ids: z.array(z.string()),
   sort_order: z.number().int().min(0).max(100000),
@@ -121,6 +126,7 @@ export function AdminItemForm() {
       description_ar: "",
       description_am: "",
       price: "",
+      discount_percent: 10,
       stock: 0,
       category_ids: [],
       sort_order: 0,
@@ -192,6 +198,7 @@ export function AdminItemForm() {
           description_ar: item.description_ar ?? "",
           description_am: item.description_am ?? "",
           price: centsToPrice(item.price_cents),
+          discount_percent: item.discount_percent ?? 10,
           stock: item.stock,
           category_ids: categoryIds,
           sort_order: item.sort_order,
@@ -224,6 +231,7 @@ export function AdminItemForm() {
         description_ar: values.description_ar?.trim() || null,
         description_am: values.description_am?.trim() || null,
         price_cents: priceToCents(values.price),
+        discount_percent: values.discount_percent,
         stock: values.stock,
         category_id: categoryIds[0] ?? null,
         sort_order: values.sort_order,
@@ -441,6 +449,27 @@ export function AdminItemForm() {
               </div>
 
               <div className="flex flex-col gap-1.5">
+                <Label htmlFor="discount_percent">Discount %</Label>
+                <Input
+                  id="discount_percent"
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={1}
+                  {...register("discount_percent", { valueAsNumber: true })}
+                />
+                {errors.discount_percent ? (
+                  <p className="text-sm text-destructive">
+                    {errors.discount_percent.message}
+                  </p>
+                ) : null}
+                <p className="text-xs text-muted-foreground">
+                  Adds a crossed-out original price: 10 shows a 100 item as 110.
+                  Customers still pay 100. Set 0 to hide it.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <Label>Categories</Label>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

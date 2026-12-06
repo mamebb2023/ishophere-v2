@@ -31,6 +31,7 @@ import {
   useSeo,
 } from "@/hooks/useSeo";
 import { getErrorMessage } from "@/lib/format";
+import { compareAtPriceCents } from "@/lib/money";
 import {
   categoryName,
   itemDescription,
@@ -232,6 +233,10 @@ export function ItemDetail() {
 
   const soldOut = item.stock <= 0;
   const maxQuantity = Math.max(1, Math.min(item.stock, 99));
+  const compareAtCents = compareAtPriceCents(
+    item.price_cents,
+    item.discount_percent,
+  );
   const categories =
     item.categories?.length ? item.categories : item.category ? [item.category] : [];
   const featuredCategory =
@@ -295,9 +300,21 @@ export function ItemDetail() {
             <h1 className="text-balance text-2xl font-semibold leading-tight sm:text-3xl">
               {name}
             </h1>
-            <p className="mt-2 text-3xl font-semibold text-primary">
-              <Price cents={item.price_cents} />
-            </p>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              {compareAtCents !== null ? (
+                <span className="inline-flex items-baseline">
+                  <span className="sr-only">{t("item.originalPrice")}: </span>
+                  <Price
+                    cents={compareAtCents}
+                    strike
+                    className="text-sm font-medium text-destructive sm:text-base"
+                  />
+                </span>
+              ) : null}
+              <p className="text-3xl font-semibold text-primary">
+                <Price cents={item.price_cents} />
+              </p>
+            </div>
           </div>
 
           {description ? (

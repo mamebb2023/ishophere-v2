@@ -54,6 +54,21 @@ export function formatAmount(
   return getAmountFormatter(language).format(cents / 100);
 }
 
+/**
+ * Display-only "original" price shown crossed out next to the real price.
+ * A 10% setting shows a 100.00 item as 110.00; the charged price is unchanged.
+ * Returns null when the percentage is zero or unavailable.
+ */
+export function compareAtPriceCents(
+  priceCents: number,
+  discountPercent?: number | null,
+): number | null {
+  const percent = Number(discountPercent);
+  if (!Number.isFinite(percent) || percent <= 0) return null;
+
+  return Math.round((priceCents * (100 + Math.min(percent, 100))) / 100);
+}
+
 export function priceToCents(value: string): number {
   const normalized = normalizeNumericInput(value);
   return Math.round(Number(normalized) * 100);

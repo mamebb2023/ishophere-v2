@@ -47,6 +47,8 @@ export interface Item {
   description_ar?: string | null;
   description_am?: string | null;
   price_cents: number;
+  /** Storefront-only percentage used to show a crossed-out original price. */
+  discount_percent?: number | null;
   stock: number;
   image_url: string | null;
   is_available: boolean;

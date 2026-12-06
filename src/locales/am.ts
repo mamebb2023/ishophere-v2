@@ -146,6 +146,8 @@ const am: typeof en = {
     addToCart: "ወደ ጋሪ ጨምር",
     outOfStock: "ከክምችት ውጪ",
     noImage: "ምስል የለም",
+    new: "አዲስ",
+    originalPrice: "የመጀመሪያ ዋጋ",
     noImageAvailable: "ምስል አልተገኘም",
   },
   home: {

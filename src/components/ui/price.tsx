@@ -11,6 +11,8 @@ interface PriceProps {
   currency?: CurrencyCode;
   className?: string;
   iconClassName?: string;
+  /** Draw a line through the amount (used for compare-at prices). */
+  strike?: boolean;
 }
 
 /** Price amount rendered with the shop's currency icon instead of a text label. */
@@ -19,6 +21,7 @@ export function Price({
   currency,
   className,
   iconClassName,
+  strike = false,
 }: PriceProps) {
   const { settings } = useSettings();
   const { formatAmount, formatMoney } = useFormat();
@@ -36,7 +39,9 @@ export function Price({
         "aria-hidden": true,
         className: cn("h-[0.95em] w-[0.95em] shrink-0 self-center", iconClassName),
       })}
-      <span aria-hidden>{formatAmount(cents)}</span>
+      <span aria-hidden className={cn(strike && "line-through")}>
+        {formatAmount(cents)}
+      </span>
     </span>
   );
 }

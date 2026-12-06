@@ -144,6 +144,8 @@ const ar: typeof en = {
     addToCart: "أضف إلى السلة",
     outOfStock: "غير متوفر",
     noImage: "لا توجد صورة",
+    new: "جديد",
+    originalPrice: "السعر الأصلي",
     noImageAvailable: "لا توجد صورة متاحة",
   },
   home: {
