@@ -155,29 +155,21 @@ export function ItemCard({ item }: { item: Item }) {
               {description}
             </p>
           ) : null}
-          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-              {compareAtCents !== null ? (
-                <span className="inline-flex items-baseline">
-                  <span className="sr-only">{t("item.originalPrice")}: </span>
-                  <Price
-                    cents={compareAtCents}
-                    strike
-                    className="text-xs font-medium text-destructive sm:text-sm"
-                  />
-                </span>
-              ) : null}
-              <Price
-                cents={item.price_cents}
-                className="text-base font-bold text-primary sm:text-xl"
-              />
-            </div>
-            {item.stock >= 5 ? (
-              <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                {t("item.inStock")}
+          <div className="mt-auto flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 pt-2">
+            {compareAtCents !== null ? (
+              <span className="inline-flex items-baseline">
+                <span className="sr-only">{t("item.originalPrice")}: </span>
+                <Price
+                  cents={compareAtCents}
+                  strike
+                  className="text-xs font-medium text-destructive sm:text-sm"
+                />
               </span>
             ) : null}
+            <Price
+              cents={item.price_cents}
+              className="text-base font-bold text-primary sm:text-xl"
+            />
           </div>
         </div>
       </Link>

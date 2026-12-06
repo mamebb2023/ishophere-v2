@@ -56,7 +56,7 @@ export function NotificationsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {unreadCount > 0
               ? unreadCount === 1
-                ? t("notifications.unreadOne")
+                ? t("notifications.unreadOne", { count: unreadCount })
                 : t("notifications.unreadOther", { count: unreadCount })
               : t("notifications.allCaughtUp")}
           </p>

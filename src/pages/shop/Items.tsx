@@ -353,7 +353,7 @@ export function Items() {
           {loading
             ? t("items.loading")
             : filteredItems.length === 1
-              ? t("items.availableOne")
+              ? t("items.availableOne", { count: filteredItems.length })
               : t("items.availableOther", { count: filteredItems.length })}
         </p>
       </div>

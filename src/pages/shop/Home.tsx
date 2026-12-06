@@ -312,7 +312,7 @@ export function Home() {
                         </span>
                         <Badge className="mt-2 border-transparent bg-white px-2 py-0.5 text-[11px] text-foreground shadow-sm">
                           {count === 1
-                            ? t("home.itemCountOne")
+                            ? t("home.itemCountOne", { count })
                             : t("home.itemCountOther", { count })}
                         </Badge>
                       </div>

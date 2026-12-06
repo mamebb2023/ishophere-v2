@@ -117,7 +117,7 @@ export function Cart() {
           </div>
           <p className="text-sm text-muted-foreground">
             {count === 1
-              ? t("cart.readyOne")
+              ? t("cart.readyOne", { count })
               : t("cart.readyOther", { count })}
           </p>
         </div>
