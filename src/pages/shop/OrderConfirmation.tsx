@@ -199,7 +199,7 @@ export function OrderConfirmation() {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">
-                  {t("checkout.serviceFee")}
+                  {t("checkout.deliveryFee")}
                 </span>
                 <span className="font-semibold">
                   <Price cents={order.fee_cents} />

@@ -440,7 +440,7 @@ export function Checkout() {
               value: <Price cents={subtotalCents} />,
             },
             {
-              label: t("checkout.serviceFee"),
+              label: t("checkout.deliveryFee"),
               value: <Price cents={CHECKOUT_FEE_CENTS} />,
             },
           ]}

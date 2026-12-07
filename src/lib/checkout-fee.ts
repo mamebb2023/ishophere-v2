@@ -4,4 +4,4 @@
  * public.place_order() so the stored order total always includes it.
  */
 export const CHECKOUT_FEE_CENTS = 2500;
-export const CHECKOUT_FEE_LABEL = "Service fee";
+export const CHECKOUT_FEE_LABEL = "Delivery fee";
