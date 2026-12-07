@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Eye, Phone, ReceiptText, ShoppingBag, Sliders } from 'lucide-react'
+import { Download, Eye, Phone, ReceiptText, ShoppingBag, Sliders } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { AdminToolbar } from '@/components/admin/AdminToolbar'
@@ -12,7 +12,9 @@ import { ItemImage } from '@/components/shop/ItemImage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/pagination'
+import { Spinner } from '@/components/ui/spinner'
 import { usePagination } from '@/hooks/usePagination'
+import { useSettings } from '@/hooks/useSettings'
 import {
   Dialog,
   DialogContent,
@@ -31,6 +33,7 @@ import {
 import { notifyOrdersChanged } from '@/lib/events'
 import { CHECKOUT_FEE_LABEL } from '@/lib/checkout-fee'
 import { formatDate, getErrorMessage } from '@/lib/format'
+import { downloadOrderPdf } from '@/lib/order-pdf'
 import { Price } from '@/components/ui/price'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { Order, OrderStatus } from '@/lib/types'
@@ -39,14 +42,18 @@ function OrderRow({
   order,
   variant,
   busyId,
+  pdfId,
   onStatusChange,
   onView,
+  onDownload,
 }: {
   order: Order
   variant: 'table' | 'card'
   busyId: string | null
+  pdfId: string | null
   onStatusChange: (order: Order, status: OrderStatus) => void
   onView: (order: Order) => void
+  onDownload: (order: Order) => void
 }) {
   const statusSelect = (
     <OrderStatusSelect
@@ -58,23 +65,41 @@ function OrderRow({
     />
   )
 
-  const viewButton =
+  const downloading = pdfId === order.id
+
+  const viewButton = (
+    <Button
+      variant={variant === 'table' ? 'ghost' : 'outline'}
+      size="sm"
+      className={variant === 'card' ? 'w-full' : undefined}
+      onClick={() => void onView(order)}
+    >
+      <Eye />
+      View
+    </Button>
+  )
+
+  const downloadButton =
     variant === 'table' ? (
-      <div className="flex justify-end">
-        <Button variant="ghost" size="sm" onClick={() => void onView(order)}>
-          <Eye />
-          View
-        </Button>
-      </div>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => void onDownload(order)}
+        disabled={pdfId !== null}
+        aria-label={`Download PDF for order ${order.id.slice(0, 8).toUpperCase()}`}
+      >
+        {downloading ? <Spinner /> : <Download />}
+      </Button>
     ) : (
       <Button
         variant="outline"
         size="sm"
         className="w-full"
-        onClick={() => void onView(order)}
+        onClick={() => void onDownload(order)}
+        disabled={pdfId !== null}
       >
-        <Eye />
-        View
+        {downloading ? <Spinner /> : <Download />}
+        PDF
       </Button>
     )
 
@@ -107,7 +132,12 @@ function OrderRow({
           <Price cents={order.total_cents} />
         </td>
         <td className="px-4 py-3">{statusSelect}</td>
-        <td className="px-4 py-3">{viewButton}</td>
+        <td className="px-4 py-3">
+          <div className="flex items-center justify-end gap-1">
+            {downloadButton}
+            {viewButton}
+          </div>
+        </td>
       </tr>
     )
   }
@@ -125,19 +155,24 @@ function OrderRow({
             <Price cents={order.total_cents} />
           </span>
         </div>
-        {viewButton}
+        <div className="grid grid-cols-2 gap-2">
+          {viewButton}
+          {downloadButton}
+        </div>
       </CardContent>
     </Card>
   )
 }
 
 export function AdminOrders() {
+  const { settings } = useSettings()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | OrderStatus>('all')
   const [query, setQuery] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [pdfId, setPdfId] = useState<string | null>(null)
   const [selected, setSelected] = useState<Order | null>(null)
 
   const load = useCallback(async () => {
@@ -210,6 +245,21 @@ export function AdminOrders() {
       toast.error(getErrorMessage(updateError))
     } finally {
       setBusyId(null)
+    }
+  }
+
+  async function downloadPdf(order: Order) {
+    if (pdfId) return
+    setPdfId(order.id)
+    try {
+      await downloadOrderPdf(order, settings)
+      toast.success(
+        `Order #${order.id.slice(0, 8).toUpperCase()} PDF downloaded`,
+      )
+    } catch (downloadError) {
+      toast.error(getErrorMessage(downloadError))
+    } finally {
+      setPdfId(null)
     }
   }
 
@@ -301,8 +351,10 @@ export function AdminOrders() {
                       order={order}
                       variant="table"
                       busyId={busyId}
+                      pdfId={pdfId}
                       onStatusChange={updateStatus}
                       onView={(o) => void setSelected(o)}
+                      onDownload={(o) => void downloadPdf(o)}
                     />
                   ))}
                 </tbody>
@@ -317,8 +369,10 @@ export function AdminOrders() {
                 order={order}
                 variant="card"
                 busyId={busyId}
+                pdfId={pdfId}
                 onStatusChange={updateStatus}
                 onView={(o) => void setSelected(o)}
+                onDownload={(o) => void downloadPdf(o)}
               />
             ))}
           </div>
@@ -431,6 +485,17 @@ export function AdminOrders() {
                 <span>Total</span>
                 <Price cents={selected.total_cents} />
               </div>
+
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full"
+                onClick={() => void downloadPdf(selected)}
+                disabled={pdfId !== null}
+              >
+                {pdfId === selected.id ? <Spinner /> : <Download />}
+                {pdfId === selected.id ? 'Preparing PDF…' : 'Download PDF'}
+              </Button>
             </>
           ) : null}
         </DialogContent>
