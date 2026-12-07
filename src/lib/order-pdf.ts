@@ -15,6 +15,8 @@ import en from "@/locales/en";
  */
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = Math.floor((A4_WIDTH_PX * 297) / 210);
+const PAGE_BOTTOM_SAFE_PX = 36;
+const PAGE_TOP_PAD_PX = 28;
 const CAPTURE_SCALE = 2;
 const PAGE_WIDTH_MM = 210;
 const PAGE_HEIGHT_MM = 297;
@@ -99,12 +101,15 @@ function receiptStyles(primary: string): string {
     .r-spaced { margin-top: 10px; }
     .r-table { width: 100%; margin-top: 22px; border-collapse: collapse; }
     .r-table th { padding: 8px; border-bottom: 1px solid #e4d6c3; background: #fbf9f5; color: #8a7663; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-align: start; text-transform: uppercase; }
-    .r-table td { padding: 9px 8px; border-bottom: 1px solid #f0e9de; font-size: 11.5px; vertical-align: top; }
+    .r-table th:first-child { border-start-start-radius: 6px; }
+    .r-table th:last-child { border-start-end-radius: 6px; }
+    .r-table td { padding: 9px 8px; border-bottom: 1px solid #f0e9de; font-size: 11.5px; vertical-align: middle; }
     .r-table .r-num { text-align: end; white-space: nowrap; }
     .r-table .r-item-cell { font-weight: 600; overflow-wrap: anywhere; }
     .r-table .r-line-total { font-weight: 700; }
-    .r-table .r-image-cell { width: 44px; padding-right: 10px; vertical-align: top; }
-    .r-item-image { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #f0e9de; background: #fbf9f5; flex: none; }
+    .r-table .r-image-cell { width: 60px; padding-inline-end: 12px; vertical-align: middle; }
+    .r-item-image { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #f0e9de; background: #fbf9f5; flex: none; }
+    .r-item-placeholder { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 8px; border: 1px solid #eee4d6; background: #fbf9f5; color: #b5a392; }
     .r-table .r-repeat-head th { padding: 8px; border-bottom: 1px solid #e4d6c3; background: #fbf9f5; color: #8a7663; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-align: start; text-transform: uppercase; }
     .r-table .r-repeat-head th.r-num { text-align: end; }
     .r-empty { color: #8a7663; text-align: center; }
@@ -176,8 +181,8 @@ function buildReceiptHtml(
         const item = line.item;
         const url = item ? imageUrl(item.image_url) : "";
         const imageCell = url
-          ? `<td class="r-image-cell"><img class="r-item-image" src="${escapeHtml(url)}" alt="" /></td>`
-          : `<td class="r-image-cell"><div class="r-item-image" style="background:#fbf9f5;border:1px dashed #e4d6c3;"></div></td>`;
+          ? `<td class="r-image-cell"><img class="r-item-image" src="${escapeHtml(url)}" crossorigin="anonymous" alt="" /></td>`
+          : `<td class="r-image-cell"><div class="r-item-placeholder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></td>`;
         return `
           <tr>
             ${imageCell}
@@ -249,7 +254,7 @@ function buildReceiptHtml(
       <table class="r-table">
         <thead>
           <tr>
-            <th class="r-num" style="width:44px;"></th>
+            <th style="width:60px;"></th>
             <th>${escapeHtml(labels.item)}</th>
             <th class="r-num">${escapeHtml(labels.qty)}</th>
             <th class="r-num">${escapeHtml(labels.unitPrice)}</th>
@@ -334,12 +339,13 @@ function keepRowIntact(
   const top = rect.top - rootTop;
   const bottom = rect.bottom - rootTop;
   const pageEnd = (Math.floor(top / pageHeight) + 1) * pageHeight;
-  if (bottom <= pageEnd || top >= pageEnd) return;
+  const safeEnd = pageEnd - PAGE_BOTTOM_SAFE_PX;
+  if (bottom <= safeEnd || top >= pageEnd) return;
 
   const spacer = document.createElement("tr");
   const cell = document.createElement("td");
   cell.colSpan = 5;
-  cell.style.height = `${Math.max(0, pageEnd - top)}px`;
+  cell.style.height = `${Math.max(0, pageEnd + PAGE_TOP_PAD_PX - top)}px`;
   cell.style.padding = "0";
   cell.style.border = "0";
   spacer.appendChild(cell);
@@ -364,10 +370,11 @@ function keepBlockIntact(
   const top = rect.top - rootTop;
   const bottom = rect.bottom - rootTop;
   const pageEnd = (Math.floor(top / pageHeight) + 1) * pageHeight;
-  if (bottom <= pageEnd || top >= pageEnd) return;
+  const safeEnd = pageEnd - PAGE_BOTTOM_SAFE_PX;
+  if (bottom <= safeEnd || top >= pageEnd) return;
 
   const spacer = document.createElement("div");
-  spacer.style.height = `${Math.max(0, pageEnd - top)}px`;
+  spacer.style.height = `${Math.max(0, pageEnd + PAGE_TOP_PAD_PX - top)}px`;
   block.parentElement?.insertBefore(spacer, block);
 }
 
@@ -378,10 +385,12 @@ function keepBlockIntact(
 export async function downloadOrderPdf(
   order: Order,
   settings: ShopSettings,
+  onProgress?: (percent: number) => void,
 ): Promise<void> {
   const language = normalizeLanguage(settings.receipt_language);
   const labels = LOCALES[language].receipt;
   const primary = safeHex(settings.primary_color);
+  const progress = (p: number) => void onProgress?.(p);
 
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
@@ -394,12 +403,14 @@ export async function downloadOrderPdf(
     labels,
   )}`;
   document.body.appendChild(host);
+  progress(10);
 
   try {
     const root = host.querySelector<HTMLElement>(".r-receipt");
     if (!root) throw new Error("Could not build the order receipt.");
 
     await waitForAssets(root, language);
+    progress(30);
 
     const table = root.querySelector<HTMLTableElement>(".r-table");
     if (table?.tBodies[0]) {
@@ -412,6 +423,7 @@ export async function downloadOrderPdf(
     if (totals) keepBlockIntact(root, totals, A4_HEIGHT_PX);
     const footer = root.querySelector<HTMLElement>(".r-foot");
     if (footer) keepBlockIntact(root, footer, A4_HEIGHT_PX);
+    progress(45);
 
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
@@ -424,6 +436,7 @@ export async function downloadOrderPdf(
       useCORS: true,
       logging: false,
     });
+    progress(70);
 
     const pdf = new jsPDF({
       orientation: "portrait",
@@ -482,8 +495,10 @@ export async function downloadOrderPdf(
         );
       }
     }
+    progress(90);
 
     pdf.save(`order-${order.id.slice(0, 8).toUpperCase()}.pdf`);
+    progress(100);
   } finally {
     host.remove();
   }

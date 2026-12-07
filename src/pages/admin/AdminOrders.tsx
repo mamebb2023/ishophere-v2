@@ -10,9 +10,9 @@ import {
 } from '@/components/OrderStatusSelect'
 import { ItemImage } from '@/components/shop/ItemImage'
 import { Button } from '@/components/ui/button'
+import { CircularProgressButton } from '@/components/ui/circular-progress-button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/pagination'
-import { Spinner } from '@/components/ui/spinner'
 import { usePagination } from '@/hooks/usePagination'
 import { useSettings } from '@/hooks/useSettings'
 import {
@@ -43,6 +43,7 @@ function OrderRow({
   variant,
   busyId,
   pdfId,
+  pdfProgress,
   onStatusChange,
   onView,
   onDownload,
@@ -51,6 +52,7 @@ function OrderRow({
   variant: 'table' | 'card'
   busyId: string | null
   pdfId: string | null
+  pdfProgress: number
   onStatusChange: (order: Order, status: OrderStatus) => void
   onView: (order: Order) => void
   onDownload: (order: Order) => void
@@ -81,26 +83,30 @@ function OrderRow({
 
   const downloadButton =
     variant === 'table' ? (
-      <Button
+      <CircularProgressButton
         variant="ghost"
+        isDownloading={downloading}
+        progress={pdfProgress}
+        icon={<Download />}
         size="icon-sm"
+        title="Download PDF"
         onClick={() => void onDownload(order)}
         disabled={pdfId !== null}
         aria-label={`Download PDF for order ${order.id.slice(0, 8).toUpperCase()}`}
-      >
-        {downloading ? <Spinner /> : <Download />}
-      </Button>
+      />
     ) : (
-      <Button
+      <CircularProgressButton
         variant="outline"
+        isDownloading={downloading}
+        progress={pdfProgress}
+        label="PDF"
+        loadingLabel="PDF"
+        icon={<Download />}
         size="sm"
         className="w-full"
         onClick={() => void onDownload(order)}
         disabled={pdfId !== null}
-      >
-        {downloading ? <Spinner /> : <Download />}
-        PDF
-      </Button>
+      />
     )
 
   const idLine = (
@@ -173,6 +179,7 @@ export function AdminOrders() {
   const [query, setQuery] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [pdfId, setPdfId] = useState<string | null>(null)
+  const [pdfProgress, setPdfProgress] = useState(0)
   const [selected, setSelected] = useState<Order | null>(null)
 
   const load = useCallback(async () => {
@@ -251,8 +258,9 @@ export function AdminOrders() {
   async function downloadPdf(order: Order) {
     if (pdfId) return
     setPdfId(order.id)
+    setPdfProgress(0)
     try {
-      await downloadOrderPdf(order, settings)
+      await downloadOrderPdf(order, settings, setPdfProgress)
       toast.success(
         `Order #${order.id.slice(0, 8).toUpperCase()} PDF downloaded`,
       )
@@ -260,6 +268,7 @@ export function AdminOrders() {
       toast.error(getErrorMessage(downloadError))
     } finally {
       setPdfId(null)
+      setPdfProgress(0)
     }
   }
 
@@ -352,6 +361,7 @@ export function AdminOrders() {
                       variant="table"
                       busyId={busyId}
                       pdfId={pdfId}
+                      pdfProgress={pdfProgress}
                       onStatusChange={updateStatus}
                       onView={(o) => void setSelected(o)}
                       onDownload={(o) => void downloadPdf(o)}
@@ -370,6 +380,7 @@ export function AdminOrders() {
                 variant="card"
                 busyId={busyId}
                 pdfId={pdfId}
+                pdfProgress={pdfProgress}
                 onStatusChange={updateStatus}
                 onView={(o) => void setSelected(o)}
                 onDownload={(o) => void downloadPdf(o)}
@@ -486,16 +497,18 @@ export function AdminOrders() {
                 <Price cents={selected.total_cents} />
               </div>
 
-              <Button
+              <CircularProgressButton
                 variant="outline"
                 size="lg"
                 className="w-full"
+                isDownloading={pdfId === selected.id}
+                progress={pdfProgress}
+                label="Download PDF"
+                loadingLabel="Preparing PDF…"
+                icon={<Download />}
                 onClick={() => void downloadPdf(selected)}
                 disabled={pdfId !== null}
-              >
-                {pdfId === selected.id ? <Spinner /> : <Download />}
-                {pdfId === selected.id ? 'Preparing PDF…' : 'Download PDF'}
-              </Button>
+              />
             </>
           ) : null}
         </DialogContent>
