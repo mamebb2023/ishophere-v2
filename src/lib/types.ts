@@ -124,6 +124,11 @@ export interface ShopSettings {
   secondary_color: string;
   accent_color: string;
   currency: CurrencyCode;
+  shop_phone: string | null;
+  shop_email: string | null;
+  shop_address: string | null;
+  /** Language used for downloaded admin order receipts. */
+  receipt_language: AppLanguage;
   updated_at: string;
 }
 
@@ -134,5 +139,9 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   secondary_color: "#2f6b4f",
   accent_color: "#e3b341",
   currency: "SAR",
+  shop_phone: null,
+  shop_email: null,
+  shop_address: null,
+  receipt_language: "en",
   updated_at: new Date(0).toISOString(),
 };

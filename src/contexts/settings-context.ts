@@ -12,6 +12,10 @@ export interface SettingsContextValue {
       | "secondary_color"
       | "accent_color"
       | "currency"
+      | "shop_phone"
+      | "shop_email"
+      | "shop_address"
+      | "receipt_language"
     >,
   ) => Promise<void>;
   refreshSettings: () => Promise<void>;
