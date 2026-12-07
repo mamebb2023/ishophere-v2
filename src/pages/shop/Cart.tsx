@@ -85,46 +85,53 @@ export function Cart() {
     );
   }
 
+  const header = (
+    <div className="flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 py-1">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <ShoppingCart className="h-5 w-5" />
+          </span>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t("cart.title")}
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {count === 1
+            ? t("cart.readyOne", { count })
+            : t("cart.readyOther", { count })}
+        </p>
+      </div>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/">{t("cart.keepShopping")}</Link>
+      </Button>
+    </div>
+  );
+
   if (lines.length === 0) {
     return (
-      <EmptyState
-        icon={ShoppingCart}
-        title={t("cart.emptyTitle")}
-        description={t("cart.emptyDescription")}
-        action={
-          <Button asChild>
-            <Link to="/">
-              <ShoppingBag />
-              {t("cart.browseItems")}
-            </Link>
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-6">
+        {header}
+        <EmptyState
+          icon={ShoppingCart}
+          title={t("cart.emptyTitle")}
+          description={t("cart.emptyDescription")}
+          action={
+            <Button asChild>
+              <Link to="/">
+                <ShoppingBag />
+                {t("cart.browseItems")}
+              </Link>
+            </Button>
+          }
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 py-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <ShoppingCart className="h-5 w-5" />
-            </span>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {t("cart.title")}
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {count === 1
-              ? t("cart.readyOne", { count })
-              : t("cart.readyOther", { count })}
-          </p>
-        </div>
-        <Button asChild variant="ghost" size="sm">
-          <Link to="/">{t("cart.keepShopping")}</Link>
-        </Button>
-      </div>
+      {header}
 
       {error ? (
         <Alert variant="error" title={t("cart.refreshError")}>

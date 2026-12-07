@@ -307,7 +307,7 @@ export function ItemDetail() {
                   <Price
                     cents={compareAtCents}
                     strike
-                    className="text-sm font-medium text-destructive sm:text-base"
+                    className="text-xs font-medium text-destructive sm:text-sm"
                   />
                 </span>
               ) : null}

@@ -137,7 +137,7 @@ export function Home() {
   const featuredItems = items.slice(0, 8);
 
   return (
-    <div className="flex flex-col gap-10 sm:gap-14">
+    <div className="flex flex-1 flex-col gap-10 sm:gap-14">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] px-6 py-8 text-white shadow-lg sm:px-12 sm:py-12">
         {/* dot grid */}
@@ -352,12 +352,12 @@ export function Home() {
             </div>
           </div>
 
-          {/* Mobile search bar with All Items button beside it */}
+          {/* Mobile search bar with All button beside it */}
           <div className="flex md:hidden gap-2 w-full">
             <SearchBar className="flex-1" />
             <Button asChild variant="outline" size="sm">
               <Link to="/items">
-                {t("home.allItems")}
+                {t("home.all")}
                 <ArrowRight className="rotate-[-45deg] rtl:-scale-x-100" />
               </Link>
             </Button>
@@ -458,8 +458,8 @@ export function Home() {
         </div>
       </section>
 
-      {/* Closing call to action */}
-      <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-foreground px-6 py-10 text-background sm:flex-row sm:items-center sm:px-12">
+      {/* Closing call to action, pinned directly above the footer */}
+      <section className="mx-auto mt-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 rounded-t-3xl bg-foreground px-6 py-10 text-background sm:w-[calc(100%-3rem)] sm:flex-row sm:items-center sm:px-12">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {t("home.readyTitle")}

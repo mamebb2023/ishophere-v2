@@ -13,7 +13,6 @@ import {
 import { AppDownloadPromo } from "@/components/layout/AppDownloadPromo";
 import { Header } from "@/components/layout/Header";
 import { DeviceNotificationPrompt } from "@/components/layout/DeviceNotificationPrompt";
-import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { adminI18n } from "@/i18n-admin";
@@ -114,12 +113,11 @@ export function AdminLayout() {
             </div>
           </main>
 
-          {/* Pushes footer to the bottom on short pages */}
+          {/* Keeps short admin pages from collapsing against the bottom nav */}
           <div className="flex-1" />
 
           <DeviceNotificationPrompt admin />
 
-          <Footer />
           <MobileNav />
         </div>
       </DirectionProvider>

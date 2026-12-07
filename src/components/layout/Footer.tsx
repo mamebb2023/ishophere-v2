@@ -6,7 +6,7 @@ import { useSettings } from "@/hooks/useSettings";
 const currentYear = new Date().getFullYear();
 const native = Capacitor.isNativePlatform();
 
-export function Footer() {
+export function Footer({ flush = false }: { flush?: boolean }) {
   const { t } = useTranslation();
   const { settings } = useSettings();
 
@@ -14,7 +14,11 @@ export function Footer() {
     "inline-block transition-[color,translate] duration-150 hover:translate-x-0.5 hover:text-white rtl:hover:-translate-x-0.5";
 
   return (
-    <footer className="mt-8 hidden w-full sm:block">
+    <footer
+      className={
+        flush ? "mt-0 hidden w-full sm:block" : "mt-8 hidden w-full sm:block"
+      }
+    >
       <div className="mx-auto w-full max-w-7xl px-safe">
         <div className="relative overflow-hidden rounded-t-3xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] px-6 pt-10 pb-20 text-white shadow-lg sm:px-10 md:pb-8">
           <div

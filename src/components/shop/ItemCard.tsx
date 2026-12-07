@@ -162,7 +162,7 @@ export function ItemCard({ item }: { item: Item }) {
                 <Price
                   cents={compareAtCents}
                   strike
-                  className="text-xs font-medium text-destructive sm:text-sm"
+                  className="text-[10px] font-medium text-destructive sm:text-xs"
                 />
               </span>
             ) : null}
