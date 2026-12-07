@@ -1,5 +1,9 @@
 project_id = "tofik-store"
 
+# Public, read-only image proxy used by admin order PDFs.
+[functions.image-proxy]
+verify_jwt = false
+
 # Called by a database trigger with a shared secret, not a user JWT.
 [functions.send-push]
 verify_jwt = false
