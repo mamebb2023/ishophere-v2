@@ -66,6 +66,166 @@ function itemName(
   return item.name;
 }
 
+const ITEM_PLACEHOLDER_HTML = `<div class="r-item-placeholder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>`;
+
+/**
+ * Eases the displayed percentage toward each stage target with rAF so progress
+ * moves continuously instead of jumping between the discrete build stages.
+ */
+function createProgressReporter(onProgress?: (percent: number) => void) {
+  let current = 0;
+  let target = 0;
+  let lastFrame = 0;
+  let frame: number | null = null;
+  const waiters: Array<() => void> = [];
+
+  const settle = () => {
+    while (waiters.length > 0) waiters.shift()?.();
+  };
+
+  const tick = (now: number) => {
+    const delta = lastFrame ? Math.min(100, now - lastFrame) : 16;
+    lastFrame = now;
+    const difference = target - current;
+
+    if (Math.abs(difference) < 0.5) {
+      current = target;
+      frame = null;
+      onProgress?.(Math.round(current));
+      settle();
+      return;
+    }
+
+    current += difference * (1 - Math.exp(-delta / 90));
+    onProgress?.(Math.round(current));
+    frame = requestAnimationFrame(tick);
+  };
+
+  const ensureFrame = () => {
+    if (frame === null) {
+      lastFrame = 0;
+      frame = requestAnimationFrame(tick);
+    }
+  };
+
+  return {
+    set(percent: number) {
+      target = Math.max(current, Math.min(100, percent));
+      ensureFrame();
+    },
+    finish(): Promise<void> {
+      target = 100;
+      ensureFrame();
+      return new Promise<void>((resolve) => waiters.push(resolve));
+    },
+    stop() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      settle();
+    },
+  };
+}
+
+/** Convert a fetched image into a small, same-origin data URL for the canvas. */
+async function imageBlobToDataUrl(blob: Blob): Promise<string> {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const size = 96;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare an item image.");
+
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, size, size);
+    const scale = Math.max(size / bitmap.width, size / bitmap.height);
+    const width = bitmap.width * scale;
+    const height = bitmap.height * scale;
+    context.drawImage(
+      bitmap,
+      (size - width) / 2,
+      (size - height) / 2,
+      width,
+      height,
+    );
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Fetch a cross-origin image into a data URL so html2canvas can capture it
+ * without CORS tainting. Falls back to the Supabase image-proxy function for
+ * hosts that do not send CORS headers. Returns null when neither works.
+ */
+async function loadCorsSafeImage(url: string): Promise<string | null> {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, "");
+  const candidates = supabaseUrl
+    ? [
+        url,
+        `${supabaseUrl}/functions/v1/image-proxy?url=${encodeURIComponent(url)}`,
+      ]
+    : [url];
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate, {
+        mode: "cors",
+        cache: "force-cache",
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) continue;
+      if (!(response.headers.get("content-type") ?? "").startsWith("image/")) {
+        continue;
+      }
+      return await imageBlobToDataUrl(await response.blob());
+    } catch {
+      // Try the next source (direct CORS fetch, then proxy).
+    }
+  }
+  return null;
+}
+
+/** Replace cross-origin item images with canvas-safe copies before capture. */
+async function prepareItemImages(root: HTMLElement): Promise<void> {
+  const siteOrigin = getSiteOrigin();
+  const images = Array.from(
+    root.querySelectorAll<HTMLImageElement>("img.r-item-image"),
+  );
+
+  await Promise.all(
+    images.map(async (img) => {
+      const src = img.getAttribute("src") ?? "";
+      if (!/^https?:\/\//i.test(src)) return;
+
+      let parsed: URL;
+      try {
+        parsed = new URL(src);
+      } catch {
+        return;
+      }
+      if (parsed.origin === siteOrigin || parsed.origin === window.location.origin) {
+        return;
+      }
+
+      const safeSource = await loadCorsSafeImage(src);
+      if (safeSource) {
+        img.src = safeSource;
+        img.removeAttribute("crossorigin");
+        return;
+      }
+
+      // Never leave a broken or canvas-tainting image in the receipt.
+      const placeholder = document.createElement("div");
+      placeholder.className = "r-item-placeholder";
+      placeholder.innerHTML = ITEM_PLACEHOLDER_HTML;
+      img.replaceWith(placeholder);
+    }),
+  );
+}
+
 function receiptStyles(primary: string): string {
   return `
     .r-receipt, .r-receipt * { box-sizing: border-box; }
@@ -181,8 +341,8 @@ function buildReceiptHtml(
         const item = line.item;
         const url = item ? imageUrl(item.image_url) : "";
         const imageCell = url
-          ? `<td class="r-image-cell"><img class="r-item-image" src="${escapeHtml(url)}" crossorigin="anonymous" alt="" /></td>`
-          : `<td class="r-image-cell"><div class="r-item-placeholder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></td>`;
+          ? `<td class="r-image-cell"><img class="r-item-image" src="${escapeHtml(url)}" alt="" /></td>`
+          : `<td class="r-image-cell">${ITEM_PLACEHOLDER_HTML}</td>`;
         return `
           <tr>
             ${imageCell}
@@ -390,7 +550,7 @@ export async function downloadOrderPdf(
   const language = normalizeLanguage(settings.receipt_language);
   const labels = LOCALES[language].receipt;
   const primary = safeHex(settings.primary_color);
-  const progress = (p: number) => void onProgress?.(p);
+  const progress = createProgressReporter(onProgress);
 
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
@@ -403,14 +563,16 @@ export async function downloadOrderPdf(
     labels,
   )}`;
   document.body.appendChild(host);
-  progress(10);
+  progress.set(8);
 
   try {
     const root = host.querySelector<HTMLElement>(".r-receipt");
     if (!root) throw new Error("Could not build the order receipt.");
 
+    await prepareItemImages(root);
+    progress.set(22);
     await waitForAssets(root, language);
-    progress(30);
+    progress.set(30);
 
     const table = root.querySelector<HTMLTableElement>(".r-table");
     if (table?.tBodies[0]) {
@@ -423,7 +585,7 @@ export async function downloadOrderPdf(
     if (totals) keepBlockIntact(root, totals, A4_HEIGHT_PX);
     const footer = root.querySelector<HTMLElement>(".r-foot");
     if (footer) keepBlockIntact(root, footer, A4_HEIGHT_PX);
-    progress(45);
+    progress.set(45);
 
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas-pro"),
@@ -436,7 +598,7 @@ export async function downloadOrderPdf(
       useCORS: true,
       logging: false,
     });
-    progress(70);
+    progress.set(70);
 
     const pdf = new jsPDF({
       orientation: "portrait",
@@ -455,6 +617,7 @@ export async function downloadOrderPdf(
     if (!context) throw new Error("Could not prepare the PDF pages.");
 
     for (let page = 0; page < pageCount; page += 1) {
+      progress.set(72 + ((page + 1) / pageCount) * 16);
       const sourceY = page * pageHeightPx;
       const sliceHeight = Math.min(pageHeightPx, canvas.height - sourceY);
       context.fillStyle = "#ffffff";
@@ -495,11 +658,12 @@ export async function downloadOrderPdf(
         );
       }
     }
-    progress(90);
+    progress.set(90);
 
     pdf.save(`order-${order.id.slice(0, 8).toUpperCase()}.pdf`);
-    progress(100);
+    await progress.finish();
   } finally {
+    progress.stop();
     host.remove();
   }
 }
