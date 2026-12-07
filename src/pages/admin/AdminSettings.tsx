@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, Palette, RotateCcw, Save, Settings, Store } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  Languages,
+  Palette,
+  RotateCcw,
+  Save,
+  Settings,
+  Store,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { Alert } from '@/components/ui/alert'
@@ -16,9 +25,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 import { useSettings } from '@/hooks/useSettings'
 import { normalizeHex } from '@/lib/color'
 import { CURRENCIES, getCurrency, type CurrencyCode } from '@/lib/currencies'
+import {
+  LANGUAGES,
+  normalizeLanguage,
+  type AppLanguage,
+} from '@/lib/languages'
 import { applyTheme } from '@/lib/theme'
 import { getErrorMessage } from '@/lib/format'
 import { Price } from '@/components/ui/price'
@@ -31,6 +46,12 @@ export function AdminSettings() {
   const [secondary, setSecondary] = useState(settings.secondary_color)
   const [accent, setAccent] = useState(settings.accent_color)
   const [currency, setCurrency] = useState<CurrencyCode>(settings.currency)
+  const [shopPhone, setShopPhone] = useState(settings.shop_phone ?? '')
+  const [shopEmail, setShopEmail] = useState(settings.shop_email ?? '')
+  const [shopAddress, setShopAddress] = useState(settings.shop_address ?? '')
+  const [receiptLanguage, setReceiptLanguage] = useState<AppLanguage>(
+    normalizeLanguage(settings.receipt_language),
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const savedRef = useRef(settings)
@@ -41,6 +62,10 @@ export function AdminSettings() {
     setSecondary(settings.secondary_color)
     setAccent(settings.accent_color)
     setCurrency(settings.currency)
+    setShopPhone(settings.shop_phone ?? '')
+    setShopEmail(settings.shop_email ?? '')
+    setShopAddress(settings.shop_address ?? '')
+    setReceiptLanguage(normalizeLanguage(settings.receipt_language))
     savedRef.current = settings
   }, [settings])
 
@@ -73,6 +98,11 @@ export function AdminSettings() {
       setError('Shop name must be at least 2 characters.')
       return
     }
+    const email = shopEmail.trim()
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Enter a valid shop email address.')
+      return
+    }
     if (
       !normalizeHex(primary) ||
       !normalizeHex(secondary) ||
@@ -86,6 +116,10 @@ export function AdminSettings() {
     try {
       await saveSettings({
         shop_name: shopName.trim(),
+        shop_phone: shopPhone.trim() || null,
+        shop_email: shopEmail.trim() || null,
+        shop_address: shopAddress.trim() || null,
+        receipt_language: receiptLanguage,
         primary_color: primary.toLowerCase(),
         secondary_color: secondary.toLowerCase(),
         accent_color: accent.toLowerCase(),
@@ -108,6 +142,8 @@ export function AdminSettings() {
   }
 
   const selectedCurrency = getCurrency(currency)
+  const selectedLanguage =
+    LANGUAGES.find((option) => option.code === receiptLanguage) ?? LANGUAGES[0]
 
   if (loading) {
     return (
@@ -123,7 +159,7 @@ export function AdminSettings() {
       <AdminPageHeader
         icon={Settings}
         title="Settings"
-        description="Update the shop name and brand colors. Visitors see new colors on their next page load."
+        description="Update the shop name, contact details, brand colors, and receipt language."
         action={
           <Button variant="outline" size="sm" onClick={resetToDefaults}>
             <RotateCcw />
@@ -203,6 +239,98 @@ export function AdminSettings() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+              </div>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="shop-phone">Shop phone</Label>
+                  <Input
+                    id="shop-phone"
+                    value={shopPhone}
+                    onChange={(event) => setShopPhone(event.target.value)}
+                    maxLength={32}
+                    placeholder="+966 5X XXX XXXX"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Printed on order PDFs so customers can call the shop.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="shop-email">Shop email</Label>
+                  <Input
+                    id="shop-email"
+                    type="email"
+                    value={shopEmail}
+                    onChange={(event) => setShopEmail(event.target.value)}
+                    maxLength={120}
+                    placeholder="shop@example.com"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Optional contact address for receipts.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-1.5">
+                <Label htmlFor="shop-address">Shop address</Label>
+                <Textarea
+                  id="shop-address"
+                  value={shopAddress}
+                  onChange={(event) => setShopAddress(event.target.value)}
+                  maxLength={300}
+                  rows={3}
+                  placeholder="Street, district, city"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Printed at the top of every order PDF.
+                </p>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-1.5">
+                <Label htmlFor="receipt-language">PDF language</Label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      id="receipt-language"
+                      type="button"
+                      aria-label={`PDF language: ${selectedLanguage.nativeName}`}
+                      className="flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Languages className="h-4 w-4 text-muted-foreground" />
+                        {selectedLanguage.nativeName}
+                      </span>
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-52">
+                    {LANGUAGES.map((option) => {
+                      const selected = option.code === receiptLanguage
+
+                      return (
+                        <DropdownMenuItem
+                          key={option.code}
+                          onSelect={() => setReceiptLanguage(option.code)}
+                          className="cursor-pointer"
+                          aria-checked={selected}
+                          role="menuitemradio"
+                        >
+                          <Languages className="text-muted-foreground" />
+                          <span className="flex-1">{option.nativeName}</span>
+                          {selected ? (
+                            <Check className="text-primary" />
+                          ) : (
+                            <span className="h-4 w-4" aria-hidden />
+                          )}
+                        </DropdownMenuItem>
+                      )
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <p className="text-xs text-muted-foreground">
+                  Language used for downloaded order PDFs.
+                </p>
               </div>
             </CardContent>
           </Card>
