@@ -139,76 +139,52 @@ export function Home() {
   return (
     <div className="flex flex-1 flex-col gap-10 sm:gap-14">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-background px-6 py-8 sm:px-12 sm:py-12">
-        {/* soft brand texture on white */}
+      <section className="relative isolate overflow-hidden rounded-2xl bg-brand-2 px-5 py-6 text-white shadow-lg sm:rounded-3xl sm:px-12 sm:py-12">
+        {/* Logo below the gradient: revealed as the panel fades to transparent */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--brand)_1px,transparent_1px)] bg-size-[22px_22px] opacity-[0.07] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
-        />
+          className="pointer-events-none absolute inset-y-0 right-0"
+        >
+          <img src="/logo.png" alt="" className="h-full w-auto max-w-none" />
+        </div>
+
+        {/* Secondary brown fading out over the logo */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-brand/10"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,var(--brand-2)_0%,var(--brand-2)_55%,transparent_75%)]"
         />
 
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand/5 px-3 py-1 text-sm font-medium text-brand">
-              <MapPin className="h-3.5 w-3.5" />
-              {t("home.heroBadge")}
-            </p>
-            <h1 className="mt-5 max-w-xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-brand sm:text-6xl">
-              {t("home.heroTitle", { shop: settings.shop_name })}
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {t("home.heroSubtitle")}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="font-bold shadow-sm">
-                <Link to="/items">
-                  {t("home.shopAllItems")}
-                  <ArrowRight className="rtl:-scale-x-100" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-brand/25 text-brand hover:bg-brand/5 hover:text-brand"
-              >
-                <a href="#categories">{t("home.browseCategories")}</a>
-              </Button>
-            </div>
-          </div>
-
-          <div
-            className="hidden grid-cols-2 gap-3 lg:grid animate-fade-up"
-            style={{ animationDelay: "150ms" }}
-          >
-            <div className="rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
-              <Truck className="h-6 w-6 text-brand" />
-              <p className="mt-3 text-sm font-semibold">
-                {t("home.fastDelivery")}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("home.fastDeliveryText")}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
-              <ShieldCheck className="h-6 w-6 text-brand" />
-              <p className="mt-3 text-sm font-semibold">{t("home.liveStock")}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("home.liveStockText")}
-              </p>
-            </div>
-            <div className="col-span-2 rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
-              <CheckCircle2 className="h-6 w-6 text-brand" />
-              <p className="mt-2 text-sm font-semibold">
-                {t("home.payOnConfirmation")}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("home.payOnConfirmationText")}
-              </p>
-            </div>
+        <div className="relative z-10 max-w-xl animate-fade-up">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-medium sm:px-3 sm:py-1 sm:text-sm">
+            <MapPin className="h-3.5 w-3.5 text-brand-accent" />
+            {t("home.heroBadge")}
+          </p>
+          <h1 className="mt-3.5 max-w-xl text-balance text-3xl font-bold leading-[1.06] tracking-tight [text-shadow:0_1px_3px_rgba(36,26,20,0.35)] sm:mt-5 sm:text-6xl">
+            {t("home.heroTitle", { shop: settings.shop_name })}
+          </h1>
+          <p className="mt-3.5 max-w-md text-sm leading-relaxed text-white/85 [text-shadow:0_1px_2px_rgba(36,26,20,0.3)] sm:mt-5 sm:text-lg">
+            {t("home.heroSubtitle")}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="h-10 px-3 text-sm font-bold shadow-sm sm:h-12 sm:px-6 sm:text-base"
+            >
+              <Link to="/items">
+                {t("home.shopAllItems")}
+                <ArrowRight className="rtl:-scale-x-100" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-10 border-white/30 bg-white/10 px-3 text-sm text-white hover:bg-white/20 hover:text-white sm:h-12 sm:px-6 sm:text-base"
+            >
+              <a href="#categories">{t("home.browseCategories")}</a>
+            </Button>
           </div>
         </div>
       </section>
@@ -262,7 +238,7 @@ export function Home() {
                 onClickCapture={drag.onClickCapture}
                 onDragStart={(event) => event.preventDefault()}
                 onScroll={handleCategoryScroll}
-                className="mx-auto flex max-w-5xl px-4 cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:px-6 sm:gap-4"
+                className="mx-auto flex max-w-5xl cursor-grab justify-center-safe gap-3 overflow-x-auto pb-1 select-none active:cursor-grabbing scrollbar-none [&::-webkit-scrollbar]:hidden sm:px-6 sm:gap-4"
               >
                 {categories.map((category, index) => {
                   const count = categoryCounts[category.id] ?? 0;
