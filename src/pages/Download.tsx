@@ -23,7 +23,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { apkUrlForVersion, WEB_APP_VERSION } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
 
-const APK_SIZE = "4.01 MB";
+const APK_SIZE = "5.25 MB";
 const APK_URL = apkUrlForVersion(WEB_APP_VERSION);
 
 const REQUEST_ICONS = [Wifi, ShieldCheck, BadgeCheck];

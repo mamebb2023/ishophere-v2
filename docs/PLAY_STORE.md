@@ -6,7 +6,7 @@ ready; the remaining steps require the Play Console account owner.
 ## Artifact
 
 - Package: `com.tofik.store`
-- Version: `1.3.4` (`versionCode` 10)
+- Version: `1.4.0` (`versionCode` 11)
 - AAB: `android/app/build/outputs/bundle/release/app-release.aab`
 - Upload key: `%USERPROFILE%\AndroidKeystores\tofik-store` (back up the folder and
   password; losing it blocks updates until you reset the upload key with Google)
