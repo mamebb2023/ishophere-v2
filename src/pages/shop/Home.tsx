@@ -139,7 +139,7 @@ export function Home() {
   return (
     <div className="flex flex-1 flex-col gap-10 sm:gap-14">
       {/* Hero */}
-      <section className="relative isolate overflow-hidden rounded-2xl bg-brand-2 px-5 py-6 text-white shadow-lg sm:rounded-3xl sm:px-12 sm:py-12">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-brand-2 px-5 py-6 text-white shadow-lg lg:rounded-3xl lg:px-12 lg:py-12">
         {/* Logo below the gradient: revealed as the panel fades to transparent */}
         <div
           aria-hidden
@@ -155,22 +155,22 @@ export function Home() {
         />
 
         <div className="relative z-10 max-w-xl animate-fade-up">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-medium sm:px-3 sm:py-1 sm:text-sm">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-medium lg:px-3 lg:py-1 lg:text-sm">
             <MapPin className="h-3.5 w-3.5 text-brand-accent" />
             {t("home.heroBadge")}
           </p>
-          <h1 className="mt-3.5 max-w-xl text-balance text-3xl font-bold leading-[1.06] tracking-tight [text-shadow:0_1px_3px_rgba(36,26,20,0.35)] sm:mt-5 sm:text-6xl">
+          <h1 className="mt-3.5 max-w-xl text-balance text-3xl font-bold leading-[1.06] tracking-tight [text-shadow:0_1px_3px_rgba(36,26,20,0.35)] lg:mt-5 lg:text-6xl">
             {t("home.heroTitle", { shop: settings.shop_name })}
           </h1>
-          <p className="mt-3.5 max-w-md text-sm leading-relaxed text-white/85 [text-shadow:0_1px_2px_rgba(36,26,20,0.3)] sm:mt-5 sm:text-lg">
+          <p className="mt-3.5 max-w-md text-sm leading-relaxed text-white/85 [text-shadow:0_1px_2px_rgba(36,26,20,0.3)] lg:mt-5 lg:text-lg">
             {t("home.heroSubtitle")}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+          <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
             <Button
               asChild
               size="lg"
               variant="secondary"
-              className="h-10 px-3 text-sm font-bold shadow-sm sm:h-12 sm:px-6 sm:text-base"
+              className="h-9 px-3 text-xs font-bold shadow-sm lg:h-12 lg:px-6 lg:text-base"
             >
               <Link to="/items">
                 {t("home.shopAllItems")}
@@ -181,7 +181,7 @@ export function Home() {
               asChild
               size="lg"
               variant="outline"
-              className="h-10 border-white/30 bg-white/10 px-3 text-sm text-white hover:bg-white/20 hover:text-white sm:h-12 sm:px-6 sm:text-base"
+              className="h-9 border-white/30 bg-white/10 px-3 text-xs text-white hover:bg-white/20 hover:text-white lg:h-12 lg:px-6 lg:text-base"
             >
               <a href="#categories">{t("home.browseCategories")}</a>
             </Button>
@@ -409,7 +409,7 @@ export function Home() {
           ].map(({ icon: Icon, title, text }) => (
             <div
               key={title}
-              className="group flex items-start gap-4 p-6 transition-colors duration-200 hover:bg-muted sm:p-8"
+              className="group flex items-start gap-4 p-6 transition-colors duration-200 hover:bg-muted sm:p-8 md:flex-col lg:flex-row"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 motion-reduce:group-hover:transform-none">
                 <Icon className="h-5 w-5" />
@@ -426,7 +426,7 @@ export function Home() {
       </section>
 
       {/* Closing call to action, pinned directly above the footer */}
-      <section className="mx-auto mt-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 rounded-t-3xl bg-foreground px-6 py-10 text-background sm:w-[calc(100%-3rem)] sm:flex-row sm:items-center sm:px-12">
+      <section className="mx-auto mt-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 rounded-t-3xl bg-foreground px-6 py-6 text-background sm:w-[calc(100%-3rem)] sm:flex-row sm:items-center sm:px-12 sm:py-10">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {t("home.readyTitle")}
@@ -435,7 +435,12 @@ export function Home() {
             {t("home.readySubtitle")}
           </p>
         </div>
-        <Button asChild size="lg" variant="secondary" className="font-bold">
+        <Button
+          asChild
+          size="lg"
+          variant="secondary"
+          className="h-9 px-3 text-xs font-bold lg:h-12 lg:px-6 lg:text-base"
+        >
           <Link to="/items">
             {t("home.startShopping")}
             <ArrowRight className="rtl:-scale-x-100" />
