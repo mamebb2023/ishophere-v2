@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Download, Eye, Phone, ReceiptText, ShoppingBag, Sliders } from 'lucide-react'
+import { Download, ExternalLink, Eye, MapPin, Phone, ReceiptText, ShoppingBag, Sliders } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { AdminToolbar } from '@/components/admin/AdminToolbar'
@@ -37,6 +37,46 @@ import { downloadOrderPdf } from '@/lib/order-pdf'
 import { Price } from '@/components/ui/price'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { Order, OrderStatus } from '@/lib/types'
+
+interface DeliveryDetails {
+  label: string | null
+  note: string | null
+  mapUrl: string | null
+}
+
+/** Only trust links this app generated for the selected map pin. */
+function parseMapUrl(value: string): string | null {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:') return null
+    if (url.hostname !== 'www.google.com' && url.hostname !== 'maps.google.com') {
+      return null
+    }
+    if (!url.pathname.startsWith('/maps')) return null
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
+/** Checkout stores "label\nmap link\n\nnote"; older orders may only have a note. */
+function parseDeliveryDetails(value: string | null): DeliveryDetails | null {
+  const text = value?.trim()
+  if (!text) return null
+
+  const lines = text.split(/\r?\n/)
+  const urlIndex = lines.findIndex((line) => parseMapUrl(line.trim()) !== null)
+
+  if (urlIndex === -1) {
+    return { label: null, note: text, mapUrl: null }
+  }
+
+  return {
+    label: lines.slice(0, urlIndex).join('\n').trim() || null,
+    note: lines.slice(urlIndex + 1).join('\n').trim() || null,
+    mapUrl: parseMapUrl(lines[urlIndex].trim()),
+  }
+}
 
 function OrderRow({
   order,
@@ -230,6 +270,9 @@ export function AdminOrders() {
   const selectedSubtotalCents = (selected?.order_items ?? []).reduce(
     (sum, line) => sum + line.line_total_cents,
     0,
+  )
+  const selectedDelivery = parseDeliveryDetails(
+    selected?.customer_address ?? null,
   )
 
   async function updateStatus(order: Order, status: OrderStatus) {
@@ -462,14 +505,43 @@ export function AdminOrders() {
                 ))}
               </div>
 
-              {selected.customer_address ? (
-                <div className="rounded-xl border p-3 text-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Delivery / pickup note
-                  </p>
-                  <p className="mt-1 whitespace-pre-line">
-                    {selected.customer_address}
-                  </p>
+              {selectedDelivery ? (
+                <div className="flex flex-col gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      {selectedDelivery.mapUrl
+                        ? 'Delivery location'
+                        : 'Delivery / pickup note'}
+                    </p>
+                    {selectedDelivery.label ? (
+                      <p className="mt-1.5 whitespace-pre-line">
+                        {selectedDelivery.label}
+                      </p>
+                    ) : null}
+                    {selectedDelivery.note ? (
+                      <p className="mt-1.5 whitespace-pre-line text-muted-foreground">
+                        {selectedDelivery.note}
+                      </p>
+                    ) : null}
+                  </div>
+                  {selectedDelivery.mapUrl ? (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 self-start"
+                    >
+                      <a
+                        href={selectedDelivery.mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open in Maps
+                        <ExternalLink />
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
 
