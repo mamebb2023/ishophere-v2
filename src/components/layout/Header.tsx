@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LanguageMenu, LanguageMenuItems } from "./LanguageMenu";
+import { LanguageMenu } from "./LanguageMenu";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -66,9 +66,14 @@ export function Header({
 
         <div className="flex items-center gap-1">
           {showLanguage ? (
-            <div className="hidden md:flex">
-              <LanguageMenu />
-            </div>
+            <>
+              <div className="hidden md:flex">
+                <LanguageMenu />
+              </div>
+              <div className="md:hidden">
+                <LanguageMenu compact />
+              </div>
+            </>
           ) : null}
 
           <div className="hidden md:flex items-center gap-1">
@@ -106,12 +111,6 @@ export function Header({
               </Link>
             </Button>
           </div>
-
-          {!user && showLanguage ? (
-            <div className="md:hidden">
-              <LanguageMenu compact />
-            </div>
-          ) : null}
 
           {user ? (
             <DropdownMenu modal={false}>
@@ -182,12 +181,6 @@ export function Header({
                     </DropdownMenuItem>
                   );
                 })}
-                {showLanguage ? (
-                  <div className="md:hidden">
-                    <DropdownMenuSeparator />
-                    <LanguageMenuItems />
-                  </div>
-                ) : null}
                 {isAdmin ? (
                   <div className="mt-1 border-t border-border pt-1">
                     <DropdownMenuItem

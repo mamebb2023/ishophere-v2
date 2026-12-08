@@ -24,7 +24,7 @@ function useLanguageChange() {
   return { language, handleChange };
 }
 
-/** The radio list reused by the header menu and the mobile profile menu. */
+/** The radio list shown inside the language menu. */
 export function LanguageMenuItems() {
   const { t } = useTranslation();
   const { language, handleChange } = useLanguageChange();
@@ -50,7 +50,7 @@ export function LanguageMenuItems() {
 }
 
 interface LanguageMenuProps {
-  /** Icon-only trigger used by signed-out mobile visitors. */
+  /** Icon-only trigger used on mobile. */
   compact?: boolean;
   /** Hide the current language name beside the globe on narrow desktops. */
   showCurrentName?: boolean;
