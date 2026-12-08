@@ -139,40 +139,31 @@ export function Home() {
   return (
     <div className="flex flex-1 flex-col gap-10 sm:gap-14">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] px-6 py-8 text-white shadow-lg sm:px-12 sm:py-12">
-        {/* dot grid */}
+      <section className="relative overflow-hidden rounded-3xl bg-background px-6 py-8 sm:px-12 sm:py-12">
+        {/* soft brand texture on white */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-30 bg-[radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] bg-size-[22px_22px] mask-[linear-gradient(to_bottom_right,black,transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--brand)_1px,transparent_1px)] bg-size-[22px_22px] opacity-[0.07] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-accent/20"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-black/10"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-brand/10"
         />
 
-        <div className="relative grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
-              <MapPin className="h-3.5 w-3.5 text-brand-accent" />
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand/5 px-3 py-1 text-sm font-medium text-brand">
+              <MapPin className="h-3.5 w-3.5" />
               {t("home.heroBadge")}
             </p>
-            <h1 className="mt-5 max-w-xl text-balance text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+            <h1 className="mt-5 max-w-xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-brand sm:text-6xl">
               {t("home.heroTitle", { shop: settings.shop_name })}
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
+            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
               {t("home.heroSubtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button
-                asChild
-                size="lg"
-                variant="secondary"
-                className="font-bold shadow-sm"
-              >
+              <Button asChild size="lg" className="font-bold shadow-sm">
                 <Link to="/items">
                   {t("home.shopAllItems")}
                   <ArrowRight className="rtl:-scale-x-100" />
@@ -182,7 +173,7 @@ export function Home() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                className="border-brand/25 text-brand hover:bg-brand/5 hover:text-brand"
               >
                 <a href="#categories">{t("home.browseCategories")}</a>
               </Button>
@@ -193,28 +184,28 @@ export function Home() {
             className="hidden grid-cols-2 gap-3 lg:grid animate-fade-up"
             style={{ animationDelay: "150ms" }}
           >
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
-              <Truck className="h-6 w-6 text-brand-accent" />
+            <div className="rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
+              <Truck className="h-6 w-6 text-brand" />
               <p className="mt-3 text-sm font-semibold">
                 {t("home.fastDelivery")}
               </p>
-              <p className="mt-1 text-xs text-white/80">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t("home.fastDeliveryText")}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
-              <ShieldCheck className="h-6 w-6 text-brand-accent" />
+            <div className="rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
+              <ShieldCheck className="h-6 w-6 text-brand" />
               <p className="mt-3 text-sm font-semibold">{t("home.liveStock")}</p>
-              <p className="mt-1 text-xs text-white/80">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t("home.liveStockText")}
               </p>
             </div>
-            <div className="col-span-2 rounded-2xl border border-white/15 bg-white/10 p-4 transition-[background-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 motion-reduce:hover:translate-y-0">
-              <CheckCircle2 className="h-6 w-6 text-brand-accent" />
+            <div className="col-span-2 rounded-2xl border border-border bg-background p-4 shadow-sm transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/30 motion-reduce:hover:translate-y-0">
+              <CheckCircle2 className="h-6 w-6 text-brand" />
               <p className="mt-2 text-sm font-semibold">
                 {t("home.payOnConfirmation")}
               </p>
-              <p className="mt-1 text-xs text-white/80">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t("home.payOnConfirmationText")}
               </p>
             </div>
