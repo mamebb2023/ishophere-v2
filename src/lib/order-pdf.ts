@@ -20,7 +20,7 @@ const PAGE_TOP_PAD_PX = 28;
 const CAPTURE_SCALE = 2;
 const PAGE_WIDTH_MM = 210;
 const PAGE_HEIGHT_MM = 297;
-const DEFAULT_PRIMARY = "#1e5b3a";
+const DEFAULT_PRIMARY = "#5b3a1e";
 
 const LOCALES: Record<AppLanguage, typeof en> = { en, ar, am };
 

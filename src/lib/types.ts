@@ -135,8 +135,8 @@ export interface ShopSettings {
 export const DEFAULT_SETTINGS: ShopSettings = {
   id: 1,
   shop_name: "Tofik Store",
-  primary_color: "#1e5b3a",
-  secondary_color: "#2f6b4f",
+  primary_color: "#5b3a1e",
+  secondary_color: "#6b4a2f",
   accent_color: "#e3b341",
   currency: "SAR",
   shop_phone: null,

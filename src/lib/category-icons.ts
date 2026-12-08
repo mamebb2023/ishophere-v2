@@ -47,7 +47,7 @@ import {
 import { readableForeground } from "./color";
 
 const DEFAULT_ICON = "FolderTree";
-const DEFAULT_COLOR = "#1e5b3a";
+const DEFAULT_COLOR = "#5b3a1e";
 
 export const ICONS: {
   name: string;

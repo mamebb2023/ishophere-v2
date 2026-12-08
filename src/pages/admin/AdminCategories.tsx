@@ -50,7 +50,7 @@ export function AdminCategories() {
   const [nameAr, setNameAr] = useState("");
   const [nameAm, setNameAm] = useState("");
   const [icon, setIcon] = useState("FolderTree");
-  const [color, setColor] = useState("#1e5b3a");
+  const [color, setColor] = useState("#5b3a1e");
   const [sortOrder, setSortOrder] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -90,7 +90,7 @@ export function AdminCategories() {
     setNameAr("");
     setNameAm("");
     setIcon("FolderTree");
-    setColor("#1e5b3a");
+    setColor("#5b3a1e");
     setSortOrder(0);
     setEditingId(null);
   }
@@ -106,7 +106,7 @@ export function AdminCategories() {
     setNameAr(category.name_ar ?? "");
     setNameAm(category.name_am ?? "");
     setIcon(category.icon || "FolderTree");
-    setColor(category.color || "#1e5b3a");
+    setColor(category.color || "#5b3a1e");
     setSortOrder(category.sort_order);
     setDialogOpen(true);
   }

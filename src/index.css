@@ -36,8 +36,8 @@
   --info-foreground: #fffdf8;
 
   /* Brand — overridden at runtime by SettingsProvider */
-  --brand: #1e5b3a;
-  --brand-2: #2f6b4f;
+  --brand: #5b3a1e;
+  --brand-2: #6b4a2f;
   --brand-accent: #e3b341;
   --primary: var(--brand);
   --ring: var(--brand);

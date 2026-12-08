@@ -53,7 +53,7 @@ const PIN_ZOOM = 16;
 // A divIcon avoids the broken default marker images that bundlers cause.
 const pinIcon = L.divIcon({
   className: "",
-  html: `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 24 30" style="display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.3))"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0z" style="fill:var(--brand,#1e5b3a)"/><circle cx="12" cy="11.5" r="4.5" fill="#ffffff"/></svg>`,
+  html: `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 24 30" style="display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.3))"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0z" style="fill:var(--brand,#5b3a1e)"/><circle cx="12" cy="11.5" r="4.5" fill="#ffffff"/></svg>`,
   iconSize: [36, 44],
   iconAnchor: [18, 44],
 });

@@ -2,7 +2,7 @@ import { Check, Pipette } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const COLORS: string[] = [
-  "#1e5b3a", // brand green
+  "#5b3a1e", // brand brown
   "#15803d", // green
   "#0f766e", // teal
   "#0891b2", // cyan
