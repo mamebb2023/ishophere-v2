@@ -35,7 +35,7 @@ export function MobileNav() {
               className={cn(
                 "relative flex min-h-13 w-full min-w-0 max-w-20 flex-col items-center justify-center gap-1 rounded-xl px-0 text-[10px] font-medium transition-all duration-150 active:scale-95 motion-reduce:active:scale-100",
                 active
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-[linear-gradient(to_bottom,var(--brand-2),var(--brand))] text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
