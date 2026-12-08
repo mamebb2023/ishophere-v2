@@ -19,6 +19,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -34,6 +35,12 @@ import { notifyOrdersChanged } from '@/lib/events'
 import { CHECKOUT_FEE_LABEL } from '@/lib/checkout-fee'
 import { formatDate, getErrorMessage } from '@/lib/format'
 import { downloadOrderPdf } from '@/lib/order-pdf'
+import {
+  openReceiptFile,
+  receiptFileName,
+  RECEIPT_SAVE_FOLDER,
+  savesReceiptToDevice,
+} from '@/lib/receipt-file'
 import { Price } from '@/components/ui/price'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { Order, OrderStatus } from '@/lib/types'
@@ -221,6 +228,7 @@ export function AdminOrders() {
   const [pdfId, setPdfId] = useState<string | null>(null)
   const [pdfProgress, setPdfProgress] = useState(0)
   const [selected, setSelected] = useState<Order | null>(null)
+  const [saveOrder, setSaveOrder] = useState<Order | null>(null)
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -298,15 +306,41 @@ export function AdminOrders() {
     }
   }
 
+  function requestDownload(order: Order) {
+    if (savesReceiptToDevice()) {
+      setSaveOrder(order)
+      return
+    }
+    void downloadPdf(order)
+  }
+
   async function downloadPdf(order: Order) {
     if (pdfId) return
+    const shortId = order.id.slice(0, 8).toUpperCase()
     setPdfId(order.id)
     setPdfProgress(0)
     try {
-      await downloadOrderPdf(order, settings, setPdfProgress)
-      toast.success(
-        `Order #${order.id.slice(0, 8).toUpperCase()} PDF downloaded`,
+      const { savedPath, uri } = await downloadOrderPdf(
+        order,
+        settings,
+        setPdfProgress,
       )
+      if (savedPath && uri) {
+        toast.success(`Order #${shortId} PDF saved`, {
+          description: savedPath,
+          duration: 8000,
+          action: {
+            label: 'Open',
+            onClick: () => {
+              void openReceiptFile(uri).catch((openError) =>
+                toast.error(getErrorMessage(openError)),
+              )
+            },
+          },
+        })
+      } else {
+        toast.success(`Order #${shortId} PDF downloaded`)
+      }
     } catch (downloadError) {
       toast.error(getErrorMessage(downloadError))
     } finally {
@@ -407,7 +441,7 @@ export function AdminOrders() {
                       pdfProgress={pdfProgress}
                       onStatusChange={updateStatus}
                       onView={(o) => void setSelected(o)}
-                      onDownload={(o) => void downloadPdf(o)}
+                      onDownload={requestDownload}
                     />
                   ))}
                 </tbody>
@@ -426,7 +460,7 @@ export function AdminOrders() {
                 pdfProgress={pdfProgress}
                 onStatusChange={updateStatus}
                 onView={(o) => void setSelected(o)}
-                onDownload={(o) => void downloadPdf(o)}
+                onDownload={requestDownload}
               />
             ))}
           </div>
@@ -578,9 +612,53 @@ export function AdminOrders() {
                 label="Download PDF"
                 loadingLabel="Preparing PDF…"
                 icon={<Download />}
-                onClick={() => void downloadPdf(selected)}
+                onClick={() => requestDownload(selected)}
                 disabled={pdfId !== null}
               />
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={saveOrder !== null}
+        onOpenChange={(open) => !open && setSaveOrder(null)}
+      >
+        <DialogContent className="max-w-md">
+          {saveOrder ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Save receipt</DialogTitle>
+                <DialogDescription>
+                  Order #{saveOrder.id.slice(0, 8).toUpperCase()} will be saved
+                  to your device so you can open or share it later.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="rounded-xl border bg-muted/40 p-3 text-sm">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  File location
+                </p>
+                <p className="mt-1 font-semibold break-all">
+                  {RECEIPT_SAVE_FOLDER}/{receiptFileName(saveOrder.id)}
+                </p>
+              </div>
+
+              <DialogFooter className="gap-2">
+                <Button variant="outline" onClick={() => setSaveOrder(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    const order = saveOrder
+                    setSaveOrder(null)
+                    void downloadPdf(order)
+                  }}
+                >
+                  <Download />
+                  Download
+                </Button>
+              </DialogFooter>
             </>
           ) : null}
         </DialogContent>

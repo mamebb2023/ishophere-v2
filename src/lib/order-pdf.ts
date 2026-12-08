@@ -2,6 +2,11 @@ import { formatDate } from "@/lib/format";
 import { normalizeLanguage, type AppLanguage } from "@/lib/languages";
 import { formatMoney } from "@/lib/money";
 import { getSiteOrigin } from "@/lib/platform";
+import {
+  receiptFileName,
+  saveReceiptToDevice,
+  savesReceiptToDevice,
+} from "@/lib/receipt-file";
 import type { Order, OrderItem, OrderStatus, ShopSettings } from "@/lib/types";
 import am from "@/locales/am";
 import ar from "@/locales/ar";
@@ -538,15 +543,26 @@ function keepBlockIntact(
   block.parentElement?.insertBefore(spacer, block);
 }
 
+export interface OrderPdfOutcome {
+  fileName: string;
+  /** Native Android only: readable location after the file was written. */
+  savedPath?: string;
+  /** Native Android only: URI that can be handed to another app. */
+  uri?: string;
+}
+
 /**
  * Build the receipt in the shop's chosen language and download it as a PDF.
  * jsPDF and html2canvas-pro are loaded on demand so the main bundle stays small.
+ *
+ * On Android the file is written through the native ReceiptFile plugin, which
+ * records it in Downloads/Tofik Store and returns the real location.
  */
 export async function downloadOrderPdf(
   order: Order,
   settings: ShopSettings,
   onProgress?: (percent: number) => void,
-): Promise<void> {
+): Promise<OrderPdfOutcome> {
   const language = normalizeLanguage(settings.receipt_language);
   const labels = LOCALES[language].receipt;
   const primary = safeHex(settings.primary_color);
@@ -660,8 +676,20 @@ export async function downloadOrderPdf(
     }
     progress.set(90);
 
-    pdf.save(`order-${order.id.slice(0, 8).toUpperCase()}.pdf`);
+    const fileName = receiptFileName(order.id);
+    if (savesReceiptToDevice()) {
+      const dataUri = pdf.output("datauristring");
+      const base64 = dataUri.slice(dataUri.indexOf(",") + 1);
+      if (!base64) throw new Error("Could not prepare the receipt file.");
+      progress.set(94);
+      const saved = await saveReceiptToDevice(fileName, base64);
+      await progress.finish();
+      return { fileName, savedPath: saved.path, uri: saved.uri };
+    }
+
+    pdf.save(fileName);
     await progress.finish();
+    return { fileName };
   } finally {
     progress.stop();
     host.remove();

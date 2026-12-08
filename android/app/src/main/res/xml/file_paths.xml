@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="my_cache_images" path="." />
+    <!-- Receipts saved to Downloads on Android 9 and older are shared through
+         this provider so the Open action can hand them to a PDF viewer. -->
+    <external-path name="receipt_downloads" path="Download/Tofik Store/" />
 </paths>

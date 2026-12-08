@@ -42,6 +42,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- Receipts are saved into the shared Downloads folder. Android 10+ uses
+         MediaStore and needs no permission; older releases still need the
+         legacy write grant. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <!-- Checkout can centre the map on the buyer and drop a delivery pin. Fine is
          requested first for a building-level pin; coarse is the fallback. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
