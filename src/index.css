@@ -223,6 +223,17 @@
   }
 }
 
+/* Like pb-mobile-nav, but ends flush against the fixed mobile nav. */
+@utility pb-mobile-nav-flush {
+  padding-bottom: calc(
+    3.625rem + 1px + max(0.375rem, env(safe-area-inset-bottom, 0px))
+  );
+
+  @media (min-width: 48rem) {
+    padding-bottom: 0;
+  }
+}
+
 /* Page gutters that also clear notches in landscape. */
 @utility px-safe {
   padding-left: 1rem;

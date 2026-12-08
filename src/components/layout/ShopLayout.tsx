@@ -23,7 +23,7 @@ export function ShopLayout() {
         tabIndex={-1}
         className={cn(
           "mx-auto flex w-full max-w-7xl flex-1 flex-col px-safe pt-4",
-          isHome ? "pb-mobile-nav sm:pb-0" : "pb-mobile-nav",
+          isHome ? "pb-mobile-nav-flush" : "pb-mobile-nav",
         )}
       >
         <div key={pathname} className="flex flex-1 flex-col animate-fade-up">
