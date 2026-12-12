@@ -54,7 +54,37 @@ export async function verifyPhoneCode(
 ): Promise<void> {
   const { data, error } = await supabase.functions.invoke(
     "verify-whatsapp-otp",
-    { body: { phone, code } },
+    { body: { phone, code, purpose: "signup" } },
+  );
+
+  if (error)
+    throw new Error(await functionErrorMessage(error, VERIFY_FALLBACK));
+
+  const message = payloadError(data);
+  if (message) throw new Error(message);
+}
+
+/** Requests a password-reset code on WhatsApp for the phone on the account. */
+export async function sendPasswordResetCode(phone: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke("send-whatsapp-otp", {
+    body: { phone, purpose: "reset" },
+  });
+
+  if (error) throw new Error(await functionErrorMessage(error, SEND_FALLBACK));
+
+  const message = payloadError(data);
+  if (message) throw new Error(message);
+}
+
+/** Confirms the reset code and replaces the account password. */
+export async function resetPasswordWithCode(
+  phone: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  const { data, error } = await supabase.functions.invoke(
+    "verify-whatsapp-otp",
+    { body: { phone, code, purpose: "reset", newPassword } },
   );
 
   if (error)

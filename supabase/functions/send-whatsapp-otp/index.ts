@@ -1,5 +1,5 @@
 // Supabase Edge Function: send-whatsapp-otp
-// Sends a 6-digit sign-up confirmation code over WhatsApp.
+// Sends a 6-digit sign-up or password-reset code over WhatsApp.
 //
 // Required secrets:
 //   WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID
@@ -27,7 +27,10 @@ const SERVICE_ROLE_KEY =
   ''
 const OTP_PEPPER = Deno.env.get('WHATSAPP_OTP_PEPPER') ?? ''
 
-const PURPOSE = 'signup'
+const SIGNUP = 'signup'
+const RESET = 'reset'
+type Purpose = typeof SIGNUP | typeof RESET
+
 const OTP_TTL_SECONDS = 10 * 60
 const RESEND_SECONDS = 60
 const MAX_PER_HOUR = 5
@@ -67,9 +70,16 @@ Deno.serve(async (req) => {
     return json({ error: 'Invalid request.' }, 400)
   }
 
-  if (body.purpose !== PURPOSE) {
+  const purpose: Purpose | null =
+    body.purpose === RESET
+      ? RESET
+      : body.purpose === SIGNUP
+        ? SIGNUP
+        : null
+  if (!purpose) {
     return json({ error: 'Invalid verification purpose.' }, 400)
   }
+  const isSignup = purpose === SIGNUP
 
   const phone = normalizePhone(body.phone)
   if (!isValidPhone(phone)) {
@@ -80,18 +90,24 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  const authHeader = req.headers.get('Authorization') ?? ''
-  const token = authHeader.startsWith('Bearer ')
-    ? authHeader.slice('Bearer '.length)
-    : ''
-  if (!token) {
-    return json({ error: 'Sign in again to confirm your phone.' }, 401)
-  }
+  // Sign-up codes are only for the signed-in account. Password-reset codes are
+  // requested while signed out and are sent only to a number already on file.
+  let authUserId = ''
+  if (isSignup) {
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const token = authHeader.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length)
+      : ''
+    if (!token) {
+      return json({ error: 'Sign in again to confirm your phone.' }, 401)
+    }
 
-  const { data: authData, error: authError } =
-    await admin.auth.getUser(token)
-  if (authError || !authData.user) {
-    return json({ error: 'Sign in again to confirm your phone.' }, 401)
+    const { data: authData, error: authError } =
+      await admin.auth.getUser(token)
+    if (authError || !authData.user) {
+      return json({ error: 'Sign in again to confirm your phone.' }, 401)
+    }
+    authUserId = authData.user.id
   }
 
   const { data: profile, error: profileError } = await admin
@@ -104,14 +120,25 @@ Deno.serve(async (req) => {
     console.error('Phone lookup failed', profileError)
     return json({ error: 'Phone verification is not available right now.' }, 500)
   }
-  if (!profile || profile.id !== authData.user.id) {
-    return json(
-      { error: 'No account is linked to that phone number.' },
-      400,
-    )
-  }
-  if (profile.phone_verified_at) {
-    return json({ ok: true, alreadyVerified: true })
+
+  if (isSignup) {
+    if (!profile || profile.id !== authUserId) {
+      return json(
+        { error: 'No account is linked to that phone number.' },
+        400,
+      )
+    }
+    if (profile.phone_verified_at) {
+      return json({ ok: true, alreadyVerified: true })
+    }
+  } else if (!profile) {
+    // Do not reveal whether a phone number has an account. The customer never
+    // receives a code, so nothing can be reset without the real number.
+    return json({
+      ok: true,
+      expiresIn: OTP_TTL_SECONDS,
+      resendIn: RESEND_SECONDS,
+    })
   }
 
   const now = Date.now()
@@ -120,7 +147,7 @@ Deno.serve(async (req) => {
       .from('phone_verification_codes')
       .select('id', { count: 'exact', head: true })
       .eq('phone', phone)
-      .eq('purpose', PURPOSE)
+      .eq('purpose', purpose)
       .gte('created_at', new Date(since).toISOString())
 
   const { count: recentCount, error: recentError } = await countCodesSince(
@@ -160,7 +187,7 @@ Deno.serve(async (req) => {
     .from('phone_verification_codes')
     .insert({
       phone,
-      purpose: PURPOSE,
+      purpose,
       code_hash: codeHash,
       expires_at: new Date(now + OTP_TTL_SECONDS * 1000).toISOString(),
     })
@@ -192,7 +219,7 @@ Deno.serve(async (req) => {
     .from('phone_verification_codes')
     .update({ consumed_at: new Date().toISOString() })
     .eq('phone', phone)
-    .eq('purpose', PURPOSE)
+    .eq('purpose', purpose)
     .is('consumed_at', null)
     .neq('id', inserted.id)
 
