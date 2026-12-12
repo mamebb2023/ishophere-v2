@@ -21,7 +21,7 @@ Tofik Store is an online shop for browsing products, building a cart, and checki
 - Create an account with an email address or a phone number.
 - Add the other contact method later from the Account page without creating a second account.
 - A phone number is stored in full international format and remains separate from the email address.
-- No email or SMS verification step is required.
+- New phone sign-ups confirm the number with a 6-digit WhatsApp code. Email addresses are not verified.
 - The shop owner account uses email and password.
 
 ## Shop management
@@ -97,6 +97,26 @@ The app saves its FCM token in `device_tokens`, and a trigger on `notifications`
 4. Store the same secret for the database trigger (SQL editor): `insert into public.app_config (key, value) values ('send_push_secret', '<secret>') on conflict (key) do update set value = excluded.value;`
 5. Deploy the function: `supabase functions deploy send-push`. Its `verify_jwt` is off in `supabase/config.toml` because the trigger authenticates with the shared secret.
 6. Build the store bundle with `npm run build:native`. It builds the web app, removes the sideload APK (`dist/app`) so it is not bundled into the store build, and runs `cap sync android`.
+
+### WhatsApp phone verification (Meta Cloud API)
+
+New phone sign-ups get a 6-digit code over WhatsApp and are taken to `/verify-phone` to enter it. The code is sent by the `send-whatsapp-otp` Edge Function and checked by `verify-whatsapp-otp`; `whatsapp-webhook` answers Meta's verification handshake and signed delivery callbacks. Migration 0018 grandfathers phone numbers that were already saved, so only new sign-ups (and customers who change their number) confirm it.
+
+1. In WhatsApp Manager, create an **Authentication** template named `phone_verification`, language **English (US)**, with a **Copy code** button. A security recommendation and a 10-minute expiry warning are optional. Wait for it to be approved.
+2. Apply the migration: `supabase db push`.
+3. Set the function secrets:
+   ```powershell
+   supabase secrets set WHATSAPP_ACCESS_TOKEN=... WHATSAPP_PHONE_NUMBER_ID=... WHATSAPP_VERIFY_TOKEN=... WHATSAPP_APP_SECRET=... WHATSAPP_OTP_PEPPER=...
+   ```
+   `WHATSAPP_OTP_PEPPER` should be a long random string. It hashes the codes; rotating it invalidates codes that are in flight. Optional overrides: `WHATSAPP_TEMPLATE_NAME` (defaults to `phone_verification`), `WHATSAPP_TEMPLATE_LANGUAGE` (defaults to `en_US`), and `WHATSAPP_API_VERSION` (defaults to `v27.0`).
+4. Deploy the functions:
+   ```powershell
+   supabase functions deploy send-whatsapp-otp verify-whatsapp-otp whatsapp-webhook
+   ```
+5. In Meta → WhatsApp → Configuration → Webhooks, set the callback URL to `https://<project-ref>.supabase.co/functions/v1/whatsapp-webhook`, enter the same verify token, and subscribe to the `messages` field.
+6. While the Meta app is unpublished, add the phone numbers that should receive test codes in the dashboard.
+
+The `send-whatsapp-otp` and `verify-whatsapp-otp` functions have `verify_jwt` off in `supabase/config.toml` but check the signed-in user's JWT themselves, and only allow the account whose profile owns the phone number. That keeps errors in the app's JSON shape without letting one customer trigger codes for another number.
 
 ### Signed release build
 

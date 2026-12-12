@@ -10,3 +10,15 @@ verify_jwt = false
 
 [functions.account-auth]
 verify_jwt = false
+
+# These check the user's JWT themselves so errors stay in the app's JSON shape.
+[functions.send-whatsapp-otp]
+verify_jwt = false
+
+[functions.verify-whatsapp-otp]
+verify_jwt = false
+
+# Meta calls this without a Supabase JWT; requests are checked with the app
+# secret's HMAC signature instead.
+[functions.whatsapp-webhook]
+verify_jwt = false

@@ -91,6 +91,9 @@ export function AuthPage() {
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // Phone sign-ups continue to the WhatsApp confirmation step instead of
+  // being redirected straight to the store when the session appears.
+  const [holdRedirect, setHoldRedirect] = useState(false);
   const completedRef = useRef(false);
 
   useSeo({
@@ -150,7 +153,7 @@ export function AuthPage() {
   });
 
   useEffect(() => {
-    if (!user || completedRef.current) return;
+    if (!user || completedRef.current || holdRedirect) return;
     completedRef.current = true;
 
     void (async () => {
@@ -165,9 +168,10 @@ export function AuthPage() {
       }
       navigate(next, { replace: true });
     })();
-  }, [user, add, navigate, next, t]);
+  }, [user, holdRedirect, add, navigate, next, t]);
 
   async function onSubmit(values: AuthValues) {
+    setHoldRedirect(false);
     setSubmitting(true);
     try {
       if (mode === "signin") {
@@ -182,6 +186,7 @@ export function AuthPage() {
       const name = values.name?.trim() ?? "";
 
       if (identifier === "phone") {
+        setHoldRedirect(true);
         const { needsConfirmation } = await signUp({
           name,
           phone: values.phone ?? "",
@@ -189,8 +194,29 @@ export function AuthPage() {
           redirectPath: "/auth",
         });
         if (needsConfirmation) {
+          setHoldRedirect(false);
           toast.error(t("auth.phoneNotReady"), { duration: 8000 });
+          return;
         }
+
+        // The redirect effect is held while the phone is confirmed, so replay
+        // the guest's pending cart action here before leaving this page.
+        const pending = takePendingCartAction();
+        if (pending) {
+          try {
+            await add(pending.itemId, pending.quantity);
+            toast.success(t("auth.cartReady"));
+          } catch (error) {
+            toast.error(getErrorMessage(error, t("common.error")));
+          }
+        }
+
+        navigate(
+          `/verify-phone?phone=${encodeURIComponent(
+            values.phone ?? "",
+          )}&next=${encodeURIComponent(next)}`,
+          { replace: true },
+        );
         return;
       }
 
@@ -205,6 +231,7 @@ export function AuthPage() {
         reset(EMPTY_VALUES);
       }
     } catch (error) {
+      setHoldRedirect(false);
       toast.error(getErrorMessage(error, t("common.error")));
     } finally {
       setSubmitting(false);
