@@ -523,6 +523,29 @@ const am: typeof en = {
     phoneNotReady:
       "መለያ ተፈጥሯል፣ ነገር ግን ለመግባት ገና ዝግጁ አይደለም። ሱቁን ያግኙ።",
     cartReady: "ጋሪዎ ዝግጁ ነው",
+    forgotPassword: "የይለፍ ቃልዎን ረሱ?",
+  },
+  forgotPassword: {
+    seoTitle: "የይለፍ ቃልዎን ረሱ?",
+    seoDescription:
+      "የ Tofik Store የይለፍ ቃልዎን ከመለያዎ ጋር በተገናኘው ስልክ ቁጥር እንደገና ያቀናብሩ።",
+    title: "የይለፍ ቃልዎን ረሱ?",
+    subtitle: "ለ Tofik Store መለያዎ የይለፍ ቃል እንደገና ለማቀናበር ዘዴ ይምረጡ።",
+    phoneTab: "ስልክ",
+    emailTab: "ኢሜይል",
+    phoneLabel: "ስልክ ቁጥር",
+    phoneHint: "በዚህ ቁጥር በዋትስአፕ 6 አሃዝ ኮድ እንልካለን።",
+    phoneInvalid: "ትክክለኛ ስልክ ቁጥር ያስገቡ",
+    sendCode: "የማስተካከያ ኮድ ላክ",
+    phonePendingTitle: "በዋትስአፕ ማስተካከል በቅርቡ ይጀምራል",
+    phonePendingBody:
+      "በስልክ ማስተካከል ገና አልተጀመረም። ለአሁን የይለፍ ቃልዎን ለማስተካከል ሱቁን ያግኙ።",
+    emailLabel: "የኢሜይል አድራሻ",
+    emailPlaceholder: "you@example.com",
+    emailNoticeTitle: "በኢሜይል ማስተካከል ገና አይገኝም",
+    emailNoticeBody:
+      "እስካሁን የኢሜይል አድራሻዎችን አናረጋግጥም፣ ስለዚህ በኢሜይል የይለፍ ቃል ማስተካከል አይቻልም። በምትኩ ስልክ ቁጥርዎን ይጠቀሙ።",
+    backToLogin: "ወደ መግቢያ ተመለስ",
   },
   validation: {
     email: "ትክክለኛ ኢሜይል ያስገቡ",

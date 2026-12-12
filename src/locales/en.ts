@@ -519,6 +519,29 @@ const en = {
     phoneNotReady:
       "Account created, but it is not ready to sign in yet. Contact the shop.",
     cartReady: "Your cart is ready",
+    forgotPassword: "Forgot password?",
+  },
+  forgotPassword: {
+    seoTitle: "Forgot your password?",
+    seoDescription:
+      "Reset your Tofik Store password with the phone number linked to your account.",
+    title: "Forgot your password?",
+    subtitle: "Choose how to reset the password for your Tofik Store account.",
+    phoneTab: "Phone",
+    emailTab: "Email",
+    phoneLabel: "Phone number",
+    phoneHint: "We'll send a 6-digit code to this number on WhatsApp.",
+    phoneInvalid: "Enter a valid phone number",
+    sendCode: "Send reset code",
+    phonePendingTitle: "WhatsApp reset is almost ready",
+    phonePendingBody:
+      "Phone reset isn't live yet. Contact the shop to reset your password for now.",
+    emailLabel: "Email address",
+    emailPlaceholder: "you@example.com",
+    emailNoticeTitle: "Email reset isn't available yet",
+    emailNoticeBody:
+      "We don't verify email addresses yet, so password reset by email can't be used. Reset with your phone number instead.",
+    backToLogin: "Back to login",
   },
   validation: {
     email: "Enter a valid email address",

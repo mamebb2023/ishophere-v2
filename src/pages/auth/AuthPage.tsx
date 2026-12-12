@@ -412,6 +412,17 @@ export function AuthPage() {
                 ) : null}
               </div>
 
+              {mode === "signin" ? (
+                <div className="-mt-2 text-end">
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    {t("auth.forgotPassword")}
+                  </Link>
+                </div>
+              ) : null}
+
               {mode === "signup" ? (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="confirmPassword">

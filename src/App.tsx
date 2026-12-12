@@ -16,6 +16,7 @@ import { AdminUsers } from "@/pages/admin/AdminUsers";
 import { AuthPage } from "@/pages/auth/AuthPage";
 import { Download } from "@/pages/Download";
 import { DeleteAccountPage } from "@/pages/delete-account/DeleteAccountPage";
+import { ForgotPasswordPage } from "@/pages/forgot-password/ForgotPasswordPage";
 import { NotFound } from "@/pages/NotFound";
 import { NotificationsPage } from "@/pages/notifications/Notifications";
 import { Privacy } from "@/pages/privacy/Privacy";
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="delete-account" element={<DeleteAccountPage />} />
           <Route path="item/:id" element={<ItemDetail />} />
           <Route path="auth" element={<AuthPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route
             path="account"
             element={
