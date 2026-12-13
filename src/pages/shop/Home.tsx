@@ -170,7 +170,7 @@ export function Home() {
               asChild
               size="lg"
               variant="secondary"
-              className="h-9 px-3 text-xs font-bold shadow-sm lg:h-12 lg:px-6 lg:text-base"
+              className="h-9 px-3 text-xs font-bold shadow-sm max-sm:h-9 lg:h-12 lg:px-6 lg:text-base"
             >
               <Link to="/items">
                 {t("home.shopAllItems")}
@@ -181,7 +181,7 @@ export function Home() {
               asChild
               size="lg"
               variant="outline"
-              className="h-9 border-white/30 bg-white/10 px-3 text-xs text-white hover:bg-white/20 hover:text-white lg:h-12 lg:px-6 lg:text-base"
+              className="h-9 border-white/30 bg-white/10 px-3 text-xs text-white hover:bg-white/20 hover:text-white max-sm:h-9 lg:h-12 lg:px-6 lg:text-base"
             >
               <a href="#categories">{t("home.browseCategories")}</a>
             </Button>
@@ -439,7 +439,7 @@ export function Home() {
           asChild
           size="lg"
           variant="secondary"
-          className="h-9 px-3 text-xs font-bold lg:h-12 lg:px-6 lg:text-base"
+          className="h-9 px-3 text-xs font-bold max-sm:h-9 lg:h-12 lg:px-6 lg:text-base"
         >
           <Link to="/items">
             {t("home.startShopping")}

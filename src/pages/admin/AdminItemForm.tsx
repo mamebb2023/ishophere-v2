@@ -476,7 +476,7 @@ export function AdminItemForm() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-auto min-h-11 w-full justify-between gap-2 py-1.5 font-normal"
+                      className="h-auto min-h-11 w-full justify-between gap-2 py-1.5 font-normal max-sm:h-auto max-sm:min-h-10"
                     >
                       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         {selectedCategories.length > 0 ? (

@@ -25,7 +25,7 @@ export function IconSelect({ id, value, onChange }: IconSelectProps) {
           id={id}
           type="button"
           className={cn(
-            "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-sm transition-[border-color,box-shadow] duration-150 ease-out hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:border-input disabled:bg-muted disabled:opacity-60",
+            "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-sm transition-[border-color,box-shadow] duration-150 ease-out hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:border-input disabled:bg-muted disabled:opacity-60 max-sm:h-10",
           )}
         >
           <span className="flex min-w-0 items-center gap-2">

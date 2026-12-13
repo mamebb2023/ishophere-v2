@@ -208,7 +208,7 @@ export function AdminSettings() {
                         id="currency"
                         type="button"
                         aria-label={`Currency: ${selectedCurrency.name}`}
-                        className="flex h-11 w-14 cursor-pointer items-center justify-center rounded-lg border border-input bg-card text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card"
+                        className="flex h-11 w-14 cursor-pointer items-center justify-center rounded-lg border border-input bg-card text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card max-sm:h-10 max-sm:w-12"
                       >
                         <selectedCurrency.icon className="h-5 w-5" />
                       </button>
@@ -295,7 +295,7 @@ export function AdminSettings() {
                       id="receipt-language"
                       type="button"
                       aria-label={`PDF language: ${selectedLanguage.nativeName}`}
-                      className="flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card"
+                      className="flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card max-sm:h-10"
                     >
                       <span className="flex items-center gap-2">
                         <Languages className="h-4 w-4 text-muted-foreground" />

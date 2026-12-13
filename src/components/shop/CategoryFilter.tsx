@@ -33,7 +33,7 @@ export function CategoryFilter({
         type="button"
         size="sm"
         variant={selected === null ? "default" : "outline"}
-        className={cn("h-auto shrink-0 rounded-full px-3 py-1.5")}
+        className={cn("h-auto shrink-0 rounded-full px-3 py-1.5 max-sm:h-auto")}
         onClick={() => onSelect(null)}
       >
         {t("category.allItems")}
@@ -44,7 +44,7 @@ export function CategoryFilter({
           type="button"
           size="sm"
           variant={selected === category.id ? "default" : "outline"}
-          className="h-auto shrink-0 rounded-full px-3 py-1.5"
+          className="h-auto shrink-0 rounded-full px-3 py-1.5 max-sm:h-auto"
           onClick={() => onSelect(category.id)}
         >
           <span dir="auto">{categoryName(category, language)}</span>

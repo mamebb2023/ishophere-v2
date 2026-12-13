@@ -10,7 +10,7 @@ const Input = React.forwardRef<
 >(({ className, type, ...props }, ref) => (
   <input
     type={type}
-    className={cn(fieldClassName, "h-11", className)}
+    className={cn(fieldClassName, "h-11 max-sm:h-10", className)}
     ref={ref}
     {...props}
   />

@@ -282,7 +282,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
           size="sm"
           onClick={handleLocateMe}
           disabled={locating}
-          className="h-8 gap-1.5 text-xs"
+          className="h-8 gap-1.5 text-xs max-sm:h-8"
         >
           {locating ? <Spinner /> : <LocateFixed className="h-3.5 w-3.5" />}
           {locating ? "Locating…" : "Use my location"}

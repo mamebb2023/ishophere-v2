@@ -118,7 +118,7 @@ export function Header({
                 <button
                   type="button"
                   aria-label={t("header.accountMenu")}
-                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg transition-[background-color,scale] duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-expanded:bg-accent motion-reduce:active:scale-100"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg transition-[background-color,scale] duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-expanded:bg-accent motion-reduce:active:scale-100 max-sm:h-10 max-sm:w-10"
                 >
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <User className="h-5 w-5" />
@@ -197,7 +197,7 @@ export function Header({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild size="sm" className="h-10">
+            <Button asChild size="sm" className="h-10 max-sm:h-10">
               <Link to="/auth">{t("header.signIn")}</Link>
             </Button>
           )}

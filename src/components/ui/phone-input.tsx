@@ -230,7 +230,7 @@ export function PhoneInput({
             }
           }}
           onKeyDown={handleCountryKeyDown}
-          className="h-11 w-32 pl-9 pr-7 text-sm sm:w-36"
+          className="h-11 w-32 pl-9 pr-7 text-sm max-sm:w-28 sm:w-36"
         />
         {listOpen && searching ? null : (
           <span
@@ -269,7 +269,7 @@ export function PhoneInput({
                   onClick={() => selectCountry(option.code)}
                   onMouseEnter={() => setHighlighted(index)}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors",
+                    "flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors max-sm:min-h-10",
                     index === highlighted && "bg-accent text-accent-foreground",
                     option.code === country && "font-medium",
                   )}

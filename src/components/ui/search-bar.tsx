@@ -60,7 +60,7 @@ export function SearchBar({
         onChange={(event) => update(event.target.value)}
         placeholder={placeholder ?? t("searchBar.placeholder")}
         aria-label={t("searchBar.search")}
-        className="h-9 min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-9 min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none hover:border-0 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0 max-sm:h-9 [&::-webkit-search-cancel-button]:appearance-none"
       />
       <div className="flex shrink-0 items-center gap-1">
         {query ? (
@@ -68,7 +68,7 @@ export function SearchBar({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-9 w-9"
+            className="h-9 w-9 max-sm:h-9 max-sm:w-9"
             aria-label={t("searchBar.clear")}
             onClick={() => update("")}
           >
@@ -78,7 +78,7 @@ export function SearchBar({
         <Button
           type="submit"
           size="icon"
-          className="h-9 w-9"
+          className="h-9 w-9 max-sm:h-9 max-sm:w-9"
           aria-label={t("searchBar.search")}
         >
           <Search />

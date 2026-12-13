@@ -73,8 +73,8 @@ export function LanguageMenu({
           type="button"
           aria-label={t("language.menuLabel")}
           className={cn(
-            "flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-[background-color,scale] duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-expanded:bg-accent motion-reduce:active:scale-100",
-            compact && "w-11 px-0",
+            "flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-[background-color,scale] duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-expanded:bg-accent motion-reduce:active:scale-100 max-sm:h-10",
+            compact && "w-11 px-0 max-sm:w-10",
             className,
           )}
         >
