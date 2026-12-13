@@ -160,7 +160,7 @@ export function ImageUpload({
           <img
             src={displayUrl}
             alt="Item preview"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex flex-col items-center gap-2 p-4 text-center text-muted-foreground">
