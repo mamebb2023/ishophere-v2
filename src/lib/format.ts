@@ -79,6 +79,7 @@ export function formatShortDate(
 export function formatRelativeTime(
   value: string,
   language: AppLanguage = DEFAULT_LANGUAGE,
+  { maxRelativeDays = 7 }: { maxRelativeDays?: number } = {},
 ): string {
   const elapsed = Date.now() - new Date(value).getTime();
   const minute = 60_000;
@@ -95,11 +96,22 @@ export function formatRelativeTime(
   if (elapsed < day) {
     return formatter.format(-Math.floor(elapsed / hour), "hour");
   }
-  if (elapsed < 7 * day) {
+  if (elapsed < maxRelativeDays * day) {
     return formatter.format(-Math.floor(elapsed / day), "day");
   }
 
   return formatShortDate(value, language);
+}
+
+/**
+ * When an item was listed: "2 days ago" for anything under 30 days old, then a
+ * short date so long-lived items stay readable.
+ */
+export function formatListedTime(
+  value: string,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): string {
+  return formatRelativeTime(value, language, { maxRelativeDays: 30 });
 }
 
 export function formatCount(value: number): string {

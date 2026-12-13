@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { usePagination } from "@/hooks/usePagination";
-import { getErrorMessage } from "@/lib/format";
+import { formatDate, formatListedTime, getErrorMessage } from "@/lib/format";
 import {
   ITEM_SELECT,
   normalizeItem,
@@ -102,6 +102,11 @@ function ItemRow({
         <td className="px-4 py-3">
           <StockBadge stock={item.stock} />
         </td>
+        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+          <span title={formatDate(item.created_at)}>
+            {formatListedTime(item.created_at)}
+          </span>
+        </td>
         <td className="px-4 py-3">
           <div className="flex justify-end gap-1">{actions}</div>
         </td>
@@ -134,6 +139,12 @@ function ItemRow({
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
             <StockBadge stock={item.stock} />
+            <span
+              className="text-xs text-muted-foreground"
+              title={formatDate(item.created_at)}
+            >
+              {formatListedTime(item.created_at)}
+            </span>
             <div className="flex gap-1">{actions}</div>
           </div>
         </div>
@@ -295,6 +306,7 @@ export function AdminItems() {
                     <th className="px-4 py-3 font-semibold">Category</th>
                     <th className="px-4 py-3 font-semibold">Price</th>
                     <th className="px-4 py-3 font-semibold">Stock</th>
+                    <th className="px-4 py-3 font-semibold">Listed</th>
                     <th className="px-4 py-3 text-right font-semibold">
                       Actions
                     </th>
