@@ -16,6 +16,13 @@ type ImageUploadControls = {
   onClear: () => void;
 };
 
+function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 export function ImageUpload({
   currentUrl,
   onFileSelected,
@@ -29,6 +36,10 @@ export function ImageUpload({
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [sizeInfo, setSizeInfo] = useState<{
+    before: number;
+    after: number;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const native = isNativeApp();
 
@@ -44,6 +55,7 @@ export function ImageUpload({
     try {
       const prepared = await prepareItemImage(file);
       setFileName(prepared.name);
+      setSizeInfo({ before: file.size, after: prepared.size });
       setPreview((previous) => {
         if (previous) URL.revokeObjectURL(previous);
         return URL.createObjectURL(prepared);
@@ -121,6 +133,7 @@ export function ImageUpload({
       return null;
     });
     setFileName(null);
+    setSizeInfo(null);
     setError(null);
     onFileSelected(null);
   }
@@ -157,9 +170,33 @@ export function ImageUpload({
           </div>
         )}
         {displayUrl ? (
-          <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
-            {fileName ?? "Current image"}
-          </span>
+          <div className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-2">
+            <span className="min-w-0 truncate rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
+              {fileName ?? "Current image"}
+            </span>
+            {sizeInfo ? (
+              <span
+                className="shrink-0 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium tabular-nums"
+                title={`Original ${formatFileSize(sizeInfo.before)} · Optimized ${formatFileSize(sizeInfo.after)}`}
+              >
+                {sizeInfo.after < sizeInfo.before ? (
+                  <>
+                    <span className="text-red-300">
+                      {formatFileSize(sizeInfo.before)}
+                    </span>
+                    <span className="text-white/70"> → </span>
+                    <span className="text-emerald-300">
+                      {formatFileSize(sizeInfo.after)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-emerald-300">
+                    {formatFileSize(sizeInfo.after)}
+                  </span>
+                )}
+              </span>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
