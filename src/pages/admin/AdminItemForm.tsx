@@ -49,6 +49,7 @@ import { centsToPrice, priceToCents } from "@/lib/money";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { deleteItemImage, uploadItemImage } from "@/lib/storage";
 import type { Category, Item } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const itemSchema = z.object({
   name: z
@@ -97,6 +98,50 @@ const itemSchema = z.object({
 
 type ItemFormValues = z.infer<typeof itemSchema>;
 
+type LanguageTab = {
+  value: "en" | "ar" | "am";
+  label: string;
+  dir: "ltr" | "rtl";
+  lang: string;
+  nameField: "name" | "name_ar" | "name_am";
+  namePlaceholder: string;
+  descriptionField: "description" | "description_ar" | "description_am";
+  descriptionPlaceholder: string;
+};
+
+const LANGUAGE_TABS: LanguageTab[] = [
+  {
+    value: "en",
+    label: "English",
+    dir: "ltr",
+    lang: "en",
+    nameField: "name",
+    namePlaceholder: "e.g. Fresh sourdough loaf",
+    descriptionField: "description",
+    descriptionPlaceholder: "What should customers know about this item?",
+  },
+  {
+    value: "ar",
+    label: "العربية",
+    dir: "rtl",
+    lang: "ar",
+    nameField: "name_ar",
+    namePlaceholder: "الاسم بالعربية",
+    descriptionField: "description_ar",
+    descriptionPlaceholder: "الوصف بالعربية",
+  },
+  {
+    value: "am",
+    label: "አማርኛ",
+    dir: "ltr",
+    lang: "am",
+    nameField: "name_am",
+    namePlaceholder: "የእቃው ስም በአማርኛ",
+    descriptionField: "description_am",
+    descriptionPlaceholder: "የእቃው መግለጫ በአማርኛ",
+  },
+];
+
 export function AdminItemForm() {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
@@ -108,6 +153,9 @@ export function AdminItemForm() {
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeLanguage, setActiveLanguage] = useState<
+    LanguageTab["value"]
+  >("en");
 
   const {
     register,
@@ -345,92 +393,102 @@ export function AdminItemForm() {
             <CardTitle>Item details</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                placeholder="e.g. Fresh sourdough loaf"
-                {...register("name")}
-              />
-              {errors.name ? (
-                <p className="text-sm text-destructive">
-                  {errors.name.message}
-                </p>
-              ) : null}
+            <div className="flex flex-col gap-2">
+              <div
+                role="tablist"
+                aria-label="Item language"
+                className="grid grid-cols-3 gap-1 rounded-lg border bg-muted/50 p-1"
+              >
+                {LANGUAGE_TABS.map((tab) => {
+                  const tabHasError = Boolean(
+                    errors[tab.nameField] || errors[tab.descriptionField],
+                  );
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      role="tab"
+                      id={`item-language-${tab.value}-tab`}
+                      aria-selected={activeLanguage === tab.value}
+                      aria-controls={`item-language-${tab.value}-panel`}
+                      onClick={() => setActiveLanguage(tab.value)}
+                      className={cn(
+                        "flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-9",
+                        activeLanguage === tab.value
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {tab.label}
+                      {tabHasError ? (
+                        <>
+                          <span
+                            aria-hidden
+                            className="size-1.5 rounded-full bg-destructive"
+                          />
+                          <span className="sr-only"> (has errors)</span>
+                        </>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                English is required. Arabic and Amharic are optional.
+              </p>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="name-ar">Name (Arabic)</Label>
-              <Input
-                id="name-ar"
-                placeholder="Arabic name"
-                {...register("name_ar")}
-              />
-              {errors.name_ar ? (
-                <p className="text-sm text-destructive">
-                  {errors.name_ar.message}
-                </p>
-              ) : null}
-            </div>
+            {LANGUAGE_TABS.map((tab) => {
+              const nameError = errors[tab.nameField];
+              const descriptionError = errors[tab.descriptionField];
+              return (
+                <div
+                  key={tab.value}
+                  id={`item-language-${tab.value}-panel`}
+                  role="tabpanel"
+                  aria-labelledby={`item-language-${tab.value}-tab`}
+                  className={cn(
+                    "flex-col gap-4",
+                    activeLanguage === tab.value ? "flex" : "hidden",
+                  )}
+                >
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`name-${tab.value}`}>Name</Label>
+                    <Input
+                      id={`name-${tab.value}`}
+                      dir={tab.dir}
+                      lang={tab.lang}
+                      placeholder={tab.namePlaceholder}
+                      {...register(tab.nameField)}
+                    />
+                    {nameError ? (
+                      <p className="text-sm text-destructive">
+                        {nameError.message}
+                      </p>
+                    ) : null}
+                  </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="name-am">Name (Amharic)</Label>
-              <Input
-                id="name-am"
-                placeholder="Amharic name"
-                {...register("name_am")}
-              />
-              {errors.name_am ? (
-                <p className="text-sm text-destructive">
-                  {errors.name_am.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                rows={6}
-                placeholder="What should customers know about this item?"
-                {...register("description")}
-              />
-              {errors.description ? (
-                <p className="text-sm text-destructive">
-                  {errors.description.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="description-ar">Description (Arabic)</Label>
-              <Textarea
-                id="description-ar"
-                rows={4}
-                placeholder="Arabic description"
-                {...register("description_ar")}
-              />
-              {errors.description_ar ? (
-                <p className="text-sm text-destructive">
-                  {errors.description_ar.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="description-am">Description (Amharic)</Label>
-              <Textarea
-                id="description-am"
-                rows={4}
-                placeholder="Amharic description"
-                {...register("description_am")}
-              />
-              {errors.description_am ? (
-                <p className="text-sm text-destructive">
-                  {errors.description_am.message}
-                </p>
-              ) : null}
-            </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`description-${tab.value}`}>
+                      Description
+                    </Label>
+                    <Textarea
+                      id={`description-${tab.value}`}
+                      rows={5}
+                      dir={tab.dir}
+                      lang={tab.lang}
+                      placeholder={tab.descriptionPlaceholder}
+                      {...register(tab.descriptionField)}
+                    />
+                    {descriptionError ? (
+                      <p className="text-sm text-destructive">
+                        {descriptionError.message}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
