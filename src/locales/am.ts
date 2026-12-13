@@ -528,14 +528,18 @@ const am: typeof en = {
   forgotPassword: {
     seoTitle: "የይለፍ ቃልዎን ረሱ?",
     seoDescription:
-      "የ Tofik Store የይለፍ ቃልዎን ከመለያዎ ጋር በተገናኘው ስልክ ቁጥር እንደገና ያቀናብሩ።",
+      "ለ Tofik Store መለያዎ የይለፍ ቃል ማስተካከል ለጊዜው አይገኝም። እባክዎ ሱቁን ያግኙ።",
     title: "የይለፍ ቃልዎን ረሱ?",
-    subtitle: "ለ Tofik Store መለያዎ የይለፍ ቃል እንደገና ለማቀናበር ዘዴ ይምረጡ።",
+    subtitle: "ለ Tofik Store መለያዎ የይለፍ ቃል የማስተካከያ አማራጮች።",
     phoneTab: "ስልክ",
     emailTab: "ኢሜይል",
     phoneLabel: "ስልክ ቁጥር",
+    phonePlaceholder: "+1 555 123 4567",
     phoneHint: "በዚህ ቁጥር በዋትስአፕ 6 አሃዝ ኮድ እንልካለን።",
     phoneInvalid: "ትክክለኛ ስልክ ቁጥር ያስገቡ",
+    phoneNoticeTitle: "በስልክ ማስተካከል ገና አይገኝም",
+    phoneNoticeBody:
+      "በዋትስአፕ የይለፍ ቃል ማስተካከል ለጊዜው አይገኝም። የይለፍ ቃልዎን ለማስተካከል ሱቁን ያግኙ።",
     sendCode: "የማስተካከያ ኮድ ላክ",
     sendErrorFallback: "ኮዱን መላክ አልተቻለም። እንደገና ይሞክሩ።",
     codeSentTo: "ኮድ ተልኳል ወደ",
@@ -559,7 +563,7 @@ const am: typeof en = {
     emailPlaceholder: "you@example.com",
     emailNoticeTitle: "በኢሜይል ማስተካከል ገና አይገኝም",
     emailNoticeBody:
-      "እስካሁን የኢሜይል አድራሻዎችን አናረጋግጥም፣ ስለዚህ በኢሜይል የይለፍ ቃል ማስተካከል አይቻልም። በምትኩ ስልክ ቁጥርዎን ይጠቀሙ።",
+      "እስካሁን የኢሜይል አድራሻዎችን አናረጋግጥም፣ ስለዚህ በኢሜይል የይለፍ ቃል ማስተካከል አይቻልም። የይለፍ ቃልዎን ለማስተካከል ሱቁን ያግኙ።",
     backToLogin: "ወደ መግቢያ ተመለስ",
   },
   verifyPhone: {

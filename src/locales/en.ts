@@ -524,14 +524,18 @@ const en = {
   forgotPassword: {
     seoTitle: "Forgot your password?",
     seoDescription:
-      "Reset your Tofik Store password with the phone number linked to your account.",
+      "Password reset for your Tofik Store account is temporarily unavailable. Contact the shop for help.",
     title: "Forgot your password?",
-    subtitle: "Choose how to reset the password for your Tofik Store account.",
+    subtitle: "Password reset options for your Tofik Store account.",
     phoneTab: "Phone",
     emailTab: "Email",
     phoneLabel: "Phone number",
+    phonePlaceholder: "+1 555 123 4567",
     phoneHint: "We'll send a 6-digit code to this number on WhatsApp.",
     phoneInvalid: "Enter a valid phone number",
+    phoneNoticeTitle: "Phone reset isn't available yet",
+    phoneNoticeBody:
+      "WhatsApp password reset is temporarily unavailable. Contact the shop for help resetting your password.",
     sendCode: "Send reset code",
     sendErrorFallback: "We couldn't send the code. Try again.",
     codeSentTo: "Code sent to",
@@ -555,7 +559,7 @@ const en = {
     emailPlaceholder: "you@example.com",
     emailNoticeTitle: "Email reset isn't available yet",
     emailNoticeBody:
-      "We don't verify email addresses yet, so password reset by email can't be used. Reset with your phone number instead.",
+      "We don't verify email addresses yet, so password reset by email can't be used. Contact the shop for help resetting your password.",
     backToLogin: "Back to login",
   },
   verifyPhone: {

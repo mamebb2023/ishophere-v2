@@ -29,6 +29,9 @@ import {
 type Method = "phone" | "email";
 type PhoneStep = "request" | "verify" | "done";
 
+// Re-enable once Meta approves the WhatsApp business account and template.
+const PHONE_RESET_ENABLED = false;
+
 function PasswordVisibilityToggle({
   visible,
   onToggle,
@@ -232,7 +235,34 @@ export function ForgotPasswordPage() {
             </button>
           </div>
 
-          {method === "phone" ? (
+          {method === "phone" && !PHONE_RESET_ENABLED ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="reset-phone">
+                  {t("forgotPassword.phoneLabel")}
+                </Label>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="reset-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    placeholder={t("forgotPassword.phonePlaceholder")}
+                    className="ps-9"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <Alert
+                variant="info"
+                title={t("forgotPassword.phoneNoticeTitle")}
+              >
+                {t("forgotPassword.phoneNoticeBody")}
+              </Alert>
+            </div>
+          ) : method === "phone" ? (
             step === "request" ? (
               <form
                 onSubmit={handlePhoneSubmit}

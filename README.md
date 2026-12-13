@@ -100,7 +100,7 @@ The app saves its FCM token in `device_tokens`, and a trigger on `notifications`
 
 ### WhatsApp phone verification (Meta Cloud API)
 
-New phone sign-ups get a 6-digit code over WhatsApp and are taken to `/verify-phone` to enter it. The same code flow lets a customer reset a forgotten password from `/forgot-password`. Codes are sent by the `send-whatsapp-otp` Edge Function and checked by `verify-whatsapp-otp`; `whatsapp-webhook` answers Meta's verification handshake and signed delivery callbacks. Migration 0018 grandfathers phone numbers that were already saved, so only new sign-ups (and customers who change their number) confirm it. Migration 0019 lets the same code table carry password-reset codes.
+New phone sign-ups get a 6-digit code over WhatsApp and are taken to `/verify-phone` to enter it. The same code flow backs password reset from `/forgot-password`, but the reset UI is temporarily disabled until Meta approves the business account. Codes are sent by the `send-whatsapp-otp` Edge Function and checked by `verify-whatsapp-otp`; `whatsapp-webhook` answers Meta's verification handshake and signed delivery callbacks. Migration 0018 grandfathers phone numbers that were already saved, so only new sign-ups (and customers who change their number) confirm it. Migration 0019 lets the same code table carry password-reset codes.
 
 1. In WhatsApp Manager, create an **Authentication** template named `phone_verification`, language **English (US)**, with a **Copy code** button. A security recommendation and a 10-minute expiry warning are optional. Wait for it to be approved.
 2. Apply the migration: `supabase db push`.
