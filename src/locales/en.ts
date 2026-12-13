@@ -237,6 +237,7 @@ const en = {
     seoShopItems: "Shop items",
     seoNotFound: "Item not found",
     backToShop: "Back to shop",
+    editItem: "Edit item",
     notFoundTitle: "Item not found",
     notFoundDescription:
       "This item may have been removed or is no longer available.",

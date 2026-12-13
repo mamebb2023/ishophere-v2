@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Check,
   MinusCircle,
+  Pencil,
   RefreshCw,
   Share2,
   ShoppingBag,
@@ -47,7 +48,7 @@ export function ItemDetail() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const addToCart = useAddToCart();
   const [item, setItem] = useState<Item | null>(null);
   const [loading, setLoading] = useState(true);
@@ -244,13 +245,23 @@ export function ItemDetail() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
-        {t("itemDetail.backToShop")}
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          to="/"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+          {t("itemDetail.backToShop")}
+        </Link>
+        {isAdmin ? (
+          <Button asChild variant="outline" size="sm">
+            <Link to={`/admin/items/${item.id}/edit`}>
+              <Pencil />
+              {t("itemDetail.editItem")}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
 
       {error ? (
         <Alert variant="error" title={t("itemDetail.refreshError")}>

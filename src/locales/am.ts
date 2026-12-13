@@ -240,6 +240,7 @@ const am: typeof en = {
     seoShopItems: "ምርቶችን ይግዙ",
     seoNotFound: "እቃው አልተገኘም",
     backToShop: "ወደ ሱቁ ተመለስ",
+    editItem: "እቃውን አስተካክል",
     notFoundTitle: "እቃው አልተገኘም",
     notFoundDescription:
       "ይህ እቃ ተወግዶ ሊሆን ይችላል ወይም ከእንግዲህ አይገኝም።",

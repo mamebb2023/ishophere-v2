@@ -238,6 +238,7 @@ const ar: typeof en = {
     seoShopItems: "تسوّق المنتجات",
     seoNotFound: "المنتج غير موجود",
     backToShop: "العودة إلى المتجر",
+    editItem: "تعديل المنتج",
     notFoundTitle: "المنتج غير موجود",
     notFoundDescription:
       "ربما تمت إزالة هذا المنتج أو لم يعد متاحاً.",
