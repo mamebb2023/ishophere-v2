@@ -81,7 +81,7 @@ export function Home() {
         .eq("is_available", true)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false })
-        .limit(8),
+        .limit(12),
       supabase
         .from("items")
         .select("item_categories(category_id)")
@@ -134,7 +134,7 @@ export function Home() {
     return () => window.removeEventListener("resize", handleCategoryScroll);
   }, [handleCategoryScroll]);
 
-  const featuredItems = items.slice(0, 8);
+  const featuredItems = items.slice(0, 12);
 
   return (
     <div className="flex flex-1 flex-col gap-10 sm:gap-14">
@@ -332,10 +332,10 @@ export function Home() {
 
           {loading ? (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, index) => (
+              {Array.from({ length: 12 }).map((_, index) => (
                 <div
                   key={index}
-                  className="overflow-hidden rounded-xl border sm:rounded-2xl"
+                  className={`overflow-hidden rounded-xl border sm:rounded-2xl${index >= 6 ? " max-lg:hidden" : ""}`}
                 >
                   <Skeleton className="aspect-square w-full rounded-none" />
                   <div className="space-y-2 p-3 sm:p-4">
@@ -366,7 +366,7 @@ export function Home() {
               {featuredItems.map((item, index) => (
                 <div
                   key={item.id}
-                  className="flex animate-fade-up flex-col *:flex-1"
+                  className={`flex animate-fade-up flex-col *:flex-1${index >= 6 ? " max-lg:hidden" : ""}`}
                   style={{ animationDelay: `${Math.min(index, 7) * 50}ms` }}
                 >
                   <ItemCard item={item} />
