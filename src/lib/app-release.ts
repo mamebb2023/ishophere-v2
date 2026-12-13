@@ -7,6 +7,13 @@ import { isNativeApp, PRODUCTION_SITE_URL } from "@/lib/platform";
 export const WEB_APP_VERSION = "1.4.0";
 
 /**
+ * Where customers install the Android app now that it is published on Google
+ * Play. Sideload APK downloads are kept only for older releases.
+ */
+export const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.tofik.store&hl=en";
+
+/**
  * Manifest deployed with the site, describing the newest installable APK.
  * The native app bundles its own assets (and strips `dist/app`), so it must
  * read the live manifest from the production origin.

@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Download, X } from "lucide-react";
 import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { useSettings } from "@/hooks/useSettings";
+import { PLAY_STORE_URL } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
 import { Button } from "../ui/button";
 
@@ -88,12 +89,14 @@ export function AppDownloadPromo() {
             ) : null}
           </span>
 
-          <Link
-            to="/download"
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
           >
             {t("promo.updateNow")}
-          </Link>
+          </a>
 
           <Button
             variant="ghost"
@@ -137,7 +140,7 @@ export function AppDownloadPromo() {
         <img
           src="/logo.png"
           alt=""
-          className="size-4 shrink-0 rounded-sm object-cover shadow-sm sm:size-5"
+          className="size-6 shrink-0 rounded-md object-cover shadow-sm sm:size-7"
           aria-hidden
         />
 
@@ -145,12 +148,18 @@ export function AppDownloadPromo() {
           {settings.shop_name}
         </span>
 
-        <Link
-          to="/download"
-          className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
+        <a
+          href={PLAY_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0"
         >
-          {t("promo.downloadApk")}
-        </Link>
+          <img
+            src="/google-play-badge.png"
+            alt={t("promo.downloadApk")}
+            className="h-6 w-auto sm:h-7"
+          />
+        </a>
 
         <Button
           variant="ghost"

@@ -11,8 +11,8 @@ ready; the remaining steps require the Play Console account owner.
 - Upload key: `%USERPROFILE%\AndroidKeystores\tofik-store` (back up the folder and
   password; losing it blocks updates until you reset the upload key with Google)
 - Play App Signing: enroll on the first upload. Play re-signs installs, so the
-  Play build and the sideload APK from `/download` have different signatures.
-  Testers must uninstall one before installing the other.
+  Play build and older sideload APKs have different signatures. Testers must
+  uninstall one before installing the other.
 
 Build a fresh artifact with JDK 21:
 
@@ -125,7 +125,8 @@ notes should say:
 
 ## Closed testing notes
 
-- Testers install from the Play opt-in link, not from `tofik.store/download`.
+- Testers install from the Play opt-in link. `tofik.store/download` now
+  redirects to the public Play listing.
 - If a tester already installed the sideload APK, they must uninstall it first
   because the signatures differ.
 - Push notifications need the tester to opt in under Account → Notifications and

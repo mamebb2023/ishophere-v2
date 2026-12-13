@@ -76,7 +76,7 @@ const ar: typeof en = {
     getApp: "احصل على التطبيق",
     getAppFaster: "— تصفح أسرع وإتمام شراء سريع",
     getAppFasterLive: "— تصفح أسرع، مخزون مباشر، وإتمام شراء سريع",
-    downloadApk: "تنزيل APK",
+    downloadApk: "احصل عليه من Google Play",
     dismissPromo: "تجاهل عرض تنزيل التطبيق",
   },
   devicePrompt: {
@@ -657,7 +657,7 @@ const ar: typeof en = {
     subtitle:
       "ثبّت تطبيق أندرويد لطريقة أسرع لتصفح المنتجات والاطلاع على المخزون المباشر وإتمام الشراء. يبقى التطبيق محدّثاً مع المتجر المباشر.",
     installed: "مثبّت على هذا الجهاز",
-    downloadApk: "تنزيل APK",
+    downloadApk: "احصل عليه من Google Play",
     keepShopping: "متابعة التسوق",
     meta: "الإصدار {{version}} · {{size}} · أندرويد 7.0+ · يتطلب الإنترنت",
     newerReady:

@@ -15,7 +15,7 @@ import { AdminSettings } from "@/pages/admin/AdminSettings";
 import { AdminUsers } from "@/pages/admin/AdminUsers";
 import { AuthPage } from "@/pages/auth/AuthPage";
 import { VerifyPhonePage } from "@/pages/auth/VerifyPhonePage";
-import { Download } from "@/pages/Download";
+import { PlayStoreRedirect } from "@/pages/PlayStoreRedirect";
 import { DeleteAccountPage } from "@/pages/delete-account/DeleteAccountPage";
 import { ForgotPasswordPage } from "@/pages/forgot-password/ForgotPasswordPage";
 import { NotFound } from "@/pages/NotFound";
@@ -59,7 +59,7 @@ export default function App() {
         <Route element={<ShopLayout />}>
           <Route index element={<Home />} />
           <Route path="items" element={<Items />} />
-          <Route path="download" element={<Download />} />
+          <Route path="download" element={<PlayStoreRedirect />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="delete-account" element={<DeleteAccountPage />} />
           <Route path="item/:id" element={<ItemDetail />} />

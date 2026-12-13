@@ -75,7 +75,7 @@ const en = {
     getApp: "Get the app",
     getAppFaster: "— faster browsing, quick checkout",
     getAppFasterLive: "— faster browsing, live stock, quick checkout",
-    downloadApk: "Download APK",
+    downloadApk: "Get it on Google Play",
     dismissPromo: "Dismiss app download promo",
   },
   devicePrompt: {
@@ -654,7 +654,7 @@ const en = {
     subtitle:
       "Install the Android app for a faster way to browse products, check live stock, and check out. The app stays up to date with the live shop.",
     installed: "Installed on this device",
-    downloadApk: "Download APK",
+    downloadApk: "Get it on Google Play",
     keepShopping: "Keep shopping",
     meta: "Version {{version}} · {{size}} · Android 7.0+ · Internet required",
     newerReady:

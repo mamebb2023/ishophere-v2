@@ -77,7 +77,7 @@ const am: typeof en = {
     getApp: "መተግበሪያውን ያግኙ",
     getAppFaster: "— ፈጣን ፍለጋ፣ ፈጣን ክፍያ",
     getAppFasterLive: "— ፈጣን ፍለጋ፣ ቀጥታ ክምችት፣ ፈጣን ክፍያ",
-    downloadApk: "APK ያውርዱ",
+    downloadApk: "ከGoogle Play ያግኙት",
     dismissPromo: "የመተግበሪያ ማውረድ ማሳወቂያን ዝጋ",
   },
   devicePrompt: {
@@ -659,7 +659,7 @@ const am: typeof en = {
     subtitle:
       "ምርቶችን በፍጥነት ለመመልከት፣ ቀጥታ ክምችትን ለማየት እና ለመክፈል የአንድሮይድ መተግበሪያውን ይጫኑ። መተግበሪያው ከቀጥታ ሱቁ ጋር ወቅታዊ ሆኖ ይቆያል።",
     installed: "በዚህ መሣሪያ ላይ ተጭኗል",
-    downloadApk: "APK ያውርዱ",
+    downloadApk: "ከGoogle Play ያግኙት",
     keepShopping: "ግዢውን ይቀጥሉ",
     meta: "ስሪት {{version}} · {{size}} · አንድሮይድ 7.0+ · ኢንተርኔት ያስፈልጋል",
     newerReady:
