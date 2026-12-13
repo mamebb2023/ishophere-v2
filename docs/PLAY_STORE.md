@@ -125,8 +125,8 @@ notes should say:
 
 ## Closed testing notes
 
-- Testers install from the Play opt-in link. `tofik.store/download` now
-  redirects to the public Play listing.
+- Testers install from the Play opt-in link. `tofik.store/download` opens the
+  public Play listing.
 - If a tester already installed the sideload APK, they must uninstall it first
   because the signatures differ.
 - Push notifications need the tester to opt in under Account → Notifications and

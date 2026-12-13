@@ -656,20 +656,18 @@ const en = {
     installed: "Installed on this device",
     downloadApk: "Get it on Google Play",
     keepShopping: "Keep shopping",
-    meta: "Version {{version}} · {{size}} · Android 7.0+ · Internet required",
-    newerReady:
-      "A newer version is ready — tap Download APK to update this device.",
+    meta: "Version {{version}} · Android 7.0+ · Internet required",
+    newerReady: "A newer version is available on Google Play.",
     howToInstall: "How to install",
     threeSteps: "Three quick steps.",
-    step1: "Tap Download APK and wait for the download to finish.",
-    step2: "Open the file from your notifications or Files app.",
-    step3: "If prompted, allow installs from your browser, then tap Install.",
+    step1: "Tap Get it on Google Play and open the store listing.",
+    step2: "Tap Install and wait for Google Play to finish.",
+    step3: "Open the app and sign in with your existing account.",
     beforeInstall: "Before you install",
     whatToExpect: "What to expect.",
     req1:
       "An internet connection is required to load products, update your cart, and place orders.",
-    req2:
-      "Android may ask you to allow installs from your browser. This is normal for apps installed outside Google Play.",
+    req2: "Google Play keeps the app updated automatically.",
     req3: "Your cart, orders, and account stay in sync with the website.",
     iphoneTitle: "On iPhone or iPad?",
     iphoneBody:
@@ -678,11 +676,11 @@ const en = {
     qrAlt: "QR code linking to {{site}}/download",
     scan: "Scan to open this page on your phone",
     footerUpdate:
-      "Version {{version}} is available. Download the APK above to update this device.",
+      "Version {{version}} is available. Update from Google Play above.",
     footerNative:
       "You already have the app. Product data and account details stay in sync with {{site}}.",
     footerWeb:
-      "This build is distributed outside Google Play. If Android shows a warning, choose Install anyway. You can remove the app at any time from Settings.",
+      "Download the app from Google Play. You can remove it at any time from Settings.",
     appIconAlt: "{{shop}} app icon",
   },
   deleteAccount: {

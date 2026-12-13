@@ -1,10 +1,9 @@
 import { useCallback, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Download, X } from "lucide-react";
 import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { useSettings } from "@/hooks/useSettings";
-import { PLAY_STORE_URL } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
 import { Button } from "../ui/button";
 
@@ -89,14 +88,12 @@ export function AppDownloadPromo() {
             ) : null}
           </span>
 
-          <a
-            href={PLAY_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/download"
             className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
           >
             {t("promo.updateNow")}
-          </a>
+          </Link>
 
           <Button
             variant="ghost"
@@ -148,18 +145,12 @@ export function AppDownloadPromo() {
           {settings.shop_name}
         </span>
 
-        <a
-          href={PLAY_STORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0"
+        <Link
+          to="/download"
+          className="shrink-0 text-xs font-semibold text-brand-accent underline underline-offset-2 hover:opacity-90 sm:text-sm"
         >
-          <img
-            src="/google-play-badge.png"
-            alt={t("promo.downloadApk")}
-            className="h-6 w-auto sm:h-7"
-          />
-        </a>
+          {t("promo.downloadApk")}
+        </Link>
 
         <Button
           variant="ghost"

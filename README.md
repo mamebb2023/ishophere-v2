@@ -120,7 +120,7 @@ The `send-whatsapp-otp` and `verify-whatsapp-otp` functions have `verify_jwt` of
 
 ### Signed release build
 
-The `/download` route now redirects to the Google Play listing. Older sideload APKs remain in `public/app/` for existing links.
+The public download page is at `/download`. Its install button opens the Google Play listing, and older sideload APKs remain in `public/app/` for existing links.
 
 Release builds are signed with a keystore stored outside the repository at `%USERPROFILE%\AndroidKeystores\tofik-store`. Gradle reads the git-ignored `android/keystore.properties`. Back up that folder and its password: losing them prevents shipping updates that Android will accept.
 
@@ -134,7 +134,7 @@ The signed APK is written to `android/app/build/outputs/apk/release/app-release.
 
 Build the Google Play artifact with `.\gradlew.bat bundleRelease`; the AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`. Enroll in Play App Signing and keep the upload keystore backed up.
 
-Note: `public/app` is part of the web build, so use `npm run build:native` for the store bundle — it removes `dist/app` before `cap sync`. A plain `npm run build` followed by `cap sync` would bundle the sideload APK into the app. `/download` now redirects to Google Play; inside the app it is hidden.
+Note: `public/app` is part of the web build, so use `npm run build:native` for the store bundle — it removes `dist/app` before `cap sync`. A plain `npm run build` followed by `cap sync` would bundle the sideload APK into the app. Serve `/download` on the web only; inside the app it is hidden.
 
 Debug and release builds use different signing keys, so uninstall one before installing the other.
 

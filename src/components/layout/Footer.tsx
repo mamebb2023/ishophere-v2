@@ -2,7 +2,6 @@ import { Capacitor } from "@capacitor/core";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
-import { PLAY_STORE_URL } from "@/lib/app-release";
 
 const currentYear = new Date().getFullYear();
 const native = Capacitor.isNativePlatform();
@@ -111,14 +110,9 @@ export function Footer({ flush = false }: { flush?: boolean }) {
                 </li>
                 {!native ? (
                   <li>
-                    <a
-                      href={PLAY_STORE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={linkClass}
-                    >
+                    <Link to="/download" className={linkClass}>
                       {t("footer.androidApp")}
-                    </a>
+                    </Link>
                   </li>
                 ) : null}
               </ul>

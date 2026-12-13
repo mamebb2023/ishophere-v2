@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   BadgeCheck,
-  Download as DownloadIcon,
   ShieldCheck,
   Smartphone,
   Wifi,
@@ -20,11 +19,8 @@ import {
 import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { absoluteUrl, useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/hooks/useSettings";
-import { apkUrlForVersion, WEB_APP_VERSION } from "@/lib/app-release";
+import { PLAY_STORE_URL, WEB_APP_VERSION } from "@/lib/app-release";
 import { isNativeApp } from "@/lib/platform";
-
-const APK_SIZE = "5.25 MB";
-const APK_URL = apkUrlForVersion(WEB_APP_VERSION);
 
 const REQUEST_ICONS = [Wifi, ShieldCheck, BadgeCheck];
 
@@ -34,8 +30,6 @@ export function Download() {
   const native = isNativeApp();
   const { latestRelease, updateAvailable } = useAppUpdate();
   const version = latestRelease?.version ?? WEB_APP_VERSION;
-  const apkUrl = absoluteUrl(latestRelease?.apkUrl ?? APK_URL);
-  const apkSize = latestRelease?.size || APK_SIZE;
 
   const installSteps = [
     t("download.step1"),
@@ -61,7 +55,7 @@ export function Download() {
       name: `${settings.shop_name} for Android`,
       operatingSystem: "Android 7.0+",
       applicationCategory: "ShoppingApplication",
-      downloadUrl: apkUrl,
+      downloadUrl: PLAY_STORE_URL,
       url: absoluteUrl("/download"),
       offers: {
         "@type": "Offer",
@@ -109,19 +103,25 @@ export function Download() {
                   {t("download.installed")}
                 </Badge>
               ) : (
-                <Button asChild size="lg">
-                  <a href={apkUrl} download>
-                    <DownloadIcon />
-                    {t("download.downloadApk")}
-                  </a>
-                </Button>
+                <a
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block"
+                >
+                  <img
+                    src="/google-play-badge.png"
+                    alt={t("download.downloadApk")}
+                    className="h-12 w-auto sm:h-14"
+                  />
+                </a>
               )}
               <Button asChild size="lg" variant="outline">
                 <Link to="/">{t("download.keepShopping")}</Link>
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              {t("download.meta", { version, size: apkSize })}
+              {t("download.meta", { version })}
             </p>
             {native && updateAvailable ? (
               <p className="mt-2 text-xs font-medium text-primary">

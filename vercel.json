@@ -1,11 +1,4 @@
 {
-  "redirects": [
-    {
-      "source": "/download",
-      "destination": "https://play.google.com/store/apps/details?id=com.tofik.store&hl=en",
-      "permanent": false
-    }
-  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {

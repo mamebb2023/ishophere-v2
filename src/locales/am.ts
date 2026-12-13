@@ -661,21 +661,18 @@ const am: typeof en = {
     installed: "በዚህ መሣሪያ ላይ ተጭኗል",
     downloadApk: "ከGoogle Play ያግኙት",
     keepShopping: "ግዢውን ይቀጥሉ",
-    meta: "ስሪት {{version}} · {{size}} · አንድሮይድ 7.0+ · ኢንተርኔት ያስፈልጋል",
-    newerReady:
-      "አዲስ ስሪት ዝግጁ ነው — ይህን መሣሪያ ለማዘመን APK ያውርዱን ይጫኑ።",
+    meta: "ስሪት {{version}} · አንድሮይድ 7.0+ · ኢንተርኔት ያስፈልጋል",
+    newerReady: "አዲስ ስሪት በGoogle Play ይገኛል።",
     howToInstall: "እንዴት እንደሚጫኑ",
     threeSteps: "ሦስት ፈጣን እርምጃዎች።",
-    step1: "APK ያውርዱን ይጫኑ እና ማውረዱ እስኪጠናቀቅ ይጠብቁ።",
-    step2: "ፋይሉን ከማሳወቂያዎች ወይም ከፋይሎች መተግበሪያ ይክፈቱ።",
-    step3:
-      "ካስፈለገ ከአሳሽዎ መጫንን ይፍቀዱ፣ ከዚያ ጫን ይጫኑ።",
+    step1: "ከGoogle Play ያግኙትን ይጫኑ እና የመደብሩን ገጽ ይክፈቱ።",
+    step2: "ጫን የሚለውን ይጫኑ እና Google Play እስኪጨርስ ይጠብቁ።",
+    step3: "መተግበሪያውን ይክፈቱ እና በነባር መለያዎ ይግቡ።",
     beforeInstall: "ከመጫንዎ በፊት",
     whatToExpect: "ምን እንደሚጠብቁ።",
     req1:
       "ምርቶችን ለመጫን፣ ጋሪዎን ለማዘመን እና ትዕዛዞችን ለማስገባት የኢንተርኔት ግንኙነት ያስፈልጋል።",
-    req2:
-      "አንድሮይድ ከአሳሽዎ መጫንን እንዲፈቅዱ ሊጠይቅዎት ይችላል። ከGoogle Play ውጪ ለሚጫኑ መተግበሪያዎች ይህ የተለመደ ነው።",
+    req2: "Google Play መተግበሪያውን በራስ-ሰር ያዘምናል።",
     req3: "ጋሪዎ፣ ትዕዛዞችዎ እና መለያዎ ከድረ-ገጹ ጋር ተመሳስለው ይቆያሉ።",
     iphoneTitle: "በiPhone ወይም iPad ላይ?",
     iphoneBody:
@@ -684,11 +681,11 @@ const am: typeof en = {
     qrAlt: "{{site}}/download የሚከፍት QR ኮድ",
     scan: "ይህን ገጽ በስልክዎ ለመክፈት ይቃኙ",
     footerUpdate:
-      "ስሪት {{version}} ይገኛል። ይህን መሣሪያ ለማዘመን ከላይ ያለውን APK ያውርዱ።",
+      "ስሪት {{version}} ይገኛል። ከላይ ካለው Google Play ያዘምኑ።",
     footerNative:
       "መተግበሪያው አለዎት። የምርት ውሂብ እና የመለያ ዝርዝሮች ከ{{site}} ጋር ተመሳስለው ይቆያሉ።",
     footerWeb:
-      "ይህ ስሪት ከGoogle Play ውጪ ይሰራጫል። አንድሮይድ ማስጠንቀቂያ ካሳየ «በማንኛውም ሁኔታ ጫን» ይምረጡ። መተግበሪያውን በማንኛውም ጊዜ ከቅንብሮች ማስወገድ ይችላሉ።",
+      "መተግበሪያውን ከGoogle Play ያውርዱ። በማንኛውም ጊዜ ከቅንብሮች ማስወገድ ይችላሉ።",
     appIconAlt: "የ{{shop}} መተግበሪያ አዶ",
   },
   deleteAccount: {
