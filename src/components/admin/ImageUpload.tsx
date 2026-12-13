@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { tapFeedback } from "@/lib/native";
 import { isNativeApp } from "@/lib/platform";
-import { validateImage } from "@/lib/storage";
+import { prepareItemImage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type ImageUploadControls = {
@@ -38,26 +38,32 @@ export function ImageUpload({
     };
   }, [preview]);
 
-  function applyFile(file: File) {
-    const validationError = validateImage(file);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
+  async function applyFile(file: File) {
     setError(null);
-    setFileName(file.name);
-    setPreview((previous) => {
-      if (previous) URL.revokeObjectURL(previous);
-      return URL.createObjectURL(file);
-    });
-    onFileSelected(file);
+    setBusy(true);
+    try {
+      const prepared = await prepareItemImage(file);
+      setFileName(prepared.name);
+      setPreview((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(prepared);
+      });
+      onFileSelected(prepared);
+    } catch (prepareError) {
+      setError(
+        prepareError instanceof Error
+          ? prepareError.message
+          : "Could not process that image.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (file) applyFile(file);
+    if (file) void applyFile(file);
   }
 
   async function pickPhoto(source: CameraSource) {
@@ -83,7 +89,9 @@ export function ImageUpload({
       const format = photo.format === "jpg" ? "jpeg" : photo.format;
       const extension = format === "jpeg" ? "jpg" : format;
       const type = blob.type || `image/${format}`;
-      applyFile(new File([blob], `item-${Date.now()}.${extension}`, { type }));
+      await applyFile(
+        new File([blob], `item-${Date.now()}.${extension}`, { type }),
+      );
       void tapFeedback();
     } catch (photoError) {
       const message =
@@ -145,7 +153,7 @@ export function ImageUpload({
           <div className="flex flex-col items-center gap-2 p-4 text-center text-muted-foreground">
             <Package className="h-8 w-8" />
             <p className="text-sm font-medium">No image selected</p>
-            <p className="text-xs">JPG, PNG, WebP, or AVIF · max 3 MB</p>
+            <p className="text-xs">JPG, PNG, WebP, or AVIF · resized automatically</p>
           </div>
         )}
         {displayUrl ? (
