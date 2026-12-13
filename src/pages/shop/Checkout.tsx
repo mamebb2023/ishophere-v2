@@ -190,6 +190,34 @@ export function Checkout() {
     setValue("customer_phone", accountPhone);
   }
 
+  const placeOrderButton = (
+    <>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        form="checkout-form"
+        disabled={submitting || profileLoading}
+      >
+        {submitting ? <Spinner /> : <Lock />}
+        {submitting ? (
+          t("checkout.placingOrder")
+        ) : (
+          <>
+            <span>{t("checkout.placeOrder")} · </span>
+            <Price cents={totalCents} />
+          </>
+        )}
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        <Trans
+          i18nKey="checkout.includesFee"
+          components={{ fee: <Price cents={CHECKOUT_FEE_CENTS} /> }}
+        />
+      </p>
+    </>
+  );
+
   if (!loading && lines.length === 0) {
     return (
       <EmptyState
@@ -239,7 +267,7 @@ export function Checkout() {
 
       {/* minmax(0, 1fr) stops long content from stretching the column and
           pushing the order summary out of view. */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <form
           id="checkout-form"
           onSubmit={handleSubmit(onSubmit)}
@@ -397,54 +425,38 @@ export function Checkout() {
             </CardContent>
           </Card>
 
-          <div className="flex flex-col gap-2">
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={submitting || profileLoading}
-            >
-              {submitting ? <Spinner /> : <Lock />}
-              {submitting ? (
-                t("checkout.placingOrder")
-              ) : (
-                <>
-                  <span>{t("checkout.placeOrder")} · </span>
-                  <Price cents={totalCents} />
-                </>
-              )}
-            </Button>
-            <p className="text-center text-xs text-muted-foreground">
-              <Trans
-                i18nKey="checkout.includesFee"
-                components={{ fee: <Price cents={CHECKOUT_FEE_CENTS} /> }}
-              />
-            </p>
+          <div className="flex flex-col gap-2 lg:hidden">
+            {placeOrderButton}
           </div>
         </form>
 
-        <OrderSummary
-          lines={lines.map((line) => ({
-            id: line.id,
-            name: line.item
-              ? itemName(line.item, language)
-              : t("checkout.unavailableItem"),
-            quantity: line.quantity,
-            priceCents: line.item?.price_cents ?? 0,
-          }))}
-          subtotalCents={subtotalCents}
-          totalCents={totalCents}
-          extraRows={[
-            {
-              label: t("cart.subtotal"),
-              value: <Price cents={subtotalCents} />,
-            },
-            {
-              label: t("checkout.deliveryFee"),
-              value: <Price cents={CHECKOUT_FEE_CENTS} />,
-            },
-          ]}
-        />
+        <div className="flex flex-col gap-4 lg:self-start">
+          <OrderSummary
+            lines={lines.map((line) => ({
+              id: line.id,
+              name: line.item
+                ? itemName(line.item, language)
+                : t("checkout.unavailableItem"),
+              quantity: line.quantity,
+              priceCents: line.item?.price_cents ?? 0,
+            }))}
+            subtotalCents={subtotalCents}
+            totalCents={totalCents}
+            extraRows={[
+              {
+                label: t("cart.subtotal"),
+                value: <Price cents={subtotalCents} />,
+              },
+              {
+                label: t("checkout.deliveryFee"),
+                value: <Price cents={CHECKOUT_FEE_CENTS} />,
+              },
+            ]}
+          />
+          <div className="hidden flex-col gap-2 lg:flex">
+            {placeOrderButton}
+          </div>
+        </div>
       </div>
     </div>
   );
