@@ -88,7 +88,28 @@ export function ItemCard({ item }: { item: Item }) {
   }
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:border-primary/30 hover:shadow-lg">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:border-primary/30 hover:shadow-lg">
+      {isNew ? (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-3 -top-3 z-10 h-24 w-24 rounded-full bg-success/30 blur-2xl"
+          />
+          <div className="pointer-events-none absolute right-0 top-0 z-20 h-14 w-14 sm:h-[72px] sm:w-[72px]">
+            <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-success via-success to-[#24543d] [clip-path:polygon(0_0,100%_0,100%_100%)]">
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 w-1/2 animate-ribbon-shine bg-gradient-to-r from-transparent via-white/75 to-transparent"
+              />
+              <div className="absolute inset-0 flex translate-x-3 -translate-y-3 rotate-45 items-center justify-center sm:translate-x-4 sm:-translate-y-4">
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-success-foreground sm:text-[10px]">
+                  {t("item.new")}
+                </span>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
       <Link
         to={`/item/${item.id}`}
         className="flex flex-1 flex-col transition-transform duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -104,7 +125,7 @@ export function ItemCard({ item }: { item: Item }) {
               label={t("item.noImage")}
             />
 
-            {soldOut || featuredCategory || lowStock || isNew ? (
+            {soldOut || featuredCategory || lowStock ? (
               <div className="pointer-events-none absolute inset-x-1.5 top-1.5 z-10 flex items-start justify-between gap-1 sm:inset-x-2 sm:top-2">
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                   {soldOut ? (
@@ -124,11 +145,6 @@ export function ItemCard({ item }: { item: Item }) {
                     </Badge>
                   ) : null}
                 </div>
-                {isNew ? (
-                  <Badge className="shrink-0 border-transparent bg-success px-2 text-[10px] text-success-foreground shadow-sm sm:px-2.5 sm:text-xs">
-                    {t("item.new")}
-                  </Badge>
-                ) : null}
               </div>
             ) : null}
           </div>
