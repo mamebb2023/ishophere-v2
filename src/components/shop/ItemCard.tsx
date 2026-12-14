@@ -21,7 +21,7 @@ import { tapFeedback } from "@/lib/native";
 import type { Item } from "@/lib/types";
 import { Price } from "@/components/ui/price";
 
-const NEW_ITEM_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+const NEW_ITEM_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 function isNewItem(createdAt: string): boolean {
   const createdTime = new Date(createdAt).getTime();
